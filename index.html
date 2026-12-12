@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="encore.css?v=4">
+<link rel="stylesheet" href="encore.css?v=5">
 </head>
 <body>
 <div id="intro"><div class="logo big">encore<span>.ai</span></div><div class="mid">L'IA ne crée pas. Elle produit.</div></div>
@@ -26,7 +26,6 @@
   <div id="ghead"></div>
   <div class="gctl legend"><span><i class="lv"></i>A besoin de vous</span><span><i class="rn"></i>En cours</span><span><i class="dn"></i>Terminé</span></div>
   <div class="gctl zoomc"><button onclick="zoomBtn(1.25)" aria-label="Zoomer">+</button><button onclick="zoomBtn(.8)" aria-label="Dézoomer">−</button><button onclick="fitAll(true)" class="all">Tout voir</button></div>
-  <div id="hint">Glissez pour vous déplacer, zoomez avec la molette ou deux doigts, cliquez sur un projet pour l'ouvrir.</div>
   <div id="card"></div>
 </div>
 
@@ -45,6 +44,6 @@
 
 <div id="zoom" onclick="if(event.target===this)this.classList.remove('on')"><img id="zimg" alt=""><div class="row"><button class="btn" style="color:#fff;border-color:#666" onclick="regenZoom()">Régénérer ce plan</button><button class="btn" style="color:#fff;border-color:#666" onclick="document.getElementById('zoom').classList.remove('on')">Fermer</button></div></div>
 
-<script src="encore.js?v=4"></script>
+<script src="encore.js?v=5"></script>
 </body>
 </html>

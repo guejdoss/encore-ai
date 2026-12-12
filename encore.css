@@ -50,7 +50,9 @@ body.light nav.top a.on{background:#111;color:var(--cream)}
 .node .nm{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;font-size:15px;font-weight:500;text-align:center;pointer-events:none}
 .node.done .nm{opacity:.55}
 .node.live .nm{font-size:18px}
-#ghead{position:absolute;left:28px;top:84px;pointer-events:none;max-width:420px}
+#ghead{position:absolute;left:0;right:0;top:0;padding:84px 28px 34px;pointer-events:none;background:linear-gradient(var(--ink) 72%,rgba(11,11,11,0));z-index:2}
+#ghead p{max-width:560px}
+#ghead p.hint{margin-top:10px;font-size:13px;color:rgba(244,241,234,.42);max-width:none}
 #ghead h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1}
 #ghead p{color:var(--mute);font-size:14px;margin-top:8px}
 .gctl{position:absolute;z-index:3;cursor:default}
@@ -62,8 +64,6 @@ body.light nav.top a.on{background:#111;color:var(--cream)}
 .zoomc button{min-width:36px;height:36px;border-radius:18px;border:1px solid var(--line);background:rgba(20,20,20,.85);font-size:18px;line-height:1}
 .zoomc button.all{font-size:13px;padding:0 14px}
 .zoomc button:hover{background:#262626}
-#hint{position:absolute;left:28px;top:186px;font-size:13px;color:var(--txt);background:rgba(20,20,20,.85);border:1px solid var(--line);border-radius:30px;padding:9px 18px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
-#hint.seen{opacity:.45}
 #card{position:fixed;z-index:30;width:min(300px,calc(100vw - 24px));background:var(--cream);color:#151515;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .2s,transform .2s;cursor:default}
 #card.on{opacity:1;transform:none;pointer-events:auto}
 #card .ci{height:110px;background:center/cover}
@@ -309,12 +309,10 @@ body.pan #crumb{max-width:calc(100vw - min(560px,48vw) - 40px)}
   nav.top::-webkit-scrollbar{display:none}
   nav.top a{white-space:nowrap;padding:6px 12px;border:1px solid var(--line)}
   #crumb{top:104px;left:16px;font-size:13px}
-  #ghead{left:16px;top:112px;right:16px}
+  #ghead{padding:112px 16px 24px;background:linear-gradient(var(--ink) 86%,rgba(11,11,11,0))}
   #ghead h1{font-size:32px}#ghead p{font-size:13px}
   .legend{left:16px;bottom:84px;gap:12px;font-size:12px}
   .zoomc{left:16px;bottom:116px}
-  #hint{bottom:auto;top:186px;left:16px;transform:none;white-space:normal;font-size:12px;padding:7px 12px;right:16px}
-  #hint.seen{opacity:0}
   #proj{padding:140px 16px 110px}
   .phd{flex-wrap:wrap;gap:14px}.pimg{width:56px;height:56px}.pprog{margin-left:0;text-align:left}
   .lane ol{grid-template-columns:1fr}

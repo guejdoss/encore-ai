@@ -100,9 +100,9 @@ function applyCam(anim) {
   sky.style.transform = `translate3d(${cam.x * .04 - innerWidth * .1}px,${cam.y * .04 - innerHeight * .1}px,0)`;
 }
 function fitAll(anim) {
-  const top = innerWidth < 820 ? 230 : 190, bot = innerWidth < 820 ? 150 : 120;
+  const top = innerWidth < 820 ? 250 : 230, bot = innerWidth < 820 ? 150 : 120;
   const x0 = 220, x1 = 1800, y0 = 70, y1 = 1180;
-  if (innerWidth < 820) { centerOn(980, 620, .52, anim); return; }
+  if (innerWidth < 820) { centerOn(980, 500, .52, anim); return; }
   const k = Math.max(.32, Math.min(1, (innerWidth - 60) / (x1 - x0), (innerHeight - top - bot) / (y1 - y0)));
   cam.k = k; cam.x = innerWidth / 2 - (x0 + x1) / 2 * k; cam.y = top + (innerHeight - top - bot) / 2 - (y0 + y1) / 2 * k; applyCam(anim);
 }
@@ -125,7 +125,7 @@ function buildWorld() {
     n.addEventListener('click', e => { if (moved) return; if (lastPointer === 'mouse') openFilm(n.dataset.id); else showCard(n.dataset.id, true); });
   });
   const live = FILMS.filter(f => f.st === 'live').length, run = FILMS.filter(f => f.st !== 'done').length;
-  $('#ghead').innerHTML = `<h1>Vos productions</h1><p>${FILMS.length} projets pour ${Object.keys(CLIENTS).length} clients. ${run} sont en cours, dont ${live} qui a besoin de vous maintenant.</p>`;
+  $('#ghead').innerHTML = `<h1>Vos productions</h1><p>${FILMS.length} projets pour ${Object.keys(CLIENTS).length} clients. ${run} sont en cours, dont ${live} qui a besoin de vous maintenant.</p><p class="hint">Glissez pour vous déplacer, zoomez avec la molette ou deux doigts, cliquez sur un projet pour l'ouvrir.</p>`;
 }
 /* Glisser, molette, pincer */
 let drag = null, moved = false, lastPointer = 'mouse';
@@ -144,12 +144,12 @@ addEventListener('pointermove', e => {
   if (pts.size === 2 && drag.d) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); moved = true; zoomAt(drag.mx, drag.my, (drag.k * d / drag.d) / cam.k); return; }
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!moved && Math.hypot(dx, dy) < 6) return;
-  if (!moved) { moved = true; gal.classList.add('grab'); hideCard(); $('#hint').classList.add('seen'); }
+  if (!moved) { moved = true; gal.classList.add('grab'); hideCard(); }
   cam.x = drag.cx + dx; cam.y = drag.cy + dy; applyCam();
 });
 const endDrag = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; gal.classList.remove('grab'); setTimeout(() => { moved = false; }, 0); } };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
-gal.addEventListener('wheel', e => { e.preventDefault(); hideCard(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0016)); $('#hint').classList.add('seen'); }, {passive: false});
+gal.addEventListener('wheel', e => { e.preventDefault(); hideCard(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0016)); }, {passive: false});
 gal.addEventListener('click', e => { if (!e.target.closest('.node,#card') && !moved) hideCard(); });
 
 /* Fiche d'un projet au survol */
