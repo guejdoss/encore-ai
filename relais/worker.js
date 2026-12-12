@@ -11,8 +11,11 @@ const json = (o, s = 200) => new Response(JSON.stringify(o), {status: s, headers
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, {headers: cors});
-    if (req.headers.get('Origin') !== ORIGINE) return json({erreur: 'origine refusée'}, 403);
     const url = new URL(req.url);
+    // Diagnostic sans secret : dit seulement si les réglages sont présents
+    if (url.pathname === '/etat') return json({relais: 'ok', cle_groq: !!env.GROQ_KEY, liaison_ai: !!env.AI});
+    if (req.headers.get('Origin') !== ORIGINE) return json({erreur: 'origine refusée'}, 403);
+    try {
 
     // Voix vers texte : Whisper chez Groq
     if (url.pathname === '/transcrire' && req.method === 'POST') {
@@ -39,5 +42,8 @@ export default {
     }
 
     return json({ok: true, service: 'relais Encore.ai'});
+    } catch (e) {
+      return json({erreur: String(e && e.message || e)}, 500);
+    }
   }
 };
