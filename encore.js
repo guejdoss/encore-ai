@@ -361,7 +361,7 @@ async function regenZoom() {
   const im = $('#zimg'), sh = SHOTS[zIdx], btn = $('#zoom .btn'); im.style.transition = 'filter .6s'; im.style.filter = 'grayscale(1) blur(16px) brightness(1.4)'; if (btn) btn.disabled = true;
   let ok = false;
   try {
-    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Storyboard frame for a luxury fashion commercial called The Mirror, shot ${zIdx + 1}: ${sh[1]}, a young man and an antique mirror in an elegant Parisian apartment with wood paneling`})});
+    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Grey 3D clay render, smooth faceless mannequin figure, untextured matte grey materials, minimalist previz set, soft studio light. Storyboard shot ${zIdx + 1} of a luxury commercial: ${sh[1]}, an antique mirror in an elegant Parisian apartment with wood paneling`})});
     const d = await r.json(); if (r.ok && d.image) { await new Promise(res => { im.onload = res; im.src = d.image; }); ok = true; }
   } catch (e) {}
   if (!ok) await sleep(1200);
