@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Encore.ai · Facteur Humain</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111'/%3E%3Crect x='7' y='12' width='18' height='9' fill='%23f4efe6'/%3E%3Ccircle cx='25' cy='24' r='3' fill='%23c11d2a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="intro">
+  <div class="logo big">encore <span class="blk"></span> <span class="ai">.ai</span></div>
+  <div class="bar"><i></i></div>
+  <small>Connexion à l'espace Facteur Humain</small>
+</div>
+
+<div id="app">
+  <aside class="side" id="side">
+    <a href="#/" class="logo">encore <span class="blk"></span> <span class="ai">.ai</span></a>
+    <div class="ws"><div class="av">fh</div><div><b>Facteur Humain</b><small>Creative production · Paris</small></div></div>
+    <nav class="nav" id="nav">
+      <a href="#/" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+      <a href="#/campagnes" data-r="campagnes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5l-2 4M14 5l-2 4M20 5l-2 4"/></svg>Campagnes</a>
+      <a href="#/film/miroir/appel" data-r="film" class="film"><i style="background:var(--red)"></i>Le Miroir</a>
+      <a href="#/campagnes" class="film"><i style="background:var(--amber)"></i>Nuit blanche</a>
+      <a href="#/campagnes" class="film"><i style="background:var(--green)"></i>Origines</a>
+      <a href="#/calendrier" data-r="calendrier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendrier</a>
+      <a href="#/validations" data-r="validations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 6L9 17l-5-5"/></svg>Validations<span class="badge" id="vbadge">2</span></a>
+      <a href="#/rushes" data-r="rushes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg>Rushes</a>
+      <a href="#/budget" data-r="budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg>Budget</a>
+      <a href="#/journal" data-r="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h11l3 3v15H6zM9 9h8M9 13h8M9 17h5"/></svg>Journal</a>
+      <div class="navlbl">Espace</div>
+      <a href="#/connecteurs" data-r="connecteurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg>Connecteurs</a>
+      <a href="#/client" data-r="client"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Vue cliente</a>
+    </nav>
+    <div class="foot">Prototype de démonstration · données fictives<br><button onclick="resetDemo()">Réinitialiser la démo</button></div>
+  </aside>
+
+  <main>
+    <header class="top">
+      <button class="iconbtn burger" onclick="document.getElementById('side').classList.toggle('open')" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumb" id="crumb"></div>
+      <button class="search" onclick="openPal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Rechercher, aller à…</span><span class="kbd">⌘K</span></button>
+      <button class="iconbtn" onclick="toggleNotif(event)" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="ndot"></span></button>
+      <button class="iconbtn" onclick="toggleAgent()" aria-label="Agent Encore" title="Agent Encore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l1.8 4.6L18 9.4l-4.2 1.8L12 16l-1.8-4.8L6 9.4l4.2-1.8zM19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button>
+      <div class="me" title="Ilann · Producteur">IS</div>
+    </header>
+    <section id="view"></section>
+  </main>
+
+  <aside id="agent">
+    <div class="ah"><div class="orb"></div><div><b>Encore</b><small id="agentctx">Votre agent de production</small></div><button class="iconbtn" style="margin-left:auto" onclick="toggleAgent()" aria-label="Fermer">✕</button></div>
+    <div id="msgs"></div>
+    <div id="sugg"></div>
+    <div class="privacy">🔒 Notes de l'agent privées. Rien ne part sans validation humaine.</div>
+    <form onsubmit="ask(event)"><input id="q" placeholder="Demandez à Encore…" autocomplete="off"><button aria-label="Envoyer">↑</button></form>
+  </aside>
+</div>
+
+<div id="notif"></div>
+<div id="scrim" onclick="closeDrawer()"></div>
+<div id="drawer"><div class="dh"><b id="dtitle"></b><button class="iconbtn" onclick="closeDrawer()">✕</button></div><div class="db" id="dbody"></div></div>
+<div id="pal" onclick="if(event.target===this)closePal()"><div class="box"><input id="palq" placeholder="Aller à une page, un plan, une action…" oninput="palRender()" onkeydown="palKey(event)"><div class="res" id="palres"></div></div></div>
+<div id="toasts"></div>
+<div id="clientv"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
