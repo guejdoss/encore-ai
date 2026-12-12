@@ -141,13 +141,16 @@ function placeStages() {
 
 /* ---------------- Navigation ---------------- */
 let view = '';
+const FULL = {outils: 'tools', journal: 'journal', client: 'cspace', agent: 'agentv'};
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  $$('nav.top a').forEach(a => a.classList.toggle('on', (a.dataset.n === 'g' && !['journal', 'outils'].includes(p[0])) || (a.dataset.n === 'j' && p[0] === 'journal') || (a.dataset.n === 'o' && p[0] === 'outils')));
-  $('#tools').classList.toggle('on', p[0] === 'outils'); $('#journal').classList.toggle('on', p[0] === 'journal');
-  if (p[0] === 'outils') buildTools(); if (p[0] === 'journal') buildJournal();
+  const NAV = {outils: 'o', journal: 'j', client: 'c', agent: 'a'};
+  $$('nav.top a').forEach(a => a.classList.toggle('on', a.dataset.n === (NAV[p[0]] || 'g')));
+  Object.entries(FULL).forEach(([k, id]) => $('#' + id).classList.toggle('on', p[0] === k));
+  document.body.classList.toggle('light', p[0] === 'client');
+  if (p[0] === 'outils') buildTools(); if (p[0] === 'journal') buildJournal(); if (p[0] === 'client') buildClient(); if (p[0] === 'agent') buildAgent();
   const inFilm = p[0] && FILMS.some(f => f.id === p[0]);
-  const galaxy = !inFilm && !['outils', 'journal'].includes(p[0]);
+  const galaxy = !inFilm && !FULL[p[0]];
   $('#world').classList.toggle('away', !galaxy);
   $('#world').style.transform = galaxy ? '' : zoomTo(p[0]);
   $('#ftitle').style.opacity = galaxy ? 1 : 0; $('#foot').style.opacity = galaxy ? .85 : 0;
@@ -355,6 +358,48 @@ function buildTools() {
   $('#tools').innerHTML = `<h1>Se branche sur vos outils</h1><div class="center">E</div>${TOOLS.map((t, i) => { const a = i / TOOLS.length * Math.PI * 2 - Math.PI / 2; return `<span class="tool ${t[1] ? '' : 'off'}" style="margin-left:${Math.cos(a) * m * 1.25}px;margin-top:${Math.sin(a) * m + 40}px" onclick="TOOLS[${i}][1]=!TOOLS[${i}][1];this.classList.toggle('off');toast(TOOLS[${i}][0]+(TOOLS[${i}][1]?' est branché.':' est débranché.'))">${t[0]}</span>`; }).join('')}<p>L'IA ne crée pas. Elle produit. Cliquez sur un outil pour le brancher ou le débrancher.</p>`;
 }
 function buildJournal() { $('#jwrap').innerHTML = `<h1>Tout est journalisé</h1><table>${S.journal.map(j => `<tr><td class="mute">${j[0]}</td><td><b>${j[1]}</b></td><td>${j[2]}</td><td class="mute">${j[3]}</td></tr>`).join('')}</table>`; }
+
+/* ---------------- Espace client (le front du client) ---------------- */
+let cTab = 'valider';
+function buildClient() {
+  const tabs = [['valider', 'À valider'], ['post', 'Post-production'], ['livraisons', 'Livraisons']];
+  const val = S.claire;
+  const body = {
+    valider: () => `<div class="cgrid"><div><div class="kick">Storyboard, 12 plans</div><div class="csb">${SHOTS.map((s, i) => `<div class="cs ${S.cplan && S.cplan[i] ? 'ok' : ''}" onclick="cPlan(${i})"><div style="background-image:url(${IMG(s[0])});${s[2] || ''}"></div><span>Plan ${i + 1}, ${s[1]}</span><i>✓</i></div>`).join('')}</div><p class="sm mute mt">Cliquez sur un plan pour le valider. Les images sont des prévisualisations, pas le film final.</p></div>
+      <div><div class="card"><div class="kick">Budget</div><div class="money mt2">221 260 € HT</div><p class="sm mute mt2">Le détail ligne par ligne est joint. Chaque montant indique sa source.</p></div>
+      <div class="card"><div class="kick">Votre décision</div>${val ? '<p class="mt2"><span class="chip ok">✓ Film validé</span></p><p class="sm mute mt2">L\'équipe lance la préparation du tournage.</p>' : `<button class="btn dark mt" style="width:100%" onclick="claireOk2()">Valider le film</button><div class="row mt2"><button class="btn" style="flex:1" onclick="toast('Votre question est partie chez Léa.')">Poser une question</button><button class="btn" style="flex:1" onclick="toast('Léa vous rappelle dans l\\'heure.')">Parler à quelqu'un</button></div>`}</div></div></div>`,
+    post: () => `<div class="cgrid"><div><div class="player ${S.short ? 'short' : ''} ${S.calm ? 'calm' : ''}" id="cpl"><img src="${IMG('video-v1')}" alt=""><span class="pv">Prévisualisation générée en IA</span><span class="pin" style="left:12%;top:20%">1</span><span class="pin" style="left:30%;top:30%">2</span></div><p class="sm mute mt2">Montage V1, 45 secondes</p></div>
+      <div class="card"><b>Vos retours</b><div class="chat mt" id="cch">${S.calm ? RET.map(bubble).join('') : ''}</div>${S.calm ? '' : '<div class="row mt"><button class="btn" onclick="cRet(0)">Raccourcis le début</button><button class="btn" onclick="cRet(1)">Calme ce vitrail</button></div>'}</div></div>`,
+    livraisons: () => `<div class="deliv"><div><div style="aspect-ratio:16/9;background-image:url(${IMG('video-v1')})"></div><span>Film, 45 secondes<br><span class="mute">16:9</span></span></div>${[['rush-escalier', 'Vertical 1'], ['rush-sac', 'Vertical 2'], ['rush-miroir', 'Vertical 3']].map(v => `<div><div style="aspect-ratio:9/16;background-image:url(${IMG(v[0])})"></div><span>${v[1]}<br><span class="mute">9:16</span></span></div>`).join('')}</div><p class="mt">${S.liv ? '<span class="chip ok">✓ Livré, prêt à télécharger</span>' : '<span class="chip">Livraison prévue après la post-production</span>'}</p>`
+  };
+  $('#cspace').innerHTML = `<div class="cw2"><div class="kick">Espace client de Maison Valcourt, ouvert par lien</div><div class="ct"><span>Le Miroir</span><i class="blk2"></i><span>Votre film</span></div>
+    <div class="ctabs">${tabs.map(t => `<button class="${cTab === t[0] ? 'on' : ''}" onclick="cTab='${t[0]}';buildClient()">${t[1]}</button>`).join('')}</div><div class="cbody">${body[cTab]()}</div></div>`;
+}
+function cPlan(i) { S.cplan = S.cplan || {}; S.cplan[i] = 1; log('Claire Dumont', `Plan ${i + 1} validé`, 'Espace client'); buildClient(); }
+function claireOk2() { S.claire = 1; log('Claire Dumont', 'Film validé', 'Espace client'); finish('claire'); confetti(); buildClient(); say('Claire vient de valider le film depuis son espace. Je préviens Hugo et Léa dans Slack.'); }
+async function cRet(k) { const ch = $('#cch'); ch.insertAdjacentHTML('beforeend', bubble(RET[k * 2])); await sleep(900); ch.insertAdjacentHTML('beforeend', bubble(RET[k * 2 + 1])); if (k === 0) { S.short = 1; $('#cpl').classList.add('short'); } else { S.calm = 1; $('#cpl').classList.add('calm'); } log('Claire Dumont', 'Retour sur le montage, prévisualisé par Encore', 'Espace client'); if (S.short && S.calm) finish('retours'); }
+
+/* ---------------- Agent dans Slack ou Teams ---------------- */
+const AG = [
+  ['enc', "Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts, 13 minutes après l'appel avec Claire.", [['Voir le storyboard', 'agStory'], ['Pourquoi 221 260 € ?', 'agBud']]],
+];
+let agLog = null;
+function buildAgent() {
+  if (!agLog) agLog = AG.map(m => m.slice());
+  $('#agentv').innerHTML = `<div class="slk"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
+    <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"><span class="sm mute">Slack ou Teams, au choix du client</span></div></main></div>`;
+  const l = $('#slog'); l.scrollTop = l.scrollHeight;
+}
+function agMsg(m) {
+  const who = m[0] === 'enc' ? '<span class="eapp">E</span><b>Encore</b><span class="app">APP</span>' : `<span class="av">${m[0].slice(0, 2).toUpperCase()}</span><b>${m[0]}</b>`;
+  return `<div class="smsg"><div class="sw">${who}<span class="mute sm">${m[3] || now()}</span></div><div class="stx">${m[1]}</div>${m[2] ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">${m[2].map(b => `<button class="sbtn" onclick="${b[1]}()">${b[0]}</button>`).join('')}</div>` : ''}</div>`;
+}
+async function agPush(m) { m[3] = now(); agLog.push(m); const l = $('#slog'); if (l) { l.insertAdjacentHTML('beforeend', agMsg(m)); l.scrollTop = l.scrollHeight; } }
+async function agStory() { await agPush(['Claire', 'Je peux voir le storyboard ?']); await sleep(800); await agPush(['enc', `Le voici, 12 plans en prévisualisation.<div class="sbx">${SHOTS.slice(0, 6).map(s => `<div style="background-image:url(${IMG(s[0])});${s[2] || ''}"></div>`).join('')}</div>`, [['Valider dans mon espace', 'agOpen'], ['Demander un changement', 'agChange']]]); }
+async function agBud() { await agPush(['Claire', 'Pourquoi 221 260 € ?']); await sleep(800); await agPush(['enc', "C'est la somme de 84 lignes, plus la marge de 15 %. Les plus grosses : équipe technique 44 150 €, matériel 27 900 € et pellicule 17 120 €. Chaque ligne cite sa source, aucune n'est estimée par l'IA.", [['Voir le détail', 'agOpen']]]); }
+async function agChange() { await agPush(['Claire', 'Le plan 9 peut être plus lumineux ?']); await sleep(900); await agPush(['enc', "C'est noté. J'en prépare une version plus lumineuse et je la soumets à Hugo avant qu'elle vous revienne. Rien ne change sans son accord."]); log('Claire Dumont', 'Demande de changement sur le plan 9', 'Slack'); }
+function agOpen() { cTab = 'valider'; go('#/client'); }
+async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq').value = ''; await agPush(['Claire', q]); await sleep(900); await agPush(['enc', "Bien reçu. Je le transmets à Léa et je vous réponds ici dès qu'elle a validé."]); }
 
 /* ---------------- Encore, l'agent ---------------- */
 const SUG = {
