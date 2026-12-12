@@ -265,6 +265,7 @@ function stageFooter() {
   $('#pf').innerHTML = `<div class="acts">${ACTS.map((a, k) => `<div class="${k === s.a ? 'on' : ''}"><i><b style="width:${pct(k)}%"></b></i><span>${a}</span></div>`).join('')}</div>${nx ? `<button class="btn ${S.done.has(s.id) ? 'red' : ''}" onclick="go('#/${S.film}/${nx.id}')"><span class="nxp">Étape suivante : </span>${nx.t} →</button>` : `<button class="btn" onclick="go('#/')">Tous les projets</button>`}`;
 }
 function closeStage(silent) {
+  if (window.speechSynthesis) speechSynthesis.cancel();
   open = ''; $('#panel').classList.remove('on'); document.body.classList.remove('pan'); $('#bub').classList.remove('on');
   $$('.sp2').forEach(e => e.classList.remove('sel'));
   if (!silent && view === 'film') go('#/' + S.film);
@@ -285,7 +286,8 @@ const P = {Claire: 'CD', Hugo: 'HB', 'Léa': 'LM'};
 
 SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle pour un nouveau film. Hugo réalise, Léa produit. Encore écoute l'appel, comprend la demande et prend ses notes sans rien envoyer.</p>
   <div class="people mt">${Object.keys(P).map(n => `<div class="pp" data-v="${n}"><span class="av">${P[n]}</span>${n}</div>`).join('')}</div>
-  <div class="row mt"><button class="btn red" id="callBtn" onclick="callSim()" ${S.call !== 'idle' ? 'disabled' : ''}>Lancer l'appel</button><button class="btn" id="micBtn" onclick="micLive()" ${S.call !== 'idle' ? 'disabled' : ''}>Parler en direct</button><span class="sm mute">L'enregistrement est annoncé et accepté.</span></div>
+  <div class="modes mt"><button class="mode red" id="callBtn" onclick="callSim()" ${S.call !== 'idle' ? 'disabled' : ''}><span class="mi">▶</span><span><b>Écouter l'appel de démonstration</b><small>Claire, Hugo et Léa parlent à voix haute. Encore transcrit et prend ses notes. Montez le son.</small></span></button><button class="mode" id="micBtn" onclick="micLive()" ${S.call !== 'idle' ? 'disabled' : ''}><span class="mi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b id="micT">Faire l'appel vous-même</b><small id="micS">Jouez la cliente et parlez dans votre micro. Whisper transcrit votre voix à la fin de l'appel.</small></span></button></div>
+  <p class="sm mute mt2">L'enregistrement est annoncé et accepté par tous les participants.</p>
   <div class="card mt"><b>Ce qu'Encore a compris</b><ul class="chk mt2">${FACTS.map(f => `<li data-k="${f[0]}" class="${S.facts[f[0]] ? 'on' : ''}"><i>✓</i>${f[1]}</li>`).join('')}</ul><div id="notes">${S.notes.map(n => `<div class="note">Note privée : ${n}</div>`).join('')}</div></div>
   <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, en français</span></div><div class="tr mt2" id="tr">${S.tr.length ? S.tr.map(l => `<p><b>${l[0]}</b>${l[1]}</p>`).join('') : '<p class="mute" style="border:0">La transcription s\'affiche dès que Claire parle.</p>'}</div></div>`;
 async function callSim() {
@@ -295,12 +297,37 @@ async function callSim() {
   for (const l of SCRIPT) await speak(...l);
   endCall();
 }
+/* Voix de l'appel : synthèse vocale du navigateur, gratuite */
+let VOX = null;
+function pickVoices() {
+  const all = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^fr/i.test(v.lang));
+  if (!all.length) return null;
+  const F = /Audrey|Aurélie|Amélie|Marie|Virginie|Julie|Denise|Hortense|Eloise|Vivienne|Céline|Chantal|Joana|Google français/i;
+  const fr = all.filter(v => /fr[-_]FR/i.test(v.lang));
+  const fem = all.find(v => F.test(v.name) && /fr[-_]FR/i.test(v.lang)) || all.find(v => F.test(v.name)) || fr[0] || all[0];
+  const fem2 = all.find(v => v !== fem && F.test(v.name)) || fem;
+  const male = all.find(v => /Thomas|Daniel|Nicolas|Paul|Henri|Claude|Remy|Rémy|Antoine|Jacques|Guillaume|Fabrice/i.test(v.name)) || fem;
+  return {Claire: [fem, 1.05, 1.02], 'Léa': [fem2, fem2 === fem ? 1.25 : 1, 1.04], Hugo: [male, male === fem ? .6 : .95, 1]};
+}
+if (window.speechSynthesis) { VOX = pickVoices(); speechSynthesis.onvoiceschanged = () => { VOX = pickVoices(); }; }
+function voice(who, text) {
+  return new Promise(res => {
+    if (!window.speechSynthesis || !VOX) return res(false);
+    const [v, pitch, rate] = VOX[who] || VOX.Claire;
+    const u = new SpeechSynthesisUtterance(text.replace(/…/g, ', ')); u.voice = v; u.lang = v.lang; u.pitch = pitch; u.rate = rate;
+    let done = false; const end = () => { if (!done) { done = true; res(true); } };
+    u.onend = end; u.onerror = end; setTimeout(end, text.length * 110 + 4000);
+    speechSynthesis.speak(u);
+  });
+}
 async function speak(who, text, note) {
   $$('.pp').forEach(p => p.classList.toggle('act', p.dataset.v === who));
   const line = [who, '']; S.tr.push(line);
   const tr = $('#tr'); let p = null;
   if (tr) { p = document.createElement('p'); p.innerHTML = `<b>${who}</b><span class="cur"></span>`; tr.appendChild(p); }
-  for (const w of text.split(' ')) { line[1] += (line[1] ? ' ' : '') + w; if (p && document.body.contains(p)) { p.lastChild.textContent = line[1]; tr.scrollTop = tr.scrollHeight; } await sleep(48); }
+  const vo = VOX ? voice(who, text) : null, words = text.split(' '), step = vo ? Math.max(48, text.length * 62 / words.length) : 48;
+  for (const w of words) { line[1] += (line[1] ? ' ' : '') + w; if (p && document.body.contains(p)) { p.lastChild.textContent = line[1]; tr.scrollTop = tr.scrollHeight; } await sleep(step); }
+  if (vo) await vo;
   if (p) p.lastChild.classList.remove('cur');
   facts();
   if (note) { S.notes.push(note); const n = $('#notes'); if (n && open === 'appel') n.insertAdjacentHTML('beforeend', `<div class="note">Note privée : ${note}</div>`); }
@@ -323,8 +350,8 @@ async function micLive() {
   const chunks = [], rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start();
   const R = window.SpeechRecognition || window.webkitSpeechRecognition; let dic = null;
   if (R) { dic = new R(); dic.lang = 'fr-FR'; dic.continuous = true; dic.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const t = e.results[i][0].transcript.trim(); S.tr.push(['Vous', t]); $('#live').insertAdjacentHTML('beforebegin', `<p><b>Vous</b>${t}</p>`); facts(); } }; dic.onend = () => {}; try { dic.start(); } catch (e) {} }
-  const b = $('#micBtn'); b.disabled = false; b.textContent = "Terminer l'appel";
-  b.onclick = () => { b.disabled = true; b.textContent = 'Transcription en cours'; if (dic) try { dic.stop(); } catch (e) {} rec.stop(); };
+  const b = $('#micBtn'); b.disabled = false; b.classList.add('rec'); $('#micT').textContent = "Terminer l'appel"; $('#micS').textContent = "Le micro est ouvert. Donnez la durée, la date de sortie, l'objet, le support et le budget, puis cliquez ici.";
+  b.onclick = () => { b.disabled = true; b.classList.remove('rec'); $('#micT').textContent = 'Transcription en cours'; $('#micS').textContent = 'Whisper transcrit votre appel.'; if (dic) try { dic.stop(); } catch (e) {} rec.stop(); };
   rec.onstop = async () => {
     stream.getTracks().forEach(t => t.stop());
     $('#live').textContent = 'Whisper transcrit l\'appel';
@@ -334,9 +361,8 @@ async function micLive() {
       if (!r.ok || !d.texte) throw new Error(d.erreur || 'vide');
       S.tr = [['Vous', d.texte]]; $('#tr').innerHTML = `<p><b>Vous</b>${d.texte}</p><p class="sm mute">Transcrit par Whisper, en français.</p>`; facts();
     } catch (e) { $('#live').remove(); if (!S.tr.length) toast("La transcription n'a pas abouti. Lancez l'appel de démonstration."); }
-    b.textContent = 'Parler en direct'; endCall();
+    if ($('#micT')) { $('#micT').textContent = "Faire l'appel vous-même"; $('#micS').textContent = 'Appel transcrit par Whisper.'; } endCall();
   };
-  toast("Le micro est ouvert. Donnez la durée, la date de sortie, l'objet, le support et le budget.");
 }
 
 SCENES.paquet = () => `<p class="lede">Pendant que l'équipe est encore en réunion, Encore écrit le récap et le scénario, génère les douze plans du storyboard et calcule le budget ligne par ligne, chaque chiffre avec sa source.</p>
