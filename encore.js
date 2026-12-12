@@ -102,7 +102,7 @@ function applyCam(anim) {
 function fitAll(anim) {
   const top = innerWidth < 820 ? 250 : 230, bot = innerWidth < 820 ? 150 : 120;
   const x0 = 220, x1 = 1800, y0 = 70, y1 = 1180;
-  if (innerWidth < 820) { centerOn(980, 500, .52, anim); return; }
+  if (innerWidth < 820) { centerOn(960, 600, .46, anim); return; }
   const side = innerWidth > 1100 ? 300 : 0;
   const k = Math.max(.32, Math.min(1, (innerWidth - 60 - side) / (x1 - x0), (innerHeight - top - bot) / (y1 - y0)));
   cam.k = k; cam.x = (innerWidth - side) / 2 - (x0 + x1) / 2 * k; cam.y = top + (innerHeight - top - bot) / 2 - (y0 + y1) / 2 * k; applyCam(anim);
@@ -183,16 +183,16 @@ function showCard(id, pinned) {
   const f = FILMS.find(x => x.id === id), c = CLIENTS[f.c], n = filmDone(f), node = $(`.node[data-id="${id}"] .disc`).getBoundingClientRect();
   const st = f.st === 'live' ? ['live', 'A besoin de vous'] : n >= 13 ? ['done', 'Terminé'] : ['run', 'En cours'];
   const el = $('#card');
-  el.innerHTML = `<div class="ci" style="background-image:url(${IMG(f.img)})"></div><div class="cb"><div class="ck"><i style="background:${c.col}"></i>${c.n}</div><h3>${f.t}</h3><div class="ct2">${f.k}</div><div class="cs2 ${st[0]}"><i></i>${st[1]}. ${f.step}.</div><div class="cp"><span><b style="width:${n / 13 * 100}%"></b></span>${n} étapes faites sur 13</div><button class="btn red" onclick="openFilm('${f.id}')">Ouvrir le projet →</button></div>`;
+  el.innerHTML = `<div class="ci" style="background-image:url(${IMG(f.img)})"></div><div class="cb"><div class="ck"><i style="background:${c.col}"></i>${c.n}</div><h3>${f.t}</h3><div class="ct2">${f.k}</div><div class="cs2 ${st[0]}"><i></i>${st[1]}. ${f.step}.</div><div class="cp"><span><b style="width:${n / 13 * 100}%"></b></span>${n} étapes faites sur 13</div><button class="btn red" onclick="openFilm('${f.id}')">Ouvrir le projet →</button></div><button class="cx" onclick="hideCard()" aria-label="Fermer">✕</button>`;
   const W = Math.min(300, innerWidth - 24);
   let x = node.right + 16, y = node.top + node.height / 2 - 120;
   if (x + W > innerWidth - 12) x = node.left - W - 16;
   if (x < 12) { x = Math.max(12, Math.min(innerWidth - W - 12, node.left + node.width / 2 - W / 2)); y = node.bottom + 12; }
   el.style.left = x + 'px'; el.style.top = Math.max(76, Math.min(innerHeight - 300, y)) + 'px';
-  el.classList.add('on');
+  el.classList.add('on'); document.body.classList.add('cardon');
 }
 function hideCardSoon() { cardT = setTimeout(hideCard, 260); }
-function hideCard() { clearTimeout(cardT); $('#card').classList.remove('on'); }
+function hideCard() { clearTimeout(cardT); $('#card').classList.remove('on'); document.body.classList.remove('cardon'); }
 $('#card').addEventListener('pointerenter', () => clearTimeout(cardT));
 $('#card').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCardSoon(); });
 
@@ -479,8 +479,8 @@ async function compta() { $('#pb').querySelector('.btn.red').disabled = true; fo
 /* ---------------- Outils et journal ---------------- */
 const TOOLS = [['WhatsApp', 1], ['Zoom', 1], ['Google Meet', 1], ['Higgsfield', 1], ['Frame.io', 1], ['Premiere Pro', 1], ['DaVinci Resolve', 0], ['Qonto', 1], ['Slack', 0], ['Google Drive', 1], ['Whisper', 1], ['Claude', 1]];
 function buildTools() {
-  const m = Math.min(innerWidth * .3, (innerHeight - 300) / 2);
-  $('#tools').innerHTML = `<h1>Se branche sur vos outils</h1><div class="center">E</div>${TOOLS.map((t, i) => { const a = i / TOOLS.length * Math.PI * 2 - Math.PI / 2; return `<span class="tool ${t[1] ? '' : 'off'}" style="margin-left:${Math.cos(a) * m * 1.25}px;margin-top:${Math.sin(a) * m + 40}px" onclick="TOOLS[${i}][1]=!TOOLS[${i}][1];this.classList.toggle('off');toast(TOOLS[${i}][0]+(TOOLS[${i}][1]?' est branché.':' est débranché.'))">${t[0]}</span>`; }).join('')}<p>L'IA ne crée pas. Elle produit. Cliquez sur un outil pour le brancher ou le débrancher.</p>`;
+  const mob = innerWidth < 820, m = mob ? Math.min(innerHeight * .28, 220) : Math.min(innerWidth * .3, (innerHeight - 300) / 2), rx = mob ? innerWidth / 2 - 74 : m * 1.25;
+  $('#tools').innerHTML = `<h1>Se branche sur vos outils</h1><div class="center">E</div>${TOOLS.map((t, i) => { const a = i / TOOLS.length * Math.PI * 2 - Math.PI / 2; return `<span class="tool ${t[1] ? '' : 'off'}" style="margin-left:${Math.cos(a) * rx}px;margin-top:${Math.sin(a) * m + 40}px" onclick="TOOLS[${i}][1]=!TOOLS[${i}][1];this.classList.toggle('off');toast(TOOLS[${i}][0]+(TOOLS[${i}][1]?' est branché.':' est débranché.'))">${t[0]}</span>`; }).join('')}<p>L'IA ne crée pas. Elle produit. Cliquez sur un outil pour le brancher ou le débrancher.</p>`;
 }
 function buildJournal() { $('#jwrap').innerHTML = `<h1>Tout est journalisé</h1><table>${S.journal.map(j => `<tr><td class="mute">${j[0]}</td><td><b>${j[1]}</b></td><td>${j[2]}</td><td class="mute">${j[3]}</td></tr>`).join('')}</table>`; }
 
@@ -512,7 +512,7 @@ let agLog = null;
 function buildAgent() {
   if (!agLog) agLog = AG.map(m => m.slice());
   $('#agentv').innerHTML = `<div class="slk"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
-    <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"><span class="sm mute">Slack ou Teams, au choix du client</span></div></main></div>`;
+    <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"><span class="sm mute sbhint">Slack ou Teams, au choix du client</span></div></main></div>`;
   const l = $('#slog'); l.scrollTop = l.scrollHeight;
 }
 function agMsg(m) {
