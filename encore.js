@@ -9,11 +9,11 @@ const IMG = n => `img/${n}.jpg`;
 /* ---------------- Les projets de la galaxie (carte de 2000 × 1300) ---------------- */
 const MAPW = 2000, MAPH = 1300;
 const CLIENTS = {
-  valcourt: {n: 'Maison Valcourt', x: 700, y: 330},
-  sorel: {n: 'Atelier Sorel', x: 1380, y: 300},
-  coste: {n: 'Brasserie Coste', x: 1500, y: 900},
-  tandem: {n: 'Agence Tandem', x: 520, y: 960},
-  assort: {n: 'Assort Health', x: 1000, y: 1120}
+  valcourt: {n: 'Maison Valcourt', k: 'Mode et maison', col: '#d6b273', x: 700, y: 330},
+  sorel: {n: 'Atelier Sorel', k: 'Joaillerie', col: '#8fc2a4', x: 1380, y: 300},
+  coste: {n: 'Brasserie Coste', k: 'Restauration', col: '#e08a62', x: 1500, y: 900},
+  tandem: {n: 'Agence Tandem', k: 'Agence de publicité', col: '#86a7e0', x: 520, y: 960},
+  assort: {n: 'Assort Health', k: 'Santé', col: '#b99be6', x: 1000, y: 1120}
 };
 /* st : live (vous attend), run (en cours), done (terminé). n : étapes faites sur 13 */
 const FILMS = [
@@ -103,8 +103,9 @@ function fitAll(anim) {
   const top = innerWidth < 820 ? 250 : 230, bot = innerWidth < 820 ? 150 : 120;
   const x0 = 220, x1 = 1800, y0 = 70, y1 = 1180;
   if (innerWidth < 820) { centerOn(980, 500, .52, anim); return; }
-  const k = Math.max(.32, Math.min(1, (innerWidth - 60) / (x1 - x0), (innerHeight - top - bot) / (y1 - y0)));
-  cam.k = k; cam.x = innerWidth / 2 - (x0 + x1) / 2 * k; cam.y = top + (innerHeight - top - bot) / 2 - (y0 + y1) / 2 * k; applyCam(anim);
+  const side = innerWidth > 1100 ? 300 : 0;
+  const k = Math.max(.32, Math.min(1, (innerWidth - 60 - side) / (x1 - x0), (innerHeight - top - bot) / (y1 - y0)));
+  cam.k = k; cam.x = (innerWidth - side) / 2 - (x0 + x1) / 2 * k; cam.y = top + (innerHeight - top - bot) / 2 - (y0 + y1) / 2 * k; applyCam(anim);
 }
 function centerOn(x, y, k, anim) { cam.k = k; cam.x = innerWidth / 2 - x * k; cam.y = (innerHeight + 40) / 2 - y * k; applyCam(anim); }
 function zoomAt(px, py, f) {
@@ -113,19 +114,42 @@ function zoomAt(px, py, f) {
 }
 function zoomBtn(f) { zoomAt(innerWidth / 2, innerHeight / 2, f); map.classList.add('anim'); }
 function buildWorld() {
-  let lines = '';
-  FILMS.forEach(f => { const c = CLIENTS[f.c]; lines += `<line x1="${c.x}" y1="${c.y}" x2="${f.x}" y2="${f.y}"/>`; });
+  let lines = '', zones = '';
+  Object.entries(CLIENTS).forEach(([k, c]) => {
+    const fs = FILMS.filter(f => f.c === k); c.nb = fs.length;
+    const pts = [c, ...fs], cx0 = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy0 = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    const r = Math.max(...pts.map(p => Math.hypot(p.x - cx0, p.y - cy0))) + 150;
+    zones += `<div class="zone" data-c="${k}" style="left:${cx0}px;top:${cy0}px;width:${r * 2}px;height:${r * 2}px;--c:${c.col}"></div>`;
+    fs.forEach(f => { lines += `<line data-c="${k}" x1="${c.x}" y1="${c.y}" x2="${f.x}" y2="${f.y}" stroke="${c.col}"/>`; });
+  });
   $('#links').setAttribute('viewBox', `0 0 ${MAPW} ${MAPH}`);
   $('#links').innerHTML = lines;
-  map.insertAdjacentHTML('beforeend', Object.values(CLIENTS).map(c => `<div class="cl" style="left:${c.x}px;top:${c.y}px">${c.n}</div>`).join('') +
-    FILMS.map(f => `<div class="node ${f.st}" style="left:${f.x}px;top:${f.y}px;--s:${f.s}px" data-id="${f.id}"><div class="disc" style="background-image:url(${IMG(f.img)})"></div><div class="nm">${f.t}</div></div>`).join(''));
+  map.insertAdjacentHTML('afterbegin', zones);
+  map.insertAdjacentHTML('beforeend', Object.entries(CLIENTS).map(([k, c]) => `<div class="cl" data-c="${k}" style="left:${c.x}px;top:${c.y}px;--c:${c.col}"><i></i><b>${c.n}</b><small>${c.nb} projet${c.nb > 1 ? 's' : ''}</small></div>`).join('') +
+    FILMS.map(f => `<div class="node ${f.st}" style="left:${f.x}px;top:${f.y}px;--s:${f.s}px;--c:${CLIENTS[f.c].col}" data-id="${f.id}" data-c="${f.c}"><div class="disc" style="background-image:url(${IMG(f.img)})"></div><div class="nm">${f.t}</div></div>`).join(''));
   $$('.node').forEach(n => {
-    n.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showCard(n.dataset.id); });
-    n.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCardSoon(); });
+    n.addEventListener('pointerenter', e => { focusClient(n.dataset.c); if (e.pointerType === 'mouse') showCard(n.dataset.id); });
+    n.addEventListener('pointerleave', e => { focusClient(''); if (e.pointerType === 'mouse') hideCardSoon(); });
     n.addEventListener('click', e => { if (moved) return; if (lastPointer === 'mouse') openFilm(n.dataset.id); else showCard(n.dataset.id, true); });
   });
+  $$('.cl').forEach(n => { n.addEventListener('pointerenter', () => focusClient(n.dataset.c)); n.addEventListener('pointerleave', () => focusClient('')); n.addEventListener('click', () => { if (!moved) zoomClient(n.dataset.c); }); });
+  $('#clients').innerHTML = `<div class="ch">Clients</div>` + Object.entries(CLIENTS).map(([k, c]) => `<button data-c="${k}" style="--c:${c.col}" onclick="zoomClient('${k}')" onmouseenter="focusClient('${k}')" onmouseleave="focusClient('')"><i></i><span><b>${c.n}</b><small>${c.k}, ${c.nb} projet${c.nb > 1 ? 's' : ''}</small></span></button>`).join('');
   const live = FILMS.filter(f => f.st === 'live').length, run = FILMS.filter(f => f.st !== 'done').length;
-  $('#ghead').innerHTML = `<h1>Vos productions</h1><p>${FILMS.length} projets pour ${Object.keys(CLIENTS).length} clients. ${run} sont en cours, dont ${live} qui a besoin de vous maintenant.</p><p class="hint">Glissez pour vous déplacer, zoomez avec la molette ou deux doigts, cliquez sur un projet pour l'ouvrir.</p>`;
+  $('#ghead').innerHTML = `<h1>Vos productions</h1><p>${FILMS.length} projets pour ${Object.keys(CLIENTS).length} clients. ${run} sont en cours, dont ${live} qui a besoin de vous maintenant.</p><p class="hint">Chaque couleur est un client, relié à ses projets.<span> Glissez pour vous déplacer, zoomez avec la molette ou deux doigts, cliquez sur un projet pour l'ouvrir.</span></p>`;
+}
+let pinned = '';
+function focusClient(k) {
+  k = k || pinned;
+  map.classList.toggle('focus', !!k);
+  $$('#map [data-c], #links line, #clients button').forEach(e => e.classList.toggle('on', e.dataset.c === k));
+}
+function zoomClient(k) {
+  const c = CLIENTS[k], fs = FILMS.filter(f => f.c === k), pts = [c, ...fs];
+  const x0 = Math.min(...pts.map(p => p.x)) - 160, x1 = Math.max(...pts.map(p => p.x)) + 160, y0 = Math.min(...pts.map(p => p.y)) - 140, y1 = Math.max(...pts.map(p => p.y)) + 160;
+  const k2 = Math.min(1.3, (innerWidth - 120) / (x1 - x0), (innerHeight - 320) / (y1 - y0));
+  pinned = pinned === k ? '' : k; hideCard();
+  if (pinned) centerOn((x0 + x1) / 2, (y0 + y1) / 2 + 40 / k2, k2, true); else fitAll(true);
+  focusClient('');
 }
 /* Glisser, molette, pincer */
 let drag = null, moved = false, lastPointer = 'mouse';
@@ -150,7 +174,7 @@ addEventListener('pointermove', e => {
 const endDrag = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; gal.classList.remove('grab'); setTimeout(() => { moved = false; }, 0); } };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
 gal.addEventListener('wheel', e => { e.preventDefault(); hideCard(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0016)); }, {passive: false});
-gal.addEventListener('click', e => { if (!e.target.closest('.node,#card') && !moved) hideCard(); });
+gal.addEventListener('click', e => { if (!e.target.closest('.node,#card,.cl,.gctl') && !moved) { hideCard(); if (pinned) { pinned = ''; focusClient(''); } } });
 
 /* Fiche d'un projet au survol */
 let cardT;
@@ -159,7 +183,7 @@ function showCard(id, pinned) {
   const f = FILMS.find(x => x.id === id), c = CLIENTS[f.c], n = filmDone(f), node = $(`.node[data-id="${id}"] .disc`).getBoundingClientRect();
   const st = f.st === 'live' ? ['live', 'A besoin de vous'] : n >= 13 ? ['done', 'Terminé'] : ['run', 'En cours'];
   const el = $('#card');
-  el.innerHTML = `<div class="ci" style="background-image:url(${IMG(f.img)})"></div><div class="cb"><div class="ck">${c.n}</div><h3>${f.t}</h3><div class="ct2">${f.k}</div><div class="cs2 ${st[0]}"><i></i>${st[1]}. ${f.step}.</div><div class="cp"><span><b style="width:${n / 13 * 100}%"></b></span>${n} étapes faites sur 13</div><button class="btn red" onclick="openFilm('${f.id}')">Ouvrir le projet →</button></div>`;
+  el.innerHTML = `<div class="ci" style="background-image:url(${IMG(f.img)})"></div><div class="cb"><div class="ck"><i style="background:${c.col}"></i>${c.n}</div><h3>${f.t}</h3><div class="ct2">${f.k}</div><div class="cs2 ${st[0]}"><i></i>${st[1]}. ${f.step}.</div><div class="cp"><span><b style="width:${n / 13 * 100}%"></b></span>${n} étapes faites sur 13</div><button class="btn red" onclick="openFilm('${f.id}')">Ouvrir le projet →</button></div>`;
   const W = Math.min(300, innerWidth - 24);
   let x = node.right + 16, y = node.top + node.height / 2 - 120;
   if (x + W > innerWidth - 12) x = node.left - W - 16;
