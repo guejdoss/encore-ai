@@ -6,40 +6,47 @@ const eur = n => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') +
 const now = () => new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
 const IMG = n => `img/${n}.jpg`;
 
-/* ---------------- Les films de la galaxie ---------------- */
+/* ---------------- Les projets de la galaxie (carte de 2000 × 1300) ---------------- */
+const MAPW = 2000, MAPH = 1300;
 const CLIENTS = {
-  valcourt: {n: 'Maison Valcourt', x: 30, y: 9},
-  sorel: {n: 'Atelier Sorel', x: 76, y: 9},
-  coste: {n: 'Brasserie Coste', x: 90, y: 66},
-  tandem: {n: 'Agence Tandem', x: 8, y: 66}
+  valcourt: {n: 'Maison Valcourt', x: 700, y: 330},
+  sorel: {n: 'Atelier Sorel', x: 1380, y: 300},
+  coste: {n: 'Brasserie Coste', x: 1500, y: 900},
+  tandem: {n: 'Agence Tandem', x: 520, y: 960},
+  assort: {n: 'Assort Health', x: 1000, y: 1120}
 };
+/* st : live (vous attend), run (en cours), done (terminé). n : étapes faites sur 13 */
 const FILMS = [
-  {id: 'miroir', t: 'Le Miroir', c: 'valcourt', k: 'Commercial', yr: '2027', img: 'video-v1', x: 40, y: 36, s: 92, live: 1, step: 'Le premier appel commence'},
-  {id: 'peau', t: 'Seconde peau', c: 'valcourt', k: 'Commercial', yr: '2027', img: 'sb-profil', x: 22, y: 20, s: 54, step: 'Brief reçu, appel à planifier'},
-  {id: 'nuit', t: 'Nuit blanche', c: 'sorel', k: 'Commercial', yr: '2027', img: 'rush-escalier', x: 62, y: 16, s: 70, step: 'Tournage demain matin'},
-  {id: 'hiver', t: 'Hiver', c: 'sorel', k: 'Social', yr: '2026', img: 'sb-cour', x: 82, y: 30, s: 50, step: 'Livré et clôturé'},
-  {id: 'origines', t: 'Origines', c: 'coste', k: 'Social', yr: '2027', img: 'rush-sac', x: 70, y: 56, s: 66, step: 'Montage, deuxième version'},
-  {id: 'atelier', t: "L'Atelier", c: 'coste', k: 'Brand content', yr: '2026', img: 'rush-miroir', x: 86, y: 50, s: 48, step: 'Clôturé, marge réelle validée'},
-  {id: 'ligne', t: 'Ligne 9', c: 'tandem', k: 'Institutionnel', yr: '2027', img: 'sb-couloir', x: 14, y: 48, s: 58, step: 'Préparation du tournage'},
-  {id: 'salon', t: 'Le Salon', c: 'tandem', k: 'Commercial', yr: '2027', img: 'sb-salon', x: 30, y: 60, s: 46, step: 'Storyboard en validation'}
+  {id: 'miroir', t: 'Le Miroir', c: 'valcourt', k: 'Film publicitaire de 45 secondes', img: 'video-v1', x: 960, y: 560, s: 150, st: 'live', step: 'Le premier appel avec la cliente commence'},
+  {id: 'peau', t: 'Seconde peau', c: 'valcourt', k: 'Film publicitaire', img: 'sb-profil', x: 560, y: 470, s: 92, st: 'run', n: 1, step: 'Brief reçu, appel à planifier'},
+  {id: 'matieres', t: 'Matières', c: 'valcourt', k: 'Vidéos pour les réseaux sociaux', img: 'sb-sac', x: 760, y: 170, s: 78, st: 'done', n: 13, step: 'Livré et clôturé'},
+  {id: 'nuit', t: 'Nuit blanche', c: 'sorel', k: 'Film publicitaire', img: 'rush-escalier', x: 1260, y: 470, s: 110, st: 'run', n: 8, step: 'Tournage demain matin'},
+  {id: 'hiver', t: 'Hiver', c: 'sorel', k: 'Vidéos pour les réseaux sociaux', img: 'sb-cour', x: 1580, y: 210, s: 80, st: 'done', n: 13, step: 'Livré et clôturé'},
+  {id: 'vitrail', t: 'Le Vitrail', c: 'sorel', k: 'Film de marque', img: 'sb-escalier', x: 1220, y: 140, s: 84, st: 'run', n: 6, step: 'Devis des loueurs en cours'},
+  {id: 'origines', t: 'Origines', c: 'coste', k: 'Vidéos pour les réseaux sociaux', img: 'rush-sac', x: 1330, y: 760, s: 104, st: 'run', n: 11, step: 'Montage, deuxième version'},
+  {id: 'atelier', t: "L'Atelier", c: 'coste', k: 'Film de marque', img: 'rush-miroir', x: 1720, y: 760, s: 80, st: 'done', n: 13, step: 'Clôturé, marge réelle validée'},
+  {id: 'ligne', t: 'Ligne 9', c: 'tandem', k: 'Film institutionnel', img: 'sb-couloir', x: 330, y: 800, s: 90, st: 'run', n: 5, step: 'Plan de travail en préparation'},
+  {id: 'salon', t: 'Le Salon', c: 'tandem', k: 'Film publicitaire', img: 'sb-salon', x: 650, y: 760, s: 96, st: 'run', n: 3, step: 'Storyboard en validation chez la cliente'},
+  {id: 'chaleur', t: 'Chaleur', c: 'tandem', k: 'Film publicitaire', img: 'sb-radiateurs', x: 300, y: 1110, s: 74, st: 'run', n: 2, step: "Accord de l'équipe attendu"},
+  {id: 'assort', t: 'Campagne Assort Health', c: 'assort', k: 'Campagne publicitaire, 300 000 $', img: 'sb-miroir', x: 1100, y: 960, s: 100, st: 'run', n: 1, step: 'Script et mini storyboard en préparation'}
 ];
 
-/* ---------------- Les étapes d'un film (d'après la vidéo et le brief) ---------------- */
-const ACTS = ['Avant le tournage', 'Tournage', 'Après le tournage'];
+/* ---------------- Les 13 étapes d'un film (d'après la vidéo et le brief) ---------------- */
+const ACTS = ['Avant le tournage', 'Pendant le tournage', 'Après le tournage'];
 const STAGES = [
-  {id: 'appel', a: 0, t: 'Le premier appel', tag: 'Claire → Encore', cap: 'Claire appelle, Encore écoute'},
-  {id: 'paquet', a: 0, t: 'Le paquet', tag: 'Encore', cap: "Après l'appel, Encore prépare tout en tâche de fond"},
-  {id: 'accord', a: 0, t: "L'accord", tag: 'Encore → Hugo et Léa', cap: "Avant d'envoyer, Encore demande leur accord"},
-  {id: 'claire', a: 0, t: 'La page de Claire', tag: 'Claire → Encore', cap: 'Claire valide'},
-  {id: 'plan', a: 0, t: 'Le plan de travail', tag: 'Encore → Léa', cap: 'La shot list devient le plan de travail'},
-  {id: 'chefs', a: 0, t: 'Les chefs de poste', tag: 'Encore → chefs de poste', cap: 'Chaque chef de poste reçoit sa liste et répond'},
-  {id: 'loueurs', a: 0, t: 'Les loueurs', tag: 'Encore → loueurs', cap: 'Leurs besoins partent chez trois loueurs'},
-  {id: 'plateau', a: 1, t: 'Le plateau', tag: 'Plateau → Encore', cap: 'Les plans tournés se cochent'},
-  {id: 'tickets', a: 1, t: 'Les dépenses', tag: 'Équipe → Encore', cap: 'Chaque ticket retrouve sa ligne de budget'},
-  {id: 'rushes', a: 2, t: 'Les rushes', tag: 'Plateau → Encore', cap: 'Les rushes se rangent sous chaque plan'},
-  {id: 'retours', a: 2, t: 'Les retours', tag: 'Encore → Claire', cap: 'Encore lui montre une maquette de son retour'},
-  {id: 'livraison', a: 2, t: 'La livraison', tag: 'Encore → Claire', cap: 'Claire reçoit son film'},
-  {id: 'compta', a: 2, t: 'La clôture', tag: 'Encore → banque et comptable', cap: 'La compta se boucle, étape par étape'}
+  {id: 'appel', a: 0, t: 'Appel avec la cliente', d: 'La cliente expose son projet, Encore écoute et prend les notes.', tag: 'Claire → Encore', cap: 'Claire appelle, Encore écoute'},
+  {id: 'paquet', a: 0, t: 'Storyboard et budget', d: "Après l'appel, Encore prépare le storyboard et le budget ligne par ligne.", tag: 'Encore', cap: "Après l'appel, Encore prépare tout en tâche de fond"},
+  {id: 'accord', a: 0, t: "Accord de l'équipe", d: 'Le réalisateur et la productrice valident avant tout envoi.', tag: 'Encore → Hugo et Léa', cap: "Avant d'envoyer, Encore demande leur accord"},
+  {id: 'claire', a: 0, t: 'Validation cliente', d: 'La cliente relit et valide depuis son espace.', tag: 'Claire → Encore', cap: 'Claire valide'},
+  {id: 'plan', a: 0, t: 'Plan de travail', d: 'La liste des plans devient le planning du tournage.', tag: 'Encore → Léa', cap: 'La shot list devient le plan de travail'},
+  {id: 'chefs', a: 0, t: 'Besoins des équipes', d: 'Chaque chef de poste reçoit sa liste et confirme.', tag: 'Encore → chefs de poste', cap: 'Chaque chef de poste reçoit sa liste et répond'},
+  {id: 'loueurs', a: 0, t: 'Devis des loueurs', d: 'Trois loueurs consultés, le meilleur devis est retenu.', tag: 'Encore → loueurs', cap: 'Leurs besoins partent chez trois loueurs'},
+  {id: 'plateau', a: 1, t: 'Suivi du tournage', d: 'Les plans tournés se cochent en direct depuis le plateau.', tag: 'Plateau → Encore', cap: 'Les plans tournés se cochent'},
+  {id: 'tickets', a: 1, t: 'Notes de frais', d: 'Chaque ticket photographié retrouve sa ligne de budget.', tag: 'Équipe → Encore', cap: 'Chaque ticket retrouve sa ligne de budget'},
+  {id: 'rushes', a: 2, t: 'Tri des rushes', d: 'Les rushes se rangent tout seuls sous chaque plan.', tag: 'Plateau → Encore', cap: 'Les rushes se rangent sous chaque plan'},
+  {id: 'retours', a: 2, t: 'Retours de la cliente', d: 'Chaque demande est montrée en maquette avant le montage.', tag: 'Encore → Claire', cap: 'Encore lui montre une maquette de son retour'},
+  {id: 'livraison', a: 2, t: 'Livraison', d: 'Le film et ses trois versions verticales partent chez la cliente.', tag: 'Encore → Claire', cap: 'Claire reçoit son film'},
+  {id: 'compta', a: 2, t: 'Clôture comptable', d: 'Pièces, virements et marge réelle : tout est bouclé.', tag: 'Encore → banque et comptable', cap: 'La compta se boucle, étape par étape'}
 ];
 const SHOTS = [['sb-miroir', 'Le miroir'], ['sb-escalier', "L'escalier"], ['sb-sac', 'Le sac'], ['sb-salon', 'Le salon'], ['sb-couloir', 'La galerie'], ['sb-profil', 'Le profil'], ['sb-radiateurs', 'Les radiateurs'], ['sb-miroir', 'Le reflet', 'transform:scaleX(-1)'], ['sb-cour', 'La cour'], ['sb-escalier', 'Le vitrail', 'transform:scaleX(-1)'], ['sb-sac', 'Le geste', 'background-size:170%'], ['sb-salon', 'Le titre', 'background-size:150%;background-position:70%']];
 const SCRIPT = [
@@ -71,76 +78,118 @@ const fresh = () => ({done: new Set(), tr: [], facts: {}, notes: [], call: 'idle
 S = fresh();
 const log = (w, a, s) => S.journal.unshift([now(), w, a, s || '']);
 const cur = () => STAGES.find(s => !S.done.has(s.id)) || STAGES[STAGES.length - 1];
-function finish(id) { if (S.done.has(id)) return; S.done.add(id); placeStages(); stageFooter(); }
+function finish(id) { if (S.done.has(id)) return; S.done.add(id); buildProject(); stageFooter(); }
+const filmDone = f => f.id === 'miroir' ? S.done.size : f.n;
 
-/* ---------------- Ciel étoilé ---------------- */
+/* ---------------- Ciel étoilé : dessiné une seule fois ---------------- */
 const sky = $('#sky'), cx = sky.getContext('2d');
-let stars = [], mx = 0, my = 0;
-function sizeSky() { sky.width = innerWidth * devicePixelRatio; sky.height = innerHeight * devicePixelRatio; stars = Array.from({length: Math.round(innerWidth * innerHeight / 3200)}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 1.1 + .2, p: Math.random() * 6, d: Math.random() * .6 + .2})); }
-function drawSky(t) {
-  cx.clearRect(0, 0, sky.width, sky.height);
-  const k = devicePixelRatio;
-  for (const s of stars) { const a = .25 + .35 * Math.sin(t / 1400 + s.p) ** 2; cx.fillStyle = `rgba(244,241,234,${a * s.d})`; cx.beginPath(); cx.arc((s.x * innerWidth + mx * s.d * 14) * k, (s.y * innerHeight + my * s.d * 14) * k, s.r * k, 0, 7); cx.fill(); }
-  requestAnimationFrame(drawSky);
+function drawSky() {
+  const k = Math.min(devicePixelRatio, 2), w = innerWidth * 1.2, h = innerHeight * 1.2;
+  sky.width = w * k; sky.height = h * k; sky.style.width = w + 'px'; sky.style.height = h + 'px';
+  cx.scale(k, k);
+  const n = Math.round(w * h / 2600);
+  for (let i = 0; i < n; i++) { const r = Math.random() * 1.1 + .2; cx.fillStyle = `rgba(244,241,234,${(Math.random() * .45 + .12).toFixed(2)})`; cx.beginPath(); cx.arc(Math.random() * w, Math.random() * h, r, 0, 7); cx.fill(); }
 }
-addEventListener('mousemove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
 
-/* ---------------- Galaxie ---------------- */
+/* ---------------- Galaxie navigable ---------------- */
+const cam = {x: 0, y: 0, k: 1};
+const map = $('#map');
+function applyCam(anim) {
+  map.classList.toggle('anim', !!anim);
+  map.style.transform = `translate3d(${cam.x}px,${cam.y}px,0) scale(${cam.k})`;
+  sky.style.transform = `translate3d(${cam.x * .04 - innerWidth * .1}px,${cam.y * .04 - innerHeight * .1}px,0)`;
+}
+function fitAll(anim) {
+  const top = innerWidth < 820 ? 230 : 190, bot = innerWidth < 820 ? 150 : 120;
+  const x0 = 220, x1 = 1800, y0 = 70, y1 = 1180;
+  if (innerWidth < 820) { centerOn(980, 620, .52, anim); return; }
+  const k = Math.max(.32, Math.min(1, (innerWidth - 60) / (x1 - x0), (innerHeight - top - bot) / (y1 - y0)));
+  cam.k = k; cam.x = innerWidth / 2 - (x0 + x1) / 2 * k; cam.y = top + (innerHeight - top - bot) / 2 - (y0 + y1) / 2 * k; applyCam(anim);
+}
+function centerOn(x, y, k, anim) { cam.k = k; cam.x = innerWidth / 2 - x * k; cam.y = (innerHeight + 40) / 2 - y * k; applyCam(anim); }
+function zoomAt(px, py, f) {
+  const k = Math.min(2.2, Math.max(.35, cam.k * f)); const r = k / cam.k;
+  cam.x = px - (px - cam.x) * r; cam.y = py - (py - cam.y) * r; cam.k = k; applyCam();
+}
+function zoomBtn(f) { zoomAt(innerWidth / 2, innerHeight / 2, f); map.classList.add('anim'); }
 function buildWorld() {
-  const w = $('#world');
   let lines = '';
-  Object.entries(CLIENTS).forEach(([k, c]) => FILMS.filter(f => f.c === k).forEach(f => { lines += `<line x1="${c.x}" y1="${c.y}" x2="${f.x}" y2="${f.y}"/>`; }));
-  FILMS.forEach((f, i) => { const g = FILMS[(i + 1) % FILMS.length]; if (f.c !== g.c && i % 2) lines += `<line x1="${f.x}" y1="${f.y}" x2="${g.x}" y2="${g.y}" style="opacity:.4"/>`; });
+  FILMS.forEach(f => { const c = CLIENTS[f.c]; lines += `<line x1="${c.x}" y1="${c.y}" x2="${f.x}" y2="${f.y}"/>`; });
+  $('#links').setAttribute('viewBox', `0 0 ${MAPW} ${MAPH}`);
   $('#links').innerHTML = lines;
-  w.insertAdjacentHTML('beforeend', Object.values(CLIENTS).map(c => `<div class="cl" style="left:${c.x}%;top:${c.y}%">${c.n}</div>`).join('') +
-    FILMS.map((f, i) => `<div class="node ${f.live ? 'live' : ''}" style="left:${f.x}%;top:${f.y}%;--s:${f.s}px;animation-delay:-${i * 1.3}s" data-id="${f.id}" onclick="openFilm('${f.id}')"><div class="disc" style="background-image:url(${IMG(f.img)})"></div><div class="nm">${f.t}<small>${f.step}</small></div></div>`).join(''));
-  $$('.node').forEach(n => { n.onmouseenter = () => showTitle(n.dataset.id); });
-  showTitle('miroir');
-}
-function showTitle(id) {
-  const f = FILMS.find(x => x.id === id), c = CLIENTS[f.c];
-  $('#ftitle').innerHTML = `<div class="lab"><span>${f.k}</span><span>${f.yr}</span></div><div class="t"><span>${f.t}</span><i class="blk"></i><span>${c.n}</span></div>`;
-}
-
-/* ---------------- Orbite ---------------- */
-function geom() { const mob = innerWidth < 820, m = mob ? Math.min(innerWidth * 1.15, innerHeight * .62) : Math.min(innerWidth, innerHeight * 1.02); return {cx: innerWidth / 2, cy: innerHeight / 2 + (mob ? -20 : 18), r: [m * .175, m * .305, m * .43], c: m * .2}; }
-function buildOrbit() {
-  const o = $('#orbit'), f = FILMS.find(x => x.id === S.film);
-  o.querySelectorAll('.core,.st,.actlab').forEach(e => e.remove());
-  o.insertAdjacentHTML('beforeend', `<div class="core" style="background-image:url(${IMG(f.img)})"></div>` + ACTS.map((a, i) => `<div class="actlab" data-a="${i}">Acte ${i + 1}, ${a.toLowerCase()}</div>`).join('') +
-    STAGES.map((s, i) => `<div class="st" data-id="${s.id}" style="transition-delay:${.15 + i * .045}s" onclick="go('#/${S.film}/${s.id}')"><span class="b"></span><span class="l">${s.t}</span></div>`).join(''));
-  placeStages();
-}
-function placeStages() {
-  const g = geom(), o = $('#orbit');
-  const core = o.querySelector('.core'); if (!core) return;
-  core.style.setProperty('--c', g.c + 'px');
-  const per = [0, 1, 2].map(a => STAGES.filter(s => s.a === a));
-  let svg = '';
-  per.forEach((list, a) => {
-    const R = g.r[a], n = list.length, ANG = [[-45, 0, 45, 90, 135, 180, 225], [22, 158], [-40, 60, 120, 220]][a];
-    svg += `<circle cx="${g.cx}" cy="${g.cy}" r="${R}"/>`;
-    const d = list.filter(s => S.done.has(s.id)).length / n, C = 2 * Math.PI * R;
-    svg += `<circle class="prog" cx="${g.cx}" cy="${g.cy}" r="${R}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d)}" transform="rotate(-90 ${g.cx} ${g.cy})"/>`;
-    list.forEach((s, i) => {
-      const ang = ANG[i] * Math.PI / 180;
-      const x = g.cx + R * Math.cos(ang), y = g.cy + R * Math.sin(ang);
-      const el = o.querySelector(`.st[data-id="${s.id}"]`);
-      el.style.left = x + 'px'; el.style.top = y + 'px';
-      const lft = Math.cos(ang) < -.05;
-      el.classList.toggle('left', lft);
-      el.style.marginLeft = (lft ? -1 : 1) * (el.offsetWidth / 2 - 7) + 'px';
-      el.classList.toggle('done', S.done.has(s.id));
-      el.classList.toggle('now', cur().id === s.id && S.film === 'miroir');
-    });
-    const lab = o.querySelector(`.actlab[data-a="${a}"]`);
-    lab.style.left = g.cx + 'px'; lab.style.top = g.cy - R + 'px';
+  map.insertAdjacentHTML('beforeend', Object.values(CLIENTS).map(c => `<div class="cl" style="left:${c.x}px;top:${c.y}px">${c.n}</div>`).join('') +
+    FILMS.map(f => `<div class="node ${f.st}" style="left:${f.x}px;top:${f.y}px;--s:${f.s}px" data-id="${f.id}"><div class="disc" style="background-image:url(${IMG(f.img)})"></div><div class="nm">${f.t}</div></div>`).join(''));
+  $$('.node').forEach(n => {
+    n.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') showCard(n.dataset.id); });
+    n.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCardSoon(); });
+    n.addEventListener('click', e => { if (moved) return; if (lastPointer === 'mouse') openFilm(n.dataset.id); else showCard(n.dataset.id, true); });
   });
-  $('#rings').innerHTML = svg;
+  const live = FILMS.filter(f => f.st === 'live').length, run = FILMS.filter(f => f.st !== 'done').length;
+  $('#ghead').innerHTML = `<h1>Vos productions</h1><p>${FILMS.length} projets pour ${Object.keys(CLIENTS).length} clients. ${run} sont en cours, dont ${live} qui a besoin de vous maintenant.</p>`;
+}
+/* Glisser, molette, pincer */
+let drag = null, moved = false, lastPointer = 'mouse';
+const pts = new Map();
+const gal = $('#gal');
+gal.addEventListener('pointerdown', e => {
+  if (e.target.closest('.gctl,#card')) return;
+  lastPointer = e.pointerType; pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  moved = false; drag = {x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, d: 0, k: cam.k};
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.d = Math.hypot(a.x - b.x, a.y - b.y); drag.mx = (a.x + b.x) / 2; drag.my = (a.y + b.y) / 2; }
+  map.classList.remove('anim');
+});
+addEventListener('pointermove', e => {
+  if (!drag || !pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pts.size === 2 && drag.d) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); moved = true; zoomAt(drag.mx, drag.my, (drag.k * d / drag.d) / cam.k); return; }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!moved && Math.hypot(dx, dy) < 6) return;
+  if (!moved) { moved = true; gal.classList.add('grab'); hideCard(); $('#hint').classList.add('seen'); }
+  cam.x = drag.cx + dx; cam.y = drag.cy + dy; applyCam();
+});
+const endDrag = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; gal.classList.remove('grab'); setTimeout(() => { moved = false; }, 0); } };
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+gal.addEventListener('wheel', e => { e.preventDefault(); hideCard(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0016)); $('#hint').classList.add('seen'); }, {passive: false});
+gal.addEventListener('click', e => { if (!e.target.closest('.node,#card') && !moved) hideCard(); });
+
+/* Fiche d'un projet au survol */
+let cardT;
+function showCard(id, pinned) {
+  clearTimeout(cardT);
+  const f = FILMS.find(x => x.id === id), c = CLIENTS[f.c], n = filmDone(f), node = $(`.node[data-id="${id}"] .disc`).getBoundingClientRect();
+  const st = f.st === 'live' ? ['live', 'A besoin de vous'] : n >= 13 ? ['done', 'Terminé'] : ['run', 'En cours'];
+  const el = $('#card');
+  el.innerHTML = `<div class="ci" style="background-image:url(${IMG(f.img)})"></div><div class="cb"><div class="ck">${c.n}</div><h3>${f.t}</h3><div class="ct2">${f.k}</div><div class="cs2 ${st[0]}"><i></i>${st[1]}. ${f.step}.</div><div class="cp"><span><b style="width:${n / 13 * 100}%"></b></span>${n} étapes faites sur 13</div><button class="btn red" onclick="openFilm('${f.id}')">Ouvrir le projet →</button></div>`;
+  const W = Math.min(300, innerWidth - 24);
+  let x = node.right + 16, y = node.top + node.height / 2 - 120;
+  if (x + W > innerWidth - 12) x = node.left - W - 16;
+  if (x < 12) { x = Math.max(12, Math.min(innerWidth - W - 12, node.left + node.width / 2 - W / 2)); y = node.bottom + 12; }
+  el.style.left = x + 'px'; el.style.top = Math.max(76, Math.min(innerHeight - 300, y)) + 'px';
+  el.classList.add('on');
+}
+function hideCardSoon() { cardT = setTimeout(hideCard, 260); }
+function hideCard() { clearTimeout(cardT); $('#card').classList.remove('on'); }
+$('#card').addEventListener('pointerenter', () => clearTimeout(cardT));
+$('#card').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCardSoon(); });
+
+/* ---------------- Vue d'un projet : trois lignes ---------------- */
+function buildProject() {
+  const f = FILMS.find(x => x.id === S.film); if (!f) return;
+  const c = CLIENTS[f.c], n = filmDone(f), mir = f.id === 'miroir';
+  const stOf = (s, i) => mir ? (S.done.has(s.id) ? 'done' : cur().id === s.id ? 'now' : 'todo') : (i < n ? 'done' : i === n ? 'now' : 'todo');
+  const LAB = {done: 'Fait', now: 'En cours', todo: 'À venir'};
+  const sub = mir ? 'Maison Valcourt. Un film publicitaire de 45 secondes autour d’un miroir, sortie le 4 mars.' : `${c.n}. ${f.k}.`;
+  $('#proj').innerHTML = `<div class="pw"><div class="phd"><div class="pimg" style="background-image:url(${IMG(f.img)})"></div><div><h1>${f.t}</h1><p>${sub}</p></div><div class="pprog"><b>${n}</b> étapes faites sur 13<span><i style="width:${n / 13 * 100}%"></i></span></div></div>` +
+    ACTS.map((a, k) => { const list = STAGES.filter(s => s.a === k); return `<div class="lane"><div class="lh"><b>${a}</b><small>${list.length} étapes</small></div><ol>${list.map(s => { const i = STAGES.indexOf(s), t = stOf(s, i); return `<li class="sp2 ${t} ${open === s.id ? 'sel' : ''}" data-id="${s.id}" onclick="go('#/${f.id}/${s.id}')"><span class="dt">${t === 'done' ? '✓' : i + 1}</span><b>${s.t}</b><small>${s.d}</small><em>${LAB[t]}</em></li>`; }).join('')}</ol></div>`; }).join('') + `</div>`;
+}
+function crumb(p) {
+  const f = FILMS.find(x => x.id === p[0]), s = STAGES.find(x => x.id === p[1]);
+  $('#crumb').innerHTML = f ? `<a href="#/">Tous les projets</a><i>/</i>${s ? `<a href="#/${f.id}">${f.t}</a><i>/</i><span>${s.t}</span>` : `<span>${f.t}</span>`}` : '';
+  $('#crumb').classList.toggle('on', !!f);
 }
 
 /* ---------------- Navigation ---------------- */
-let view = '';
+let view = '', galCam = null;
 const FULL = {outils: 'tools', journal: 'journal', client: 'cspace', agent: 'agentv'};
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -151,23 +200,22 @@ function route() {
   if (p[0] === 'outils') buildTools(); if (p[0] === 'journal') buildJournal(); if (p[0] === 'client') buildClient(); if (p[0] === 'agent') buildAgent();
   const inFilm = p[0] && FILMS.some(f => f.id === p[0]);
   const galaxy = !inFilm && !FULL[p[0]];
-  $('#world').classList.toggle('away', !galaxy);
-  $('#world').style.transform = galaxy ? '' : zoomTo(p[0]);
-  $('#ftitle').style.opacity = galaxy ? 1 : 0; $('#foot').style.opacity = galaxy ? .85 : 0;
-  $$('#dots i').forEach((d, i) => d.classList.toggle('on', i === (galaxy ? 0 : p[1] ? 2 : 1)));
-  $('#back').classList.toggle('on', !!inFilm);
+  hideCard(); crumb(inFilm ? p : []);
+  if (inFilm && view !== 'film') { galCam = {...cam}; const f = FILMS.find(x => x.id === p[0]); centerOn(f.x, f.y, 2.4, true); }
+  if (!inFilm && view === 'film' && galCam) { Object.assign(cam, galCam); applyCam(galaxy); galCam = null; }
+  $('#gal').classList.toggle('away', !galaxy);
   if (inFilm) {
-    if (S.film !== p[0] || view !== 'film') { S.film = p[0]; buildOrbit(); }
+    if (S.film !== p[0] || view !== 'film') { S.film = p[0]; }
     view = 'film';
-    $('#orbit').classList.add('on');
+    $('#proj').classList.add('on');
     if (p[1]) openStage(p[1]); else closeStage(true);
-  } else { view = ''; $('#orbit').classList.remove('on', 'side'); closeStage(true); }
+    buildProject();
+  } else { view = ''; $('#proj').classList.remove('on'); closeStage(true); }
 }
-function zoomTo(id) { const f = FILMS.find(x => x.id === id); if (!f) return 'scale(1.6)'; return `translate(${(50 - f.x) * innerWidth / 100 * 2.4}px,${(50 - f.y) * innerHeight / 100 * 2.4}px) scale(2.4)`; }
 const go = h => { location.hash = h; };
 function openFilm(id) { go('#/' + id); }
 addEventListener('hashchange', route);
-addEventListener('resize', () => { sizeSky(); placeStages(); });
+let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { cx.setTransform(1, 0, 0, 1, 0, 0); drawSky(); applyCam(); }, 200); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#zoom').classList.contains('on')) $('#zoom').classList.remove('on'); else if (location.hash.split('/').length > 2) go('#/' + S.film); else go('#/'); } });
 
 /* ---------------- Panneau d'étape ---------------- */
@@ -175,15 +223,14 @@ let open = '';
 function openStage(id) {
   const s = STAGES.find(x => x.id === id); if (!s) return;
   open = id;
-  $$('.st').forEach(e => e.classList.toggle('sel', e.dataset.id === id));
-  $('#orbit').classList.add('side');
   const b = $('#bub'); b.innerHTML = `<span class="tag">${s.tag}</span>${s.cap}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-  if (S.film !== 'miroir') { renderOther(); $('#panel').classList.add('on'); document.body.classList.add('pan'); return; }
-  $('#ph').innerHTML = `<div class="kick">Acte ${s.a + 1}, ${ACTS[s.a].toLowerCase()}</div><h2>${s.t}</h2>`;
+  document.body.classList.add('pan');
+  if (S.film !== 'miroir') { renderOther(); $('#panel').classList.add('on'); return; }
+  $('#ph').innerHTML = `<div class="kick">${ACTS[s.a]}, étape ${STAGES.indexOf(s) + 1} sur 13</div><h2>${s.t}</h2>`;
   $('#pb').innerHTML = (SCENES[id] || (() => ''))();
   $('#pb').scrollTop = 0;
   stageFooter();
-  $('#panel').classList.add('on'); document.body.classList.add('pan');
+  $('#panel').classList.add('on');
   (AFTER[id] || (() => {}))();
   setSugg(id);
 }
@@ -191,17 +238,20 @@ function stageFooter() {
   if (!open) return;
   const s = STAGES.find(x => x.id === open), i = STAGES.indexOf(s), nx = STAGES[i + 1];
   const pct = a => { const l = STAGES.filter(x => x.a === a); return l.filter(x => S.done.has(x.id)).length / l.length * 100; };
-  $('#pf').innerHTML = `<div class="acts">${ACTS.map((a, k) => `<div class="${k === s.a ? 'on' : ''}"><i><b style="width:${pct(k)}%"></b></i><span>${a}</span></div>`).join('')}</div>${nx ? `<button class="btn ${S.done.has(s.id) ? 'red' : ''}" onclick="go('#/${S.film}/${nx.id}')">${nx.t} →</button>` : `<button class="btn" onclick="go('#/')">Galaxie</button>`}`;
+  $('#pf').innerHTML = `<div class="acts">${ACTS.map((a, k) => `<div class="${k === s.a ? 'on' : ''}"><i><b style="width:${pct(k)}%"></b></i><span>${a}</span></div>`).join('')}</div>${nx ? `<button class="btn ${S.done.has(s.id) ? 'red' : ''}" onclick="go('#/${S.film}/${nx.id}')"><span class="nxp">Étape suivante : </span>${nx.t} →</button>` : `<button class="btn" onclick="go('#/')">Tous les projets</button>`}`;
 }
 function closeStage(silent) {
-  open = ''; $('#panel').classList.remove('on'); document.body.classList.remove('pan'); $('#bub').classList.remove('on'); $('#orbit').classList.remove('side'); $$('.st').forEach(e => e.classList.remove('sel'));
+  open = ''; $('#panel').classList.remove('on'); document.body.classList.remove('pan'); $('#bub').classList.remove('on');
+  $$('.sp2').forEach(e => e.classList.remove('sel'));
   if (!silent && view === 'film') go('#/' + S.film);
   setSugg(view === 'film' ? 'film' : 'galaxie');
 }
 function renderOther() {
   const f = FILMS.find(x => x.id === S.film);
-  $('#ph').innerHTML = `<div class="kick">${CLIENTS[f.c].n}</div><h2>${f.t}</h2><p class="lede">${f.step}. Toutes les étapes de ce film se suivent ici, de la même façon que pour Le Miroir.</p>`;
-  $('#pb').innerHTML = `<div class="card"><p>Pour la démonstration, Le Miroir est le film dont chaque étape est ouverte, du premier appel à la clôture.</p><button class="btn red mt" onclick="go('#/miroir/appel')">Ouvrir Le Miroir</button></div>`;
+  $('#ph').innerHTML = `<div class="kick">${CLIENTS[f.c].n}</div><h2>${f.t}</h2><p class="lede">${f.step}. Les étapes de ce projet se suivent de la même façon que pour Le Miroir.</p>`;
+  $('#pb').innerHTML = f.id === 'assort'
+    ? `<div class="card"><p>Ce projet accueillera la démonstration adaptée à Assort Health : le script et le mini storyboard, un budget de campagne de 300 000 $ et une marge de 55 000 $.</p><p class="mt mute sm">En attendant, Le Miroir montre chaque étape ouverte, du premier appel à la clôture.</p><button class="btn red mt" onclick="go('#/miroir/appel')">Voir Le Miroir étape par étape</button></div>`
+    : `<div class="card"><p>Pour la démonstration, Le Miroir est le projet dont chaque étape est ouverte, du premier appel à la clôture.</p><button class="btn red mt" onclick="go('#/miroir/appel')">Voir Le Miroir étape par étape</button></div>`;
   $('#pf').innerHTML = '';
 }
 
@@ -257,7 +307,7 @@ SCENES.paquet = () => `<p class="lede">Pendant que l'équipe est encore en réun
   <div class="card"><div class="row sp"><span class="kick">Budget</span><span class="chip">84 lignes, marge 15 %</span></div><div class="money mt2" id="bud">0 €</div><div class="sm mute">HT. Mêmes paramètres, même devis au centime.</div></div>
   <div class="card" id="after" style="text-align:center;${S.sb >= 12 ? '' : 'opacity:.25'}"><div class="chip ok">Storyboard et budget prêts</div><div class="big mt">13 min</div><div style="font-size:20px">après l'appel</div><div class="chips mt" style="justify-content:center"><span class="chip">✓ Récap</span><span class="chip">✓ Scénario</span><span class="chip">✓ Storyboard</span><span class="chip">✓ Budget</span></div></div>`;
 AFTER.paquet = async () => {
-  if (S.call !== 'done') { $('#pb').insertAdjacentHTML('afterbegin', `<div class="lock" style="margin-bottom:12px">Le paquet se prépare après le premier appel. <a href="#/miroir/appel" style="text-decoration:underline">Lancer l'appel</a></div>`); return; }
+  if (S.call !== 'done') { $('#pb').insertAdjacentHTML('afterbegin', `<div class="lock" style="margin-bottom:12px">Le storyboard et le budget se préparent après l'appel avec la cliente. <a href="#/miroir/appel" style="text-decoration:underline">Lancer l'appel</a></div>`); return; }
   const cells = $$('#sb div');
   if (S.sb >= 12) { cells.forEach(c => c.classList.add('on')); $('#bud').textContent = eur(221260); return; }
   for (let i = 0; i < 12; i++) { await sleep(260); if (open !== 'paquet') return; cells[i].classList.add('on'); }
@@ -372,7 +422,7 @@ function buildClient() {
       <div class="card"><b>Vos retours</b><div class="chat mt" id="cch">${S.calm ? RET.map(bubble).join('') : ''}</div>${S.calm ? '' : '<div class="row mt"><button class="btn" onclick="cRet(0)">Raccourcis le début</button><button class="btn" onclick="cRet(1)">Calme ce vitrail</button></div>'}</div></div>`,
     livraisons: () => `<div class="deliv"><div><div style="aspect-ratio:16/9;background-image:url(${IMG('video-v1')})"></div><span>Film, 45 secondes<br><span class="mute">16:9</span></span></div>${[['rush-escalier', 'Vertical 1'], ['rush-sac', 'Vertical 2'], ['rush-miroir', 'Vertical 3']].map(v => `<div><div style="aspect-ratio:9/16;background-image:url(${IMG(v[0])})"></div><span>${v[1]}<br><span class="mute">9:16</span></span></div>`).join('')}</div><p class="mt">${S.liv ? '<span class="chip ok">✓ Livré, prêt à télécharger</span>' : '<span class="chip">Livraison prévue après la post-production</span>'}</p>`
   };
-  $('#cspace').innerHTML = `<div class="cw2"><div class="kick">Espace client de Maison Valcourt, ouvert par lien</div><div class="ct"><span>Le Miroir</span><i class="blk2"></i><span>Votre film</span></div>
+  $('#cspace').innerHTML = `<div class="cw2"><div class="kick">Espace client de Maison Valcourt, ouvert par lien</div><div class="ct">Le Miroir, votre film</div>
     <div class="ctabs">${tabs.map(t => `<button class="${cTab === t[0] ? 'on' : ''}" onclick="cTab='${t[0]}';buildClient()">${t[1]}</button>`).join('')}</div><div class="cbody">${body[cTab]()}</div></div>`;
 }
 function cPlan(i) { S.cplan = S.cplan || {}; S.cplan[i] = 1; log('Claire Dumont', `Plan ${i + 1} validé`, 'Espace client'); buildClient(); }
@@ -403,8 +453,8 @@ async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq
 
 /* ---------------- Encore, l'agent ---------------- */
 const SUG = {
-  galaxie: [["Qu'est-ce qui demande mon attention ?", "Le Miroir : le premier appel avec Claire Dumont commence. Nuit blanche tourne demain matin et Origines attend vos retours sur la deuxième version.", ['Ouvrir Le Miroir', "go('#/miroir')"]], ['Comment lire la galaxie ?', "Chaque point est un film, relié à son client. Le halo rouge signale le film qui a besoin de vous. Cliquez pour entrer dans sa production."]],
-  film: [["Où en est Le Miroir ?", () => `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites.`, null], ['Par où commencer ?', 'Par le premier appel, sur le premier anneau. Chaque étape faite allume la suivante.', ['Le premier appel', "go('#/miroir/appel')"]]],
+  galaxie: [["Qu'est-ce qui demande mon attention ?", "Le Miroir : le premier appel avec Claire Dumont commence. Nuit blanche tourne demain matin et Origines attend vos retours sur la deuxième version.", ['Ouvrir Le Miroir', "go('#/miroir')"]], ['Comment lire la galaxie ?', "Chaque rond est un projet, relié à son client. Le rouge signale le projet qui a besoin de vous, le gris ceux qui sont terminés. Glissez pour vous déplacer, zoomez avec la molette et cliquez sur un projet pour l'ouvrir."]],
+  film: [["Où en est Le Miroir ?", () => `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites.`, null], ['Par où commencer ?', "Par l'appel avec la cliente, en haut à gauche de la première ligne. Chaque étape faite allume la suivante.", ['Appel avec la cliente', "go('#/miroir/appel')"]]],
   appel: [["Lance l'appel", null, null, 'callSim()'], ["Qu'est-ce qui reste flou ?", "Le ton : Claire hésite entre « tactile » et « lumineux ». Et la pellicule dans le délai, que Léa a confirmée avec des essais caméra."]],
   paquet: [['Pourquoi 221 260 € ?', "C'est la somme des 84 lignes et de la marge de 15 %. Chaque ligne cite sa source : matrice de prix, devis ou grille de salaires. Rien n'est estimé par l'IA."]],
   accord: [['Pourquoi deux accords ?', "C'est la première règle d'Encore : rien ne part chez le client sans l'accord du réalisateur et de la productrice."]],
@@ -437,5 +487,5 @@ function countUp(el, to, ms) { const t0 = performance.now(); const f = t => { co
 function confetti() { for (let i = 0; i < 80; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#a3121e', '#f7f4ee', '#8b8478'][i % 3]; c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
 
 /* ---------------- Démarrage ---------------- */
-sizeSky(); requestAnimationFrame(drawSky); buildWorld(); setSugg('galaxie'); route();
-setTimeout(() => { $('#intro').classList.add('gone'); say("Bonjour. Le Miroir, pour Maison Valcourt, a besoin de vous : le premier appel avec Claire Dumont commence. Cliquez sur le film pour entrer dans sa production."); }, 2200);
+drawSky(); buildWorld(); fitAll(); setSugg('galaxie'); route();
+setTimeout(() => { $('#intro').classList.add('gone'); say("Bonjour. Le Miroir, pour Maison Valcourt, a besoin de vous : le premier appel avec Claire Dumont commence. Il est en rouge au centre de la galaxie : cliquez dessus pour l'ouvrir."); }, 2200);
