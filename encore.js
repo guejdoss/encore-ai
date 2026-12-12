@@ -290,15 +290,29 @@ function endCall() {
   toast("L'appel est terminé. Encore prépare la suite pendant que vous êtes encore en réunion.");
   say("L'appel est terminé. J'ai retrouvé les cinq informations clés et je prépare le récap, le scénario, le storyboard et le budget.", ['Voir le paquet', "go('#/miroir/paquet')"]);
 }
-function micLive() {
-  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!R) { toast("La dictée en direct marche dans Chrome. Lancez l'appel de démonstration."); return; }
-  S.call = 'live'; S.tr = []; S.facts = {}; $('#tr').innerHTML = ''; $('#callBtn').disabled = true;
-  const r = new R(); r.lang = 'fr-FR'; r.continuous = true;
-  r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const t = e.results[i][0].transcript.trim(); S.tr.push(['Vous', t]); $('#tr').insertAdjacentHTML('beforeend', `<p><b>Vous</b>${t}</p>`); facts(); } };
-  r.onend = endCall; r.start();
-  const b = $('#micBtn'); b.disabled = false; b.textContent = "Terminer l'appel"; b.onclick = () => r.stop();
-  toast('Le micro est ouvert. Donnez la durée, la date de sortie, l\'objet, le support et le budget.');
+const RELAIS = 'https://encore-relais.einat-guedj.workers.dev';
+async function micLive() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ce navigateur ne permet pas d'ouvrir le micro. Lancez l'appel de démonstration."); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { toast("Le micro n'est pas autorisé. Lancez l'appel de démonstration."); return; }
+  S.call = 'live'; S.tr = []; S.facts = {}; $('#tr').innerHTML = '<p class="cur" id="live">À l\'écoute</p>'; $('#callBtn').disabled = true;
+  const chunks = [], rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start();
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition; let dic = null;
+  if (R) { dic = new R(); dic.lang = 'fr-FR'; dic.continuous = true; dic.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const t = e.results[i][0].transcript.trim(); S.tr.push(['Vous', t]); $('#live').insertAdjacentHTML('beforebegin', `<p><b>Vous</b>${t}</p>`); facts(); } }; dic.onend = () => {}; try { dic.start(); } catch (e) {} }
+  const b = $('#micBtn'); b.disabled = false; b.textContent = "Terminer l'appel";
+  b.onclick = () => { b.disabled = true; b.textContent = 'Transcription en cours'; if (dic) try { dic.stop(); } catch (e) {} rec.stop(); };
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    $('#live').textContent = 'Whisper transcrit l\'appel';
+    try {
+      const f = new FormData(); f.append('file', new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), 'appel.webm');
+      const r = await fetch(RELAIS + '/transcrire', {method: 'POST', body: f}); const d = await r.json();
+      if (!r.ok || !d.texte) throw new Error(d.erreur || 'vide');
+      S.tr = [['Vous', d.texte]]; $('#tr').innerHTML = `<p><b>Vous</b>${d.texte}</p><p class="sm mute">Transcrit par Whisper, en français.</p>`; facts();
+    } catch (e) { $('#live').remove(); if (!S.tr.length) toast("La transcription n'a pas abouti. Lancez l'appel de démonstration."); }
+    b.textContent = 'Parler en direct'; endCall();
+  };
+  toast("Le micro est ouvert. Donnez la durée, la date de sortie, l'objet, le support et le budget.");
 }
 
 SCENES.paquet = () => `<p class="lede">Pendant que l'équipe est encore en réunion, Encore écrit le récap et le scénario, génère les douze plans du storyboard et calcule le budget ligne par ligne, chaque chiffre avec sa source.</p>
@@ -319,7 +333,18 @@ AFTER.paquet = async () => {
 };
 let zIdx = 0;
 function zoomShot(i) { zIdx = i; $('#zimg').src = IMG(SHOTS[i][0]); $('#zimg').style.filter = 'grayscale(1)'; $('#zoom').classList.add('on'); }
-async function regenZoom() { const im = $('#zimg'); im.style.filter = 'grayscale(1) blur(16px) brightness(1.5)'; await sleep(1200); im.style.filter = 'grayscale(1) contrast(1.2) brightness(.8)'; log('Encore', `Plan ${zIdx + 1} régénéré dans le même style`, 'Higgsfield'); toast(`Le plan ${zIdx + 1} a une nouvelle version. L'ancienne reste dans l'historique.`); }
+async function regenZoom() {
+  const im = $('#zimg'), sh = SHOTS[zIdx], btn = $('#zoom .btn'); im.style.transition = 'filter .6s'; im.style.filter = 'grayscale(1) blur(16px) brightness(1.4)'; if (btn) btn.disabled = true;
+  let ok = false;
+  try {
+    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Storyboard frame for a luxury fashion commercial called The Mirror, shot ${zIdx + 1}: ${sh[1]}, a young man and an antique mirror in an elegant Parisian apartment with wood paneling`})});
+    const d = await r.json(); if (r.ok && d.image) { await new Promise(res => { im.onload = res; im.src = d.image; }); ok = true; }
+  } catch (e) {}
+  if (!ok) await sleep(1200);
+  im.style.filter = 'grayscale(1) contrast(1.1)'; if (btn) btn.disabled = false;
+  log('Encore', `Plan ${zIdx + 1} régénéré dans le même style`, ok ? 'FLUX' : 'Higgsfield');
+  toast(ok ? `Le plan ${zIdx + 1} vient d'être généré par l'IA. L'ancienne version reste dans l'historique.` : `Le plan ${zIdx + 1} a une nouvelle version. L'ancienne reste dans l'historique.`);
+}
 
 SCENES.accord = () => {
   const both = S.val.h && S.val.l;
