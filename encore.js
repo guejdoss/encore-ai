@@ -2,565 +2,711 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const eur = n => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ') + ' €';
+const eur = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' €';
+const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
 const now = () => new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
 const IMG = n => `img/${n}.jpg`;
+const tc = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
-/* ---------------- Les projets de la galaxie (carte de 2000 × 1300) ---------------- */
-const MAPW = 2000, MAPH = 1300;
+/* ================= Données : clients et projets ================= */
 const CLIENTS = {
-  valcourt: {n: 'Maison Valcourt', k: 'Mode et maison', col: '#d6b273', x: 700, y: 330},
-  sorel: {n: 'Atelier Sorel', k: 'Joaillerie', col: '#8fc2a4', x: 1380, y: 300},
-  coste: {n: 'Brasserie Coste', k: 'Restauration', col: '#e08a62', x: 1500, y: 900},
-  tandem: {n: 'Agence Tandem', k: 'Agence de publicité', col: '#86a7e0', x: 520, y: 960},
-  assort: {n: 'Assort Health', k: 'Santé', col: '#b99be6', x: 1000, y: 1120}
+  valcourt: {n: 'Maison Valcourt', k: 'Mode et maison', col: '#c99a4b', who: 'Claire Dumont', role: 'Directrice de la marque', since: 'mars 2024'},
+  sorel: {n: 'Atelier Sorel', k: 'Joaillerie', col: '#4f9a72', who: 'Marc Aubert', role: 'Directeur de la communication', since: 'juin 2025'},
+  coste: {n: 'Brasserie Coste', k: 'Restauration', col: '#d06a3c', who: 'Julien Coste', role: 'Fondateur', since: 'janvier 2025'},
+  tandem: {n: 'Agence Tandem', k: 'Agence de publicité', col: '#4f78c4', who: 'Sarah Lévy', role: 'Productrice TV', since: 'septembre 2023'},
+  assort: {n: 'Assort Health', k: 'Santé', col: '#8a63c9', who: 'Équipe marketing', role: 'Brief transmis par Jonathan', since: 'décembre 2026'}
 };
-/* st : live (vous attend), run (en cours), done (terminé). n : étapes faites sur 13 */
 const FILMS = [
-  {id: 'miroir', t: 'Le Miroir', c: 'valcourt', k: 'Film publicitaire de 45 secondes', img: 'video-v1', x: 960, y: 560, s: 150, st: 'live', step: 'Le premier appel avec la cliente commence'},
-  {id: 'peau', t: 'Seconde peau', c: 'valcourt', k: 'Film publicitaire', img: 'sb-profil', x: 560, y: 470, s: 92, st: 'run', n: 1, step: 'Brief reçu, appel à planifier'},
-  {id: 'matieres', t: 'Matières', c: 'valcourt', k: 'Vidéos pour les réseaux sociaux', img: 'sb-sac', x: 760, y: 170, s: 78, st: 'done', n: 13, step: 'Livré et clôturé'},
-  {id: 'nuit', t: 'Nuit blanche', c: 'sorel', k: 'Film publicitaire', img: 'rush-escalier', x: 1260, y: 470, s: 110, st: 'run', n: 8, step: 'Tournage demain matin'},
-  {id: 'hiver', t: 'Hiver', c: 'sorel', k: 'Vidéos pour les réseaux sociaux', img: 'sb-cour', x: 1580, y: 210, s: 80, st: 'done', n: 13, step: 'Livré et clôturé'},
-  {id: 'vitrail', t: 'Le Vitrail', c: 'sorel', k: 'Film de marque', img: 'sb-escalier', x: 1220, y: 140, s: 84, st: 'run', n: 6, step: 'Devis des loueurs en cours'},
-  {id: 'origines', t: 'Origines', c: 'coste', k: 'Vidéos pour les réseaux sociaux', img: 'rush-sac', x: 1330, y: 760, s: 104, st: 'run', n: 11, step: 'Montage, deuxième version'},
-  {id: 'atelier', t: "L'Atelier", c: 'coste', k: 'Film de marque', img: 'rush-miroir', x: 1720, y: 760, s: 80, st: 'done', n: 13, step: 'Clôturé, marge réelle validée'},
-  {id: 'ligne', t: 'Ligne 9', c: 'tandem', k: 'Film institutionnel', img: 'sb-couloir', x: 330, y: 800, s: 90, st: 'run', n: 5, step: 'Plan de travail en préparation'},
-  {id: 'salon', t: 'Le Salon', c: 'tandem', k: 'Film publicitaire', img: 'sb-salon', x: 650, y: 760, s: 96, st: 'run', n: 3, step: 'Storyboard en validation chez la cliente'},
-  {id: 'chaleur', t: 'Chaleur', c: 'tandem', k: 'Film publicitaire', img: 'sb-radiateurs', x: 300, y: 1110, s: 74, st: 'run', n: 2, step: "Accord de l'équipe attendu"},
-  {id: 'assort', t: 'Campagne Assort Health', c: 'assort', k: 'Campagne publicitaire, 300 000 $', img: 'sb-miroir', x: 1100, y: 960, s: 100, st: 'run', n: 1, step: 'Script et mini storyboard en préparation'}
+  {id: 'miroir', t: 'Le Miroir', c: 'valcourt', k: 'Film publicitaire, 45 s', img: 'video-v1', b: 221260, due: '4 mars', st: 'live', step: 'Premier appel avec la cliente'},
+  {id: 'peau', t: 'Seconde peau', c: 'valcourt', k: 'Film publicitaire, 30 s', img: 'sb-profil', b: 140000, due: '12 avril', st: 'run', n: 1, step: 'Appel à planifier'},
+  {id: 'matieres', t: 'Matières', c: 'valcourt', k: 'Vidéos réseaux sociaux', img: 'sb-sac', b: 38000, due: 'Livré', st: 'done', n: 13, step: 'Livré et clôturé'},
+  {id: 'nuit', t: 'Nuit blanche', c: 'sorel', k: 'Film publicitaire, 60 s', img: 'rush-escalier', b: 186000, due: '20 février', st: 'run', n: 8, step: 'Tournage demain matin'},
+  {id: 'hiver', t: 'Hiver', c: 'sorel', k: 'Vidéos réseaux sociaux', img: 'sb-cour', b: 42000, due: 'Livré', st: 'done', n: 13, step: 'Livré et clôturé'},
+  {id: 'vitrail', t: 'Le Vitrail', c: 'sorel', k: 'Film de marque, 2 min', img: 'sb-escalier', b: 95000, due: '15 mars', st: 'run', n: 6, step: 'Devis des loueurs'},
+  {id: 'origines', t: 'Origines', c: 'coste', k: 'Vidéos réseaux sociaux', img: 'rush-sac', b: 64000, due: '30 janvier', st: 'run', n: 11, step: 'Retours sur la V2'},
+  {id: 'atelier', t: "L'Atelier", c: 'coste', k: 'Film de marque, 90 s', img: 'rush-miroir', b: 120000, due: 'Livré', st: 'done', n: 13, step: 'Clôturé'},
+  {id: 'ligne', t: 'Ligne 9', c: 'tandem', k: 'Film institutionnel', img: 'sb-couloir', b: 78000, due: '8 mars', st: 'run', n: 5, step: 'Plan de travail'},
+  {id: 'salon', t: 'Le Salon', c: 'tandem', k: 'Film publicitaire, 30 s', img: 'sb-salon', b: 155000, due: '2 avril', st: 'run', n: 3, step: 'Validation cliente'},
+  {id: 'chaleur', t: 'Chaleur', c: 'tandem', k: 'Film publicitaire, 20 s', img: 'sb-radiateurs', b: 132000, due: '28 avril', st: 'run', n: 2, step: "Accord de l'équipe"},
+  {id: 'assort', t: 'Campagne Assort Health', c: 'assort', k: 'Campagne publicitaire', img: 'sb-miroir', b: 0, bt: '300 000 $', due: 'À définir', st: 'run', n: 1, step: 'Script et mini storyboard'}
 ];
 
-/* ---------------- Les 13 étapes d'un film (d'après la vidéo et le brief) ---------------- */
+/* ================= Les 13 étapes, chacune est un module ================= */
 const ACTS = ['Avant le tournage', 'Pendant le tournage', 'Après le tournage'];
 const STAGES = [
-  {id: 'appel', a: 0, t: 'Appel avec la cliente', d: 'La cliente expose son projet, Encore écoute et prend les notes.', tag: 'Claire → Encore', cap: 'Claire appelle, Encore écoute'},
-  {id: 'paquet', a: 0, t: 'Storyboard et budget', d: "Après l'appel, Encore prépare le storyboard et le budget ligne par ligne.", tag: 'Encore', cap: "Après l'appel, Encore prépare tout en tâche de fond"},
-  {id: 'accord', a: 0, t: "Accord de l'équipe", d: 'Le réalisateur et la productrice valident avant tout envoi.', tag: 'Encore → Hugo et Léa', cap: "Avant d'envoyer, Encore demande leur accord"},
-  {id: 'claire', a: 0, t: 'Validation cliente', d: 'La cliente relit et valide depuis son espace.', tag: 'Claire → Encore', cap: 'Claire valide'},
-  {id: 'plan', a: 0, t: 'Plan de travail', d: 'La liste des plans devient le planning du tournage.', tag: 'Encore → Léa', cap: 'La shot list devient le plan de travail'},
-  {id: 'chefs', a: 0, t: 'Besoins des équipes', d: 'Chaque chef de poste reçoit sa liste et confirme.', tag: 'Encore → chefs de poste', cap: 'Chaque chef de poste reçoit sa liste et répond'},
-  {id: 'loueurs', a: 0, t: 'Devis des loueurs', d: 'Trois loueurs consultés, le meilleur devis est retenu.', tag: 'Encore → loueurs', cap: 'Leurs besoins partent chez trois loueurs'},
-  {id: 'plateau', a: 1, t: 'Suivi du tournage', d: 'Les plans tournés se cochent en direct depuis le plateau.', tag: 'Plateau → Encore', cap: 'Les plans tournés se cochent'},
-  {id: 'tickets', a: 1, t: 'Notes de frais', d: 'Chaque ticket photographié retrouve sa ligne de budget.', tag: 'Équipe → Encore', cap: 'Chaque ticket retrouve sa ligne de budget'},
-  {id: 'rushes', a: 2, t: 'Tri des rushes', d: 'Les rushes se rangent tout seuls sous chaque plan.', tag: 'Plateau → Encore', cap: 'Les rushes se rangent sous chaque plan'},
-  {id: 'retours', a: 2, t: 'Retours de la cliente', d: 'Chaque demande est montrée en maquette avant le montage.', tag: 'Encore → Claire', cap: 'Encore lui montre une maquette de son retour'},
-  {id: 'livraison', a: 2, t: 'Livraison', d: 'Le film et ses trois versions verticales partent chez la cliente.', tag: 'Encore → Claire', cap: 'Claire reçoit son film'},
-  {id: 'compta', a: 2, t: 'Clôture comptable', d: 'Pièces, virements et marge réelle : tout est bouclé.', tag: 'Encore → banque et comptable', cap: 'La compta se boucle, étape par étape'}
+  {id: 'appel', a: 0, t: 'Appel avec la cliente', d: 'Encore écoute, transcrit et prépare pendant l’appel.', mod: 'Transcription vocale et résumé IA'},
+  {id: 'paquet', a: 0, t: 'Storyboard et budget', d: 'Ce qui a été préparé, et ce qu’il manque.', mod: 'Génération d’images et chiffrage'},
+  {id: 'accord', a: 0, t: "Accord de l'équipe", d: 'Le réalisateur et la productrice valident.', mod: 'Communication et validations'},
+  {id: 'claire', a: 0, t: 'Validation cliente', d: 'La cliente relit et valide depuis sa page.', mod: 'Espace client'},
+  {id: 'plan', a: 0, t: 'Plan de travail', d: 'La shot list devient le planning du tournage.', mod: 'Plan de travail'},
+  {id: 'chefs', a: 0, t: 'Besoins des équipes', d: 'Chaque chef de poste voit ce qui le concerne.', mod: 'Communication équipes'},
+  {id: 'loueurs', a: 0, t: 'Devis des loueurs', d: 'Mails personnalisés, devis comparés.', mod: 'Mails et comparaison de devis'},
+  {id: 'plateau', a: 1, t: 'Suivi du tournage', d: 'Le tableau de la scripte, en direct.', mod: 'Tableau de suivi'},
+  {id: 'tickets', a: 1, t: 'Notes de frais', d: 'Chacun dépose ses tickets, le budget suit.', mod: 'Notes de frais et lecture des tickets'},
+  {id: 'rushes', a: 2, t: 'Tri des rushes', d: 'Les prises rangées sous chaque plan.', mod: 'Dérush assisté'},
+  {id: 'retours', a: 2, t: 'Retours de la cliente', d: 'Commentaires sur la vidéo, à la seconde près.', mod: 'Revue vidéo et prévisualisation IA'},
+  {id: 'livraison', a: 2, t: 'Livraison', d: 'Le film dans tous ses formats.', mod: 'Export multi-formats'},
+  {id: 'compta', a: 2, t: 'Clôture comptable', d: 'Dépensé, restant, marge réelle.', mod: 'Suivi budgétaire et clôture'}
 ];
-const SHOTS = [['sb-miroir', 'Le miroir'], ['sb-escalier', "L'escalier"], ['sb-sac', 'Le sac'], ['sb-salon', 'Le salon'], ['sb-couloir', 'La galerie'], ['sb-profil', 'Le profil'], ['sb-radiateurs', 'Les radiateurs'], ['sb-miroir', 'Le reflet', 'transform:scaleX(-1)'], ['sb-cour', 'La cour'], ['sb-escalier', 'Le vitrail', 'transform:scaleX(-1)'], ['sb-sac', 'Le geste', 'background-size:170%'], ['sb-salon', 'Le titre', 'background-size:150%;background-position:70%']];
-const SCRIPT = [
-  ['Claire', "Bonjour à tous, merci d'avoir pris le temps. Alors voilà, on prépare la sortie de notre collection, ça sort le 4 mars. On voudrait un film pas très long, je dirais 45 secondes, parce que c'est surtout pour les réseaux. Et on aimerait qu'il tourne autour d'un seul objet, le miroir."],
-  ['Hugo', "Le miroir comme un personnage, d'accord. Vous avez une idée du ton ?"],
-  ['Claire', "Je ne sais pas trop… quelque chose de très tactile, très lumineux. J'avais pensé à de la pellicule, du 16 millimètres, mais est-ce que c'est réaliste avec le délai ?", 'Claire hésite sur la pellicule : à confirmer par la production.'],
-  ['Léa', "Oui, c'est faisable, il faut juste un peu plus de préparation et des essais caméra."],
-  ['Claire', "Très bien. Et côté budget, on a une enveloppe d'environ 200 000 euros. Enfin… je ne voudrais pas que ça monte trop au-dessus.", "Budget sensible : prévenir Claire avant tout dépassement de l'enveloppe."],
-  ['Léa', 'On vous fera un budget détaillé, ligne par ligne.'],
-  ['Claire', "Vous pouvez me l'envoyer vite ? On a une validation en interne."],
-  ['Léa', 'Dans la journée, avec le storyboard.'],
-  ['Claire', 'Parfait, merci.']
-];
-const FACTS = [['duree', 'Un film de 45 secondes'], ['sortie', 'Sortie le 4 mars'], ['objet', 'Un objet : le miroir'], ['support', 'Pellicule 16 mm'], ['budget', 'Enveloppe : 200 000 €']];
-function extract(t) {
-  const o = {};
-  if (/\d+\s*secondes?/i.test(t)) o.duree = 1;
-  if (/(\d{1,2}|premier)\s*(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)/i.test(t)) o.sortie = 1;
-  if (/objet\s*,?\s*(le|la|l['’])\s*\w+/i.test(t)) o.objet = 1;
-  if (/pellicule|16\s*(mm|millim)/i.test(t)) o.support = 1;
-  if (/\d{1,3}(?:[\s.  ]?000)\s*(?:euros|€)/i.test(t)) o.budget = 1;
-  return o;
-}
 
-/* ---------------- État ---------------- */
+/* Storyboard : 12 plans, numérotés comme dans la vidéo */
+const SHOTS = [
+  ['sb-miroir', 'Le miroir', 'Le miroir ancien, seul au centre du salon. La lumière du matin glisse sur le cadre doré.'],
+  ['sb-salon', 'Le salon', 'Plan large du salon lambrissé. La comédienne entre dans le champ.'],
+  ['sb-escalier', "L'escalier", "La comédienne monte l'escalier, le miroir dans les bras.", ''],
+  ['sb-sac', 'Le sac', 'Gros plan sur le sac posé devant le miroir.'],
+  ['sb-profil', 'Le profil', 'Profil de la comédienne, en amorce du miroir.'],
+  ['sb-miroir', 'Le reflet', 'Le reflet de la comédienne apparaît dans le miroir.', 'transform:scaleX(-1)'],
+  ['sb-radiateurs', 'Les radiateurs', 'Détail des radiateurs en fonte, lumière rasante.'],
+  ['sb-sac', 'Le geste', 'La main effleure le cadre du miroir.', 'background-size:170%'],
+  ['sb-couloir', 'La galerie', 'Travelling le long de la galerie, sur rails.'],
+  ['sb-escalier', 'Le vitrail', "Le vitrail de l'escalier colore le miroir.", 'transform:scaleX(-1)'],
+  ['sb-salon', 'Le titre', 'Plan final, le nom de la collection apparaît.', 'background-size:150%;background-position:70%'],
+  ['sb-cour', 'La cour', 'La comédienne traverse la cour pavée avec le miroir.']
+];
+/* Chaque image du storyboard devient plusieurs plans au tournage */
+const SHOTLIST = {
+  1: [['A', 'Plan large', 'Fixe, 32 mm', 'Le miroir seul dans le salon'], ['B', 'Gros plan', 'Travelling latéral, 85 mm', 'Le cadre doré, lumière du matin'], ['C', 'Insert', 'Fixe, 50 mm macro', 'La patine du verre']],
+  2: [['A', 'Plan large', 'Fixe, 25 mm', 'Le salon, entrée de la comédienne'], ['B', 'Plan moyen', 'Panoramique, 50 mm', 'Elle avance vers le miroir']],
+  6: [['A', 'Plan rapproché', 'Fixe, 50 mm', 'Le reflet apparaît'], ['B', 'Contrechamp', 'Épaule, 35 mm', 'Son regard vers le miroir']],
+  9: [['A', 'Travelling', 'Dolly sur 12 m, 32 mm', 'Toute la galerie'], ['B', 'Plan moyen', 'Fixe, 50 mm', 'Le miroir porté, de dos']],
+  12: [['A', 'Plan large', 'Fixe, 25 mm', 'La cour pavée'], ['B', 'Plan moyen', 'Épaule, 35 mm', 'Elle traverse avec le miroir']],
+  3: [['A', 'Contre-plongée', 'Fixe, 25 mm', "La montée de l'escalier"], ['B', 'Plan moyen', 'Steadicam, 35 mm', 'Elle monte, le miroir dans les bras']],
+  10: [['A', 'Plan large', 'Fixe, 32 mm', 'Le vitrail et la cage d’escalier'], ['B', 'Gros plan', 'Fixe, 85 mm', 'Les couleurs du vitrail sur le miroir'], ['C', 'Insert', 'Fixe, 100 mm macro', 'Le reflet coloré']],
+  4: [['A', 'Gros plan', 'Fixe, 85 mm', 'Le sac devant le miroir'], ['B', 'Insert', 'Glissière, 100 mm', 'Le fermoir']],
+  8: [['A', 'Insert', 'Fixe, 100 mm macro', 'La main sur le cadre']],
+  11: [['A', 'Plan large', 'Fixe, 32 mm', 'Plan de fin, place pour le titre']],
+  5: [['A', 'Plan rapproché', 'Fixe, 85 mm', 'Profil en amorce du miroir']],
+  7: [['A', 'Insert', 'Glissière, 50 mm', 'Les radiateurs en fonte']]
+};
+const PDT = [
+  {j: 'Jour 1, jeudi 21 janvier', rows: [
+    ['7 h 30', 'Prêt à tourner, café', 0], ['8 h 30', 'Salon lambrissé', [1, 2, 6], 'Lumière du matin par les fenêtres est'], ['12 h 30', 'Déjeuner, cantine sur place', 0],
+    ['13 h 30', 'Galerie, sur rails', [9], 'Rails posés pendant le déjeuner'], ['15 h 45', 'Cour', [12], 'Avant le coucher du soleil, 17 h 28'], ['16 h 30', 'Escalier au vitrail', [3, 10], 'Soleil rasant dans le vitrail'], ['18 h 30', 'Fin de journée, rangement', 0]]},
+  {j: 'Jour 2, vendredi 22 janvier', rows: [
+    ['8 h 00', 'Prêt à tourner', 0], ['8 h 30', 'Salon, coin fenêtre', [4, 8, 11], 'Inserts produit'], ['12 h 30', 'Déjeuner', 0], ['13 h 30', 'Galerie', [5, 7], 'Lumière contrôlée'], ['17 h 00', 'Fin de tournage', 0]]}
+];
+
+/* Budget : 8 postes, chaque ligne avec sa source */
+const BUD = [
+  {id: 'equipe', n: 'Équipe technique', src: 'Grille des salaires, convention de la production de films publicitaires', l: [['Directrice de la photographie, Inès', 4, 1250], ['Chef machiniste, Tom', 3, 650], ['Chef électricien, Sami', 3, 650], ['Machinistes, 3 personnes', 6, 420], ['Électriciens, 3 personnes', 6, 420], ['1er assistant caméra', 4, 520], ['2e assistant caméra', 3, 400], ['Scripte', 3, 480], ['Cheffe décoratrice, Marion', 6, 600], ['Costumière, Julie', 4, 450], ['Coiffure et maquillage, Nadia', 2, 500], ['Régisseur général, Karim', 8, 520], ['Charges sociales', 1, 14930]]},
+  {id: 'materiel', n: 'Matériel caméra, machinerie, lumière', src: 'Tarifs publics des loueurs, avant négociation', l: [['Caméra Arriflex 416 Plus, 16 mm', 2, 1900], ['Série Zeiss Super Speed, 5 focales', 2, 1150], ['Accessoires caméra et moniteurs', 2, 900], ['Dolly Panther et 12 m de rails', 2, 1450], ['Machinerie, pieds et cubes', 2, 1100], ['HMI 4K et 1,8K, deux de chaque', 2, 2400], ['8 panneaux LED', 2, 2600], ['Groupe électrogène', 2, 1300], ['Camion équipé et chauffeur', 2, 1550], ['Essais caméra, une journée', 1, 2000], ['Assurance du matériel', 1, 1800]]},
+  {id: 'pellicule', n: 'Pellicule et laboratoire', src: 'Devis du laboratoire, tarif 2026', l: [['Pellicule Kodak Vision3 16 mm, bobines de 400 pieds', 40, 168], ['Développement, 16 000 pieds', 16000, .3], ['Scan 4K, en heures', 8, 600], ['Transport et assurance des négatifs', 1, 800]]},
+  {id: 'decors', n: 'Décors et accessoires', src: 'Tarif du lieu et matrice de prix de la production', l: [["Location de l'hôtel particulier, par jour", 2, 4500], ['Miroir ancien, achat et restauration', 1, 3200], ['Accessoires et mobilier', 1, 2800], ['Construction et peinture', 1, 2400], ['Remise en état du lieu', 1, 1000]]},
+  {id: 'casting', n: 'Casting et comédiens', src: 'Grille des artistes-interprètes et usages du marché', l: [['Directrice de casting', 1, 2500], ['Comédienne principale, par jour', 2, 1800], ["Droits d'image, un an sur les réseaux", 1, 9000], ['Figurants, par jour', 4, 350], ['Charges sociales artistes', 1, 5500]]},
+  {id: 'regie', n: 'Régie, transports, repas', src: 'Matrice de prix de la production', l: [['Repas, 30 personnes sur 2 jours', 60, 32], ['Transports équipe', 1, 1400], ['Véhicules de régie, par jour', 3, 380], ['Loges et sanitaires, par jour', 2, 650], ['Autorisations et stationnement', 1, 900], ['Journée de repérage', 1, 1800], ['Imprévus de régie', 1, 1400]]},
+  {id: 'post', n: 'Post-production', src: 'Tarifs des prestataires habituels', l: [['Monteur, par jour', 8, 650], ['Salle de montage, par jour', 8, 250], ['Étalonnage, par jour', 3, 2200], ['Mixage et sound design', 1, 4800], ['Musique, droits un an', 1, 7500], ['Déclinaisons réseaux', 3, 900], ['Titrage et livrables', 1, 2700]]},
+  {id: 'real', n: 'Réalisation et production', src: 'Contrat type et frais de structure', l: [['Réalisateur, Hugo, forfait', 1, 9000], ['Productrice exécutive, par jour', 6, 650], ['Assurance production', 1, 2170], ['Frais généraux', 1, 1800]]}
+];
+BUD.forEach(c => { c.base = c.l.reduce((a, x) => a + x[1] * x[2], 0); });
+const MARGE = .15;
+
+/* L'appel : audio généré, minutage de chaque réplique */
+const CALL = [
+  ['Léa', 0.6, 10.6, "Bonjour Claire, merci d'avoir pris le temps. Je suis avec Hugo, qui réalisera le film. L'appel est enregistré pour nos notes, ça vous va ?"],
+  ['Claire', 11.7, 3.2, 'Bonjour à tous. Oui, aucun souci.'],
+  ['Claire', 15.4, 10.3, "Alors voilà, on prépare la sortie de notre nouvelle collection, elle sort le 4 mars. On voudrait un film pas très long, je dirais 45 secondes, parce que c'est surtout pour les réseaux."],
+  ['Claire', 26.2, 3.4, "Et on aimerait qu'il tourne autour d'un seul objet : le miroir."],
+  ['Hugo', 30.1, 5.3, "Le miroir comme un personnage, d'accord. Vous avez une idée du ton ?"],
+  ['Claire', 35.9, 9.3, "Je ne sais pas trop… quelque chose de très tactile, très lumineux. J'avais pensé à de la pellicule, du 16 millimètres, mais est-ce que c'est réaliste avec le délai ?"],
+  ['Léa', 45.7, 5.9, "Oui, c'est faisable. Il faut juste un peu plus de préparation, et des essais caméra."],
+  ['Claire', 52.1, 8.0, "Très bien. Et côté budget, on a une enveloppe d'environ 200 000 euros. Enfin… je ne voudrais pas que ça monte trop au-dessus."],
+  ['Léa', 60.6, 3.5, 'On vous fera un budget détaillé, ligne par ligne.'],
+  ['Claire', 64.7, 3.8, "Vous pouvez me l'envoyer vite ? On a une validation en interne."],
+  ['Léa', 69.0, 2.5, 'Dans la journée, avec le storyboard.'],
+  ['Claire', 72.0, 2.0, 'Parfait, merci à vous deux.']
+];
+const CALLDUR = 74.8;
+const CHAPS = [
+  [0, 'Présentations', "Léa présente l'équipe et annonce l'enregistrement"],
+  [15.4, 'Date de sortie et durée', 'La cliente parle de la date de sortie, le 4 mars, et d’un film de 45 secondes'],
+  [26.2, "L'idée : le miroir", 'Un seul objet au centre du film, le miroir'],
+  [35.9, 'Le ton et la pellicule', 'La cliente hésite sur la pellicule 16 mm, la production confirme'],
+  [52.1, 'Le budget', 'La cliente donne son enveloppe, environ 200 000 €'],
+  [64.7, 'La suite', 'Budget et storyboard envoyés dans la journée']
+];
+const FACTS = [['sortie', 'Sortie le 4 mars', 25.7], ['duree', 'Un film de 45 secondes', 25.7], ['objet', 'Un objet : le miroir', 29.6], ['support', 'Pellicule 16 mm', 45.2], ['budget', 'Enveloppe : environ 200 000 €', 60.1]];
+const NOTES = [[45.2, 'Claire hésite sur la pellicule. Prévoir des essais caméra.'], [60.1, "Budget sensible : la prévenir avant tout dépassement de l'enveloppe."]];
+/* Ce qui se construit pendant l'appel : [seconde, plans du storyboard, postes du budget] */
+const BUILD = [[25.7, [], []], [29.6, [1, 6], []], [35.4, [2], []], [45.2, [3, 10, 12], ['pellicule']], [51.6, [8], ['materiel']], [60.1, [9], ['equipe', 'decors', 'casting', 'regie']], [64.1, [4, 5, 7], ['post', 'real']], [71.5, [11], []]];
+
+/* ================= État ================= */
 let S;
-const fresh = () => ({done: new Set(), tr: [], facts: {}, notes: [], call: 'idle', sb: 0, val: {}, sent: 0, claire: 0, crew: {ines: 1}, loueur: 0, shots: new Set([0]), ticket: 0, rush: 0, calm: 0, short: 0, liv: 0, compta: 0, film: 'miroir',
-  journal: [['09:02', 'Encore', 'Film « Le Miroir » ouvert à partir de la demande de Maison Valcourt', 'E-mail'], ['09:15', 'Léa Marchand', 'Appel de brief planifié avec Claire Dumont', 'Agenda'], ['09:16', 'Encore', "L'enregistrement est annoncé aux participants", 'Règle']]});
+const fresh = () => ({done: new Set(), reach: 0, bud: {}, sbTxt: {}, fix: {}, val: {}, sent: 0, claire: 0, plan: 0, crewSent: {}, crewOk: {ines: 1}, mails: 0, loueur: '', shot: {}, tickets: [], take: {}, monteur: 0, v1: 0, cm: [], fmt: {'16:9': 1, '9:16': 1}, liv: 0, compta: 0, film: 'miroir', todo: [],
+  journal: [['09:02', 'Encore', 'Projet « Le Miroir » ouvert à partir du mail de Maison Valcourt', 'Gmail'], ['09:15', 'Léa Marchand', 'Appel de brief planifié avec Claire Dumont', 'Agenda'], ['09:16', 'Encore', "L'enregistrement est annoncé aux participants", 'Règle']]});
 S = fresh();
-const log = (w, a, s) => S.journal.unshift([now(), w, a, s || '']);
+const log = (w, a, s) => { S.journal.unshift([now(), w, a, s || '']); };
 const cur = () => STAGES.find(s => !S.done.has(s.id)) || STAGES[STAGES.length - 1];
-function finish(id) { if (S.done.has(id)) return; S.done.add(id); buildProject(); stageFooter(); }
 const filmDone = f => f.id === 'miroir' ? S.done.size : f.n;
+function finish(id) { if (S.done.has(id)) return; S.done.add(id); navStages(); stageFooter(); }
+const budAmt = c => S.bud[c.id] != null ? S.bud[c.id] : c.base;
+const budHT = () => BUD.reduce((a, c) => a + budAmt(c), 0);
+const budTot = () => Math.round(budHT() * (1 + MARGE));
 
-/* ---------------- Ciel étoilé : dessiné une seule fois ---------------- */
-const sky = $('#sky'), cx = sky.getContext('2d');
-function drawSky() {
-  const k = Math.min(devicePixelRatio, 2), w = innerWidth * 1.2, h = innerHeight * 1.2;
-  sky.width = w * k; sky.height = h * k; sky.style.width = w + 'px'; sky.style.height = h + 'px';
-  cx.scale(k, k);
-  const n = Math.round(w * h / 2600);
-  for (let i = 0; i < n; i++) { const r = Math.random() * 1.1 + .2; cx.fillStyle = `rgba(244,241,234,${(Math.random() * .45 + .12).toFixed(2)})`; cx.beginPath(); cx.arc(Math.random() * w, Math.random() * h, r, 0, 7); cx.fill(); }
-}
-
-/* ---------------- Galaxie navigable ---------------- */
-const cam = {x: 0, y: 0, k: 1};
-const map = $('#map');
-function applyCam(anim) {
-  map.classList.toggle('anim', !!anim);
-  map.style.transform = `translate3d(${cam.x}px,${cam.y}px,0) scale(${cam.k})`;
-  sky.style.transform = `translate3d(${cam.x * .04 - innerWidth * .1}px,${cam.y * .04 - innerHeight * .1}px,0)`;
-}
-function fitAll(anim) {
-  const top = innerWidth < 820 ? 250 : 230, bot = innerWidth < 820 ? 150 : 120;
-  const x0 = 220, x1 = 1800, y0 = 70, y1 = 1180;
-  if (innerWidth < 820) { centerOn(960, 600, .46, anim); return; }
-  const side = innerWidth > 1100 ? 300 : 0;
-  const k = Math.max(.32, Math.min(1, (innerWidth - 60 - side) / (x1 - x0), (innerHeight - top - bot) / (y1 - y0)));
-  cam.k = k; cam.x = (innerWidth - side) / 2 - (x0 + x1) / 2 * k; cam.y = top + (innerHeight - top - bot) / 2 - (y0 + y1) / 2 * k; applyCam(anim);
-}
-function centerOn(x, y, k, anim) { cam.k = k; cam.x = innerWidth / 2 - x * k; cam.y = (innerHeight + 40) / 2 - y * k; applyCam(anim); }
-function zoomAt(px, py, f) {
-  const k = Math.min(2.2, Math.max(.35, cam.k * f)); const r = k / cam.k;
-  cam.x = px - (px - cam.x) * r; cam.y = py - (py - cam.y) * r; cam.k = k; applyCam();
-}
-function zoomBtn(f) { zoomAt(innerWidth / 2, innerHeight / 2, f); map.classList.add('anim'); }
-function buildWorld() {
-  let lines = '', zones = '';
-  Object.entries(CLIENTS).forEach(([k, c]) => {
-    const fs = FILMS.filter(f => f.c === k); c.nb = fs.length;
-    const pts = [c, ...fs], cx0 = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy0 = pts.reduce((a, p) => a + p.y, 0) / pts.length;
-    const r = Math.max(...pts.map(p => Math.hypot(p.x - cx0, p.y - cy0))) + 150;
-    zones += `<div class="zone" data-c="${k}" style="left:${cx0}px;top:${cy0}px;width:${r * 2}px;height:${r * 2}px;--c:${c.col}"></div>`;
-    fs.forEach(f => { lines += `<line data-c="${k}" x1="${c.x}" y1="${c.y}" x2="${f.x}" y2="${f.y}" stroke="${c.col}"/>`; });
-  });
-  $('#links').setAttribute('viewBox', `0 0 ${MAPW} ${MAPH}`);
-  $('#links').innerHTML = lines;
-  map.insertAdjacentHTML('afterbegin', zones);
-  map.insertAdjacentHTML('beforeend', Object.entries(CLIENTS).map(([k, c]) => `<div class="cl" data-c="${k}" style="left:${c.x}px;top:${c.y}px;--c:${c.col}"><i></i><b>${c.n}</b><small>${c.nb} projet${c.nb > 1 ? 's' : ''}</small></div>`).join('') +
-    FILMS.map(f => `<div class="node ${f.st}" style="left:${f.x}px;top:${f.y}px;--s:${f.s}px;--c:${CLIENTS[f.c].col}" data-id="${f.id}" data-c="${f.c}"><div class="disc" style="background-image:url(${IMG(f.img)})"></div><div class="nm">${f.t}</div></div>`).join(''));
-  $$('.node').forEach(n => {
-    n.addEventListener('pointerenter', e => { focusClient(n.dataset.c); if (e.pointerType === 'mouse') showCard(n.dataset.id); });
-    n.addEventListener('pointerleave', e => { focusClient(''); if (e.pointerType === 'mouse') hideCardSoon(); });
-    n.addEventListener('click', e => { if (moved) return; if (lastPointer === 'mouse') openFilm(n.dataset.id); else showCard(n.dataset.id, true); });
-  });
-  $$('.cl').forEach(n => { n.addEventListener('pointerenter', () => focusClient(n.dataset.c)); n.addEventListener('pointerleave', () => focusClient('')); n.addEventListener('click', () => { if (!moved) zoomClient(n.dataset.c); }); });
-  $('#clients').innerHTML = `<div class="ch">Clients</div>` + Object.entries(CLIENTS).map(([k, c]) => `<button data-c="${k}" style="--c:${c.col}" onclick="zoomClient('${k}')" onmouseenter="focusClient('${k}')" onmouseleave="focusClient('')"><i></i><span><b>${c.n}</b><small>${c.k}, ${c.nb} projet${c.nb > 1 ? 's' : ''}</small></span></button>`).join('');
-  const live = FILMS.filter(f => f.st === 'live').length, run = FILMS.filter(f => f.st !== 'done').length;
-  $('#ghead').innerHTML = `<h1>Vos productions</h1><p>${FILMS.length} projets pour ${Object.keys(CLIENTS).length} clients. ${run} sont en cours, dont ${live} qui a besoin de vous maintenant.</p><p class="hint">Chaque couleur est un client, relié à ses projets.<span> Glissez pour vous déplacer, zoomez avec la molette ou deux doigts, cliquez sur un projet pour l'ouvrir.</span></p>`;
-}
-let pinned = '';
-function focusClient(k) {
-  k = k || pinned;
-  map.classList.toggle('focus', !!k);
-  $$('#map [data-c], #links line, #clients button').forEach(e => e.classList.toggle('on', e.dataset.c === k));
-}
-function zoomClient(k) {
-  const c = CLIENTS[k], fs = FILMS.filter(f => f.c === k), pts = [c, ...fs];
-  const x0 = Math.min(...pts.map(p => p.x)) - 160, x1 = Math.max(...pts.map(p => p.x)) + 160, y0 = Math.min(...pts.map(p => p.y)) - 140, y1 = Math.max(...pts.map(p => p.y)) + 160;
-  const k2 = Math.min(1.3, (innerWidth - 120) / (x1 - x0), (innerHeight - 320) / (y1 - y0));
-  pinned = pinned === k ? '' : k; hideCard();
-  if (pinned) centerOn((x0 + x1) / 2, (y0 + y1) / 2 + 40 / k2, k2, true); else fitAll(true);
-  focusClient('');
-}
-/* Glisser, molette, pincer */
-let drag = null, moved = false, lastPointer = 'mouse';
-const pts = new Map();
-const gal = $('#gal');
-gal.addEventListener('pointerdown', e => {
-  if (e.target.closest('.gctl,#card')) return;
-  lastPointer = e.pointerType; pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  moved = false; drag = {x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, d: 0, k: cam.k};
-  if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.d = Math.hypot(a.x - b.x, a.y - b.y); drag.mx = (a.x + b.x) / 2; drag.my = (a.y + b.y) / 2; }
-  map.classList.remove('anim');
-});
-addEventListener('pointermove', e => {
-  if (!drag || !pts.has(e.pointerId)) return;
-  pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  if (pts.size === 2 && drag.d) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); moved = true; zoomAt(drag.mx, drag.my, (drag.k * d / drag.d) / cam.k); return; }
-  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-  if (!moved && Math.hypot(dx, dy) < 6) return;
-  if (!moved) { moved = true; gal.classList.add('grab'); hideCard(); }
-  cam.x = drag.cx + dx; cam.y = drag.cy + dy; applyCam();
-});
-const endDrag = e => { pts.delete(e.pointerId); if (!pts.size) { drag = null; gal.classList.remove('grab'); setTimeout(() => { moved = false; }, 0); } };
-addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
-gal.addEventListener('wheel', e => { e.preventDefault(); hideCard(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * .0016)); }, {passive: false});
-gal.addEventListener('click', e => { if (!e.target.closest('.node,#card,.cl,.gctl') && !moved) { hideCard(); if (pinned) { pinned = ''; focusClient(''); } } });
-
-/* Fiche d'un projet au survol */
-let cardT;
-function showCard(id, pinned) {
-  clearTimeout(cardT);
-  const f = FILMS.find(x => x.id === id), c = CLIENTS[f.c], n = filmDone(f), node = $(`.node[data-id="${id}"] .disc`).getBoundingClientRect();
-  const st = f.st === 'live' ? ['live', 'A besoin de vous'] : n >= 13 ? ['done', 'Terminé'] : ['run', 'En cours'];
-  const el = $('#card');
-  el.innerHTML = `<div class="ci" style="background-image:url(${IMG(f.img)})"></div><div class="cb"><div class="ck"><i style="background:${c.col}"></i>${c.n}</div><h3>${f.t}</h3><div class="ct2">${f.k}</div><div class="cs2 ${st[0]}"><i></i>${st[1]}. ${f.step}.</div><div class="cp"><span><b style="width:${n / 13 * 100}%"></b></span>${n} étapes faites sur 13</div><button class="btn red" onclick="openFilm('${f.id}')">Ouvrir le projet →</button></div><button class="cx" onclick="hideCard()" aria-label="Fermer">✕</button>`;
-  const W = Math.min(300, innerWidth - 24);
-  let x = node.right + 16, y = node.top + node.height / 2 - 120;
-  if (x + W > innerWidth - 12) x = node.left - W - 16;
-  if (x < 12) { x = Math.max(12, Math.min(innerWidth - W - 12, node.left + node.width / 2 - W / 2)); y = node.bottom + 12; }
-  el.style.left = x + 'px'; el.style.top = Math.max(76, Math.min(innerHeight - 300, y)) + 'px';
-  el.classList.add('on'); document.body.classList.add('cardon');
-}
-function hideCardSoon() { cardT = setTimeout(hideCard, 260); }
-function hideCard() { clearTimeout(cardT); $('#card').classList.remove('on'); document.body.classList.remove('cardon'); }
-$('#card').addEventListener('pointerenter', () => clearTimeout(cardT));
-$('#card').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCardSoon(); });
-
-/* ---------------- Vue d'un projet : trois lignes ---------------- */
-function buildProject() {
-  const f = FILMS.find(x => x.id === S.film); if (!f) return;
-  const c = CLIENTS[f.c], n = filmDone(f), mir = f.id === 'miroir';
-  const stOf = (s, i) => mir ? (S.done.has(s.id) ? 'done' : cur().id === s.id ? 'now' : 'todo') : (i < n ? 'done' : i === n ? 'now' : 'todo');
-  const LAB = {done: 'Fait', now: 'En cours', todo: 'À venir'};
-  const sub = mir ? 'Maison Valcourt. Un film publicitaire de 45 secondes autour d’un miroir, sortie le 4 mars.' : `${c.n}. ${f.k}.`;
-  $('#proj').innerHTML = `<div class="pw"><div class="phd"><div class="pimg" style="background-image:url(${IMG(f.img)})"></div><div><h1>${f.t}</h1><p>${sub}</p></div><div class="pprog"><b>${n}</b> étapes faites sur 13<span><i style="width:${n / 13 * 100}%"></i></span></div></div>` +
-    ACTS.map((a, k) => { const list = STAGES.filter(s => s.a === k); return `<div class="lane"><div class="lh"><b>${a}</b><small>${list.length} étapes</small></div><ol>${list.map(s => { const i = STAGES.indexOf(s), t = stOf(s, i); return `<li class="sp2 ${t} ${open === s.id ? 'sel' : ''}" data-id="${s.id}" onclick="go('#/${f.id}/${s.id}')"><span class="dt">${t === 'done' ? '✓' : i + 1}</span><b>${s.t}</b><small>${s.d}</small><em>${LAB[t]}</em></li>`; }).join('')}</ol></div>`; }).join('') + `</div>`;
-}
-function crumb(p) {
-  const f = FILMS.find(x => x.id === p[0]), s = STAGES.find(x => x.id === p[1]);
-  $('#crumb').innerHTML = f ? `<a href="#/">Tous les projets</a><i>/</i>${s ? `<a href="#/${f.id}">${f.t}</a><i>/</i><span>${s.t}</span>` : `<span>${f.t}</span>`}` : '';
-  $('#crumb').classList.toggle('on', !!f);
-}
-
-/* ---------------- Navigation ---------------- */
-let view = '', galCam = null;
+/* ================= Navigation ================= */
+let view = '', open = '';
 const FULL = {outils: 'tools', journal: 'journal', client: 'cspace', agent: 'agentv'};
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const NAV = {outils: 'o', journal: 'j', client: 'c', agent: 'a'};
   $$('nav.top a').forEach(a => a.classList.toggle('on', a.dataset.n === (NAV[p[0]] || 'g')));
   Object.entries(FULL).forEach(([k, id]) => $('#' + id).classList.toggle('on', p[0] === k));
-  document.body.classList.toggle('light', p[0] === 'client');
-  if (p[0] === 'outils') buildTools(); if (p[0] === 'journal') buildJournal(); if (p[0] === 'client') buildClient(); if (p[0] === 'agent') buildAgent();
-  const inFilm = p[0] && FILMS.some(f => f.id === p[0]);
-  const galaxy = !inFilm && !FULL[p[0]];
-  hideCard(); crumb(inFilm ? p : []);
-  if (inFilm && view !== 'film') { galCam = {...cam}; const f = FILMS.find(x => x.id === p[0]); centerOn(f.x, f.y, 2.4, true); }
-  if (!inFilm && view === 'film' && galCam) { Object.assign(cam, galCam); applyCam(galaxy); galCam = null; }
-  $('#gal').classList.toggle('away', !galaxy);
-  if (inFilm) {
-    if (S.film !== p[0] || view !== 'film') { S.film = p[0]; }
-    view = 'film';
-    $('#proj').classList.add('on');
-    if (p[1]) openStage(p[1]); else closeStage(true);
-    buildProject();
-  } else { view = ''; $('#proj').classList.remove('on'); closeStage(true); }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (audio && !(p[0] === 'miroir' && p[1] === 'appel')) audio.pause();
+  closeModal();
+  const film = FILMS.find(f => f.id === p[0]);
+  $('#crm').classList.toggle('on', !FULL[p[0]] && !film);
+  $('#proj').classList.toggle('on', !!film);
+  open = '';
+  if (p[0] === 'outils') buildTools(); else if (p[0] === 'journal') buildJournal(); else if (p[0] === 'client') buildClient(); else if (p[0] === 'agent') buildAgent();
+  else if (film) { S.film = film.id; view = 'film'; buildProject(p[1]); }
+  else { view = ''; buildCRM(p[0] === 'c' ? p[1] : ''); }
+  if (!film) view = '';
+  setSugg(open || (film ? 'film' : 'crm'));
+  scrollTo(0, 0);
 }
 const go = h => { location.hash = h; };
-function openFilm(id) { go('#/' + id); }
 addEventListener('hashchange', route);
-let rsz; addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(() => { cx.setTransform(1, 0, 0, 1, 0, 0); drawSky(); applyCam(); }, 200); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#zoom').classList.contains('on')) $('#zoom').classList.remove('on'); else if (location.hash.split('/').length > 2) go('#/' + S.film); else go('#/'); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if ($('#chat').classList.contains('on')) toggleChat(); } });
 
-/* ---------------- Panneau d'étape ---------------- */
-let open = '';
-function openStage(id) {
-  const s = STAGES.find(x => x.id === id); if (!s) return;
-  open = id;
-  const b = $('#bub'); b.innerHTML = `<span class="tag">${s.tag}</span>${s.cap}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
-  document.body.classList.add('pan');
-  if (S.film !== 'miroir') { renderOther(); $('#panel').classList.add('on'); return; }
-  $('#ph').innerHTML = `<div class="kick">${ACTS[s.a]}, étape ${STAGES.indexOf(s) + 1} sur 13</div><h2>${s.t}</h2>`;
-  $('#pb').innerHTML = (SCENES[id] || (() => ''))();
-  $('#pb').scrollTop = 0;
+/* ================= CRM, façon Notion ================= */
+let crmView = 'clients', crmQ = '';
+const STL = {live: ['live', 'A besoin de vous'], run: ['run', 'En cours'], done: ['done', 'Terminé']};
+const stOf = f => f.id === 'miroir' ? (S.done.size >= 13 ? 'done' : 'live') : f.st;
+function buildCRM(ck) {
+  const el = $('#crm');
+  if (ck && CLIENTS[ck]) { el.innerHTML = clientPage(ck); return; }
+  const q = crmQ.toLowerCase();
+  const cl = Object.entries(CLIENTS).filter(([k, c]) => !q || (c.n + c.k + c.who).toLowerCase().includes(q));
+  const fl = FILMS.filter(f => !q || (f.t + CLIENTS[f.c].n + f.k).toLowerCase().includes(q));
+  const live = FILMS.filter(f => stOf(f) === 'live');
+  el.innerHTML = `<div class="page">
+    <div class="ph1"><div><h1>Clients et projets</h1><p class="mute">${Object.keys(CLIENTS).length} clients, ${FILMS.length} projets, dont ${FILMS.filter(f => stOf(f) !== 'done').length} en cours.</p></div><button class="btn" onclick="toast('Nouveau client : Encore crée la fiche à partir du premier mail reçu.')">+ Nouveau client</button></div>
+    ${live.length ? `<div class="attn">${live.map(f => `<a href="#/${f.id}/appel"><span class="dot live"></span><b>${f.t}</b> pour ${CLIENTS[f.c].n} a besoin de vous : ${f.step.toLowerCase()}.<span class="go">Ouvrir →</span></a>`).join('')}</div>` : ''}
+    <div class="dbbar"><div class="views">${[['clients', 'Clients'], ['projets', 'Tous les projets'], ['tableau', 'Par étape']].map(v => `<button class="${crmView === v[0] ? 'on' : ''}" onclick="crmView='${v[0]}';buildCRM()">${v[1]}</button>`).join('')}</div><input class="search" placeholder="Rechercher" value="${esc(crmQ)}" oninput="crmQ=this.value;buildCRM();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
+    ${crmView === 'clients' ? `<div class="dbw"><table class="db"><thead><tr><th>Client</th><th>Secteur</th><th>Contact</th><th class="n">Projets</th><th>Statut</th><th class="n">Budget engagé</th></tr></thead><tbody>${cl.map(([k, c]) => { const fs = FILMS.filter(f => f.c === k), lv = fs.some(f => stOf(f) === 'live'), run = fs.filter(f => stOf(f) !== 'done').length; return `<tr onclick="go('#/c/${k}')"><td><span class="cdot" style="background:${c.col}">${c.n[0]}</span><b>${c.n}</b></td><td class="mute">${c.k}</td><td>${c.who}</td><td class="n">${fs.length}</td><td>${lv ? '<span class="pill live">A besoin de vous</span>' : run ? `<span class="pill run">${run} en cours</span>` : '<span class="pill done">À jour</span>'}</td><td class="n">${k === 'assort' ? '300 000 $' : eur(fs.reduce((a, f) => a + (f.id === 'miroir' ? budTot() : f.b), 0))}</td></tr>`; }).join('')}</tbody></table></div>`
+      : crmView === 'projets' ? projTable(fl, true)
+      : `<div class="kanban">${[['live', 'A besoin de vous'], ['run', 'En cours'], ['done', 'Terminé']].map(([s, l]) => `<div class="kcol"><div class="kh"><span class="pill ${s}">${l}</span><span class="mute">${fl.filter(f => stOf(f) === s).length}</span></div>${fl.filter(f => stOf(f) === s).map(f => `<a class="kcard" href="#/${f.id}"><div class="kimg" style="background-image:url(${IMG(f.img)})"></div><b>${f.t}</b><span class="mute sm"><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</span><span class="sm">${f.id === 'miroir' ? cur().t : f.step}</span></a>`).join('')}</div>`).join('')}</div>`}
+  </div>`;
+}
+function projTable(list, showClient) {
+  return `<div class="dbw"><table class="db"><thead><tr><th>Projet</th>${showClient ? '<th>Client</th>' : ''}<th>Type</th><th>Étape</th><th>Avancement</th><th>Statut</th><th class="n">Budget</th><th>Livraison</th></tr></thead><tbody>${list.map(f => { const n = filmDone(f), s = STL[stOf(f)]; return `<tr onclick="go('#/${f.id}')"><td><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><b>${f.t}</b></td>${showClient ? `<td><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</td>` : ''}<td class="mute">${f.k}</td><td>${f.id === 'miroir' ? cur().t : f.step}</td><td><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><span class="sm mute">${n}/13</span></td><td><span class="pill ${s[0]}">${s[1]}</span></td><td class="n">${f.bt || eur(f.id === 'miroir' ? budTot() : f.b)}</td><td class="mute">${f.due}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function clientPage(k) {
+  const c = CLIENTS[k], fs = FILMS.filter(f => f.c === k);
+  return `<div class="page"><div class="crumbs"><a href="#/">Clients</a><i>/</i><span>${c.n}</span></div>
+    <div class="chead"><span class="cdot xl" style="background:${c.col}">${c.n[0]}</span><div><h1>${c.n}</h1><p class="mute">${c.k}</p></div></div>
+    <div class="props">${[['Contact', c.who], ['Fonction', c.role], ['Client depuis', c.since], ['Projets', fs.length]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
+    <h3 class="h3">Projets</h3>${projTable(fs, false)}
+    ${k === 'assort' ? '<p class="sm mute mt">Budget de campagne 300 000 $, plus 55 000 $ de marge. Script et mini storyboard transmis par Jonathan.</p>' : ''}</div>`;
+}
+
+/* ================= Vue projet : étapes à gauche, module à droite ================= */
+function buildProject(sid) {
+  const f = FILMS.find(x => x.id === S.film), c = CLIENTS[f.c];
+  $('#proj').innerHTML = `<div class="pgrid"><aside class="snav" id="steps"></aside><main class="stage" id="stage"></main></div>`;
+  $('#proj').dataset.f = f.id;
+  open = sid && STAGES.some(s => s.id === sid) ? sid : '';
+  navStages();
+  const crumbs = `<div class="crumbs"><a href="#/">Clients</a><i>/</i><a href="#/c/${f.c}">${c.n}</a><i>/</i>${open ? `<a href="#/${f.id}">${f.t}</a><i>/</i><span>${STAGES.find(s => s.id === open).t}</span>` : `<span>${f.t}</span>`}</div>`;
+  if (f.id !== 'miroir') { $('#stage').innerHTML = crumbs + otherProject(f); return; }
+  if (!open) { $('#stage').innerHTML = crumbs + overview(f); return; }
+  const s = STAGES.find(x => x.id === open), i = STAGES.indexOf(s);
+  $('#stage').innerHTML = crumbs + `<div class="shead"><div class="kick">${ACTS[s.a]}, étape ${i + 1} sur 13</div><h2>${s.t}</h2><span class="mod">Module : ${s.mod}</span></div><div id="pb">${(SCENES[open] || (() => ''))()}</div><div class="pf" id="pf"></div>`;
   stageFooter();
-  $('#panel').classList.add('on');
-  (AFTER[id] || (() => {}))();
-  setSugg(id);
+  (AFTER[open] || (() => {}))();
+}
+function navStages() {
+  const el = $('#steps'); if (!el) return;
+  const f = FILMS.find(x => x.id === S.film), n = filmDone(f), mir = f.id === 'miroir';
+  const st = (s, i) => mir ? (S.done.has(s.id) ? 'done' : cur().id === s.id ? 'now' : 'todo') : (i < n ? 'done' : i === n ? 'now' : 'todo');
+  el.innerHTML = `<a class="ptitle" href="#/${f.id}"><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><span><b>${f.t}</b><small>${CLIENTS[f.c].n}</small></span></a><div class="prog"><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><small>${n} étapes sur 13</small></div>` +
+    ACTS.map((a, k) => `<div class="act">${a}</div>` + STAGES.filter(s => s.a === k).map(s => { const i = STAGES.indexOf(s), t = st(s, i); return `<a class="si ${t} ${open === s.id ? 'sel' : ''}" href="#/${f.id}/${s.id}"><span class="sd">${t === 'done' ? '✓' : i + 1}</span><span>${s.t}</span></a>`; }).join('')).join('');
+  const sel = el.querySelector('.sel'); if (sel && innerWidth < 900) el.scrollLeft = sel.offsetLeft - 20;
+}
+function overview(f) {
+  const nx = cur();
+  return `<div class="shead"><h2>${f.t}</h2><p class="mute">Maison Valcourt. Un film publicitaire de 45 secondes autour d'un miroir, sortie le 4 mars.</p></div>
+  <div class="props">${[['Cliente', 'Claire Dumont'], ['Réalisateur', 'Hugo Berthier'], ['Productrice', 'Léa Marchand'], ['Budget', eur(budTot()) + ' HT'], ['Tournage', '21 et 22 janvier'], ['Livraison', '4 mars']].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
+  <div class="card next"><div><div class="kick">Prochaine étape</div><b class="serif">${nx.t}</b><p class="mute sm">${nx.d}</p></div><button class="btn red" onclick="go('#/miroir/${nx.id}')">Ouvrir →</button></div>
+  <h3 class="h3">Les modules de ce projet</h3><div class="mods">${STAGES.map((s, i) => `<a href="#/miroir/${s.id}" class="${S.done.has(s.id) ? 'ok' : ''}"><span class="sm mute">${i + 1}. ${s.t}</span><b>${s.mod}</b></a>`).join('')}</div>`;
+}
+function otherProject(f) {
+  const c = CLIENTS[f.c];
+  return `<div class="shead"><h2>${f.t}</h2><p class="mute">${c.n}. ${f.k}.</p></div>
+  <div class="props">${[['Contact', c.who], ['Étape', f.step], ['Budget', f.bt || eur(f.b)], ['Livraison', f.due]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
+  <div class="card">${f.id === 'assort' ? '<p>Ce projet accueillera la démonstration adaptée à Assort Health : le script et le mini storyboard envoyés par Jonathan, un budget de campagne de 300 000 $ et une marge de 55 000 $.</p>' : '<p>Pour la démonstration, Le Miroir est le projet dont chaque étape est ouverte, du premier appel à la clôture.</p>'}<button class="btn red mt" onclick="go('#/miroir/appel')">Voir Le Miroir étape par étape</button></div>`;
 }
 function stageFooter() {
-  if (!open) return;
-  const s = STAGES.find(x => x.id === open), i = STAGES.indexOf(s), nx = STAGES[i + 1];
-  const pct = a => { const l = STAGES.filter(x => x.a === a); return l.filter(x => S.done.has(x.id)).length / l.length * 100; };
-  $('#pf').innerHTML = `<div class="acts">${ACTS.map((a, k) => `<div class="${k === s.a ? 'on' : ''}"><i><b style="width:${pct(k)}%"></b></i><span>${a}</span></div>`).join('')}</div>${nx ? `<button class="btn ${S.done.has(s.id) ? 'red' : ''}" onclick="go('#/${S.film}/${nx.id}')"><span class="nxp">Étape suivante : </span>${nx.t} →</button>` : `<button class="btn" onclick="go('#/')">Tous les projets</button>`}`;
+  const pf = $('#pf'); if (!pf || !open) return;
+  const i = STAGES.findIndex(x => x.id === open), nx = STAGES[i + 1], pv = STAGES[i - 1];
+  pf.innerHTML = `${pv ? `<button class="btn ghost" onclick="go('#/miroir/${pv.id}')">← ${pv.t}</button>` : '<span></span>'}${nx ? `<button class="btn ${S.done.has(open) ? 'red' : ''}" onclick="go('#/miroir/${nx.id}')">Étape suivante : ${nx.t} →</button>` : `<button class="btn" onclick="go('#/')">Tous les clients</button>`}`;
 }
-function closeStage(silent) {
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  open = ''; $('#panel').classList.remove('on'); document.body.classList.remove('pan'); $('#bub').classList.remove('on');
-  $$('.sp2').forEach(e => e.classList.remove('sel'));
-  if (!silent && view === 'film') go('#/' + S.film);
-  setSugg(view === 'film' ? 'film' : 'galaxie');
-}
-function renderOther() {
-  const f = FILMS.find(x => x.id === S.film);
-  $('#ph').innerHTML = `<div class="kick">${CLIENTS[f.c].n}</div><h2>${f.t}</h2><p class="lede">${f.step}. Les étapes de ce projet se suivent de la même façon que pour Le Miroir.</p>`;
-  $('#pb').innerHTML = f.id === 'assort'
-    ? `<div class="card"><p>Ce projet accueillera la démonstration adaptée à Assort Health : le script et le mini storyboard, un budget de campagne de 300 000 $ et une marge de 55 000 $.</p><p class="mt mute sm">En attendant, Le Miroir montre chaque étape ouverte, du premier appel à la clôture.</p><button class="btn red mt" onclick="go('#/miroir/appel')">Voir Le Miroir étape par étape</button></div>`
-    : `<div class="card"><p>Pour la démonstration, Le Miroir est le projet dont chaque étape est ouverte, du premier appel à la clôture.</p><button class="btn red mt" onclick="go('#/miroir/appel')">Voir Le Miroir étape par étape</button></div>`;
-  $('#pf').innerHTML = '';
-}
+const rerender = () => { if (open && $('#pb')) { const y = scrollY; $('#pb').innerHTML = SCENES[open](); (AFTER[open] || (() => {}))(); scrollTo(0, y); } };
+const lock = (msg, id) => `<div class="lock">${msg} <a href="#/miroir/${id}">Y aller</a></div>`;
 
-/* ---------------- Les scènes ---------------- */
+/* ================= Les scènes ================= */
 const SCENES = {}, AFTER = {};
-const P = {Claire: 'CD', Hugo: 'HB', 'Léa': 'LM'};
+const AV = {Claire: ['CD', '#c99a4b'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a3121e'], Vous: ['V', '#555']};
 
-SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle pour un nouveau film. Hugo réalise, Léa produit. Encore écoute l'appel, comprend la demande et prend ses notes sans rien envoyer.</p>
-  <div class="people mt">${Object.keys(P).map(n => `<div class="pp" data-v="${n}"><span class="av">${P[n]}</span>${n}</div>`).join('')}</div>
-  <div class="modes mt"><button class="mode red" id="callBtn" onclick="callSim()" ${S.call !== 'idle' ? 'disabled' : ''}><span class="mi">▶</span><span><b>Écouter l'appel de démonstration</b><small>Claire, Hugo et Léa parlent à voix haute. Encore transcrit et prend ses notes. Montez le son.</small></span></button><button class="mode" id="micBtn" onclick="micLive()" ${S.call !== 'idle' ? 'disabled' : ''}><span class="mi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b id="micT">Faire l'appel vous-même</b><small id="micS">Jouez la cliente et parlez dans votre micro. Whisper transcrit votre voix à la fin de l'appel.</small></span></button></div>
-  <p class="sm mute mt2">L'enregistrement est annoncé et accepté par tous les participants.</p>
-  <div class="card mt"><b>Ce qu'Encore a compris</b><ul class="chk mt2">${FACTS.map(f => `<li data-k="${f[0]}" class="${S.facts[f[0]] ? 'on' : ''}"><i>✓</i>${f[1]}</li>`).join('')}</ul><div id="notes">${S.notes.map(n => `<div class="note">Note privée : ${n}</div>`).join('')}</div></div>
-  <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, en français</span></div><div class="tr mt2" id="tr">${S.tr.length ? S.tr.map(l => `<p><b>${l[0]}</b>${l[1]}</p>`).join('') : '<p class="mute" style="border:0">La transcription s\'affiche dès que Claire parle.</p>'}</div></div>`;
-async function callSim() {
-  if (S.call !== 'idle') return; S.call = 'live'; S.tr = []; S.facts = {}; S.notes = [];
-  $('#callBtn').disabled = $('#micBtn').disabled = true; $('#tr').innerHTML = '';
-  log('Encore', "Début de l'appel avec Claire Dumont, transcription en cours", 'Whisper');
-  for (const l of SCRIPT) await speak(...l);
-  endCall();
+/* ---------- 1. Appel ---------- */
+let audio = null, raf = 0;
+SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle pour un nouveau film. Hugo réalise, Léa produit. Pendant qu'ils parlent, Encore transcrit, note ce qui compte et commence le storyboard et le budget.</p>
+  <div class="callgrid">
+    <div>
+      <div class="visio" id="visio"><div class="tiles">${['Claire', 'Hugo', 'Léa'].map(n => `<div class="tile" data-v="${n}"><span class="av" style="background:${AV[n][1]}">${AV[n][0]}</span><b>${n}${n === 'Claire' ? ' Dumont' : n === 'Hugo' ? ' Berthier' : ' Marchand'}</b><small>${n === 'Claire' ? 'Maison Valcourt' : n === 'Hugo' ? 'Réalisateur' : 'Productrice'}</small></div>`).join('')}</div><span class="rec"><i></i>Enregistré, annoncé à tous</span><span class="enc">Encore écoute</span></div>
+      <div class="player2"><button class="play" id="play" onclick="togglePlay()" aria-label="Lecture">▶</button><span class="time" id="ptime">00:00</span>
+        <div class="tl" id="tl">${CHAPS.map((c, i) => { const e = (CHAPS[i + 1] || [CALLDUR])[0]; return `<span class="chap" style="left:${c[0] / CALLDUR * 100}%;width:calc(${(e - c[0]) / CALLDUR * 100}% - 3px)" data-i="${i}"><i class="fill"></i></span>`; }).join('')}<span class="head" id="phead"></span><div class="tip" id="tip"></div></div>
+        <span class="time mute">${tc(CALLDUR)}</span></div>
+      <div class="chaps">${CHAPS.map((c, i) => `<button onclick="seek(${c[0] + .01})" data-i="${i}"><span>${tc(c[0])}</span>${c[1]}</button>`).join('')}</div>
+      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, en français. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
+      <button class="btn ghost sm" id="micBtn" onclick="micLive()">Ou faites l'appel vous-même : jouez la cliente au micro</button>
+    </div>
+    <div class="live">
+      <div class="card"><div class="row sp"><b>Ce qu'Encore a compris</b><span class="sm mute">en direct</span></div><ul class="chk" id="facts">${FACTS.map(f => `<li data-k="${f[0]}"><i>✓</i>${f[1]}</li>`).join('')}</ul><div id="notes"></div></div>
+      <div class="card"><div class="row sp"><b>Storyboard</b><span class="sm mute" id="sbn">0 plan sur 12</span></div><div class="sbl" id="sbl">${SHOTS.map((s, i) => `<div class="sbc" data-i="${i + 1}" onclick="openShot(${i})"><span class="n">${i + 1}</span></div>`).join('')}</div><p class="sm mute mt2">Cliquez un plan pour modifier sa description ou le régénérer.</p></div>
+      <div class="card"><div class="row sp"><b>Budget</b><span class="sm mute">montants modifiables</span></div><div id="bl"></div><div class="btot"><span>Total HT avec marge de 15 %</span><b id="btot">0 €</b></div></div>
+    </div>
+  </div>`;
+AFTER.appel = () => {
+  if (!audio) { audio = new Audio(); audio.preload = 'auto'; fetch('audio/appel.mp3').then(r => r.blob()).then(b => { const t = audio.currentTime, pl = !audio.paused; audio.src = URL.createObjectURL(b); audio.currentTime = t; if (pl) audio.play(); }).catch(() => { audio.src = 'audio/appel.mp3'; }); audio.addEventListener('ended', () => { S.reach = CALLDUR; tick(); $('#play') && ($('#play').textContent = '↺'); endCall(); }); audio.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); }); audio.addEventListener('pause', () => { cancelAnimationFrame(raf); if ($('#play')) $('#play').textContent = '▶'; }); }
+  const tl = $('#tl'), tip = $('#tip');
+  const tAt = e => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * CALLDUR; };
+  tl.addEventListener('pointermove', e => { const t = tAt(e), c = [...CHAPS].reverse().find(x => x[0] <= t) || CHAPS[0]; tip.innerHTML = `<b>${c[1]}</b>${c[2]}<span>${tc(t)}</span>`; tip.style.left = Math.max(110, Math.min(tl.offsetWidth - 110, e.clientX - tl.getBoundingClientRect().left)) + 'px'; tip.classList.add('on'); });
+  tl.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  tl.addEventListener('click', e => seek(tAt(e)));
+  tick(true);
+};
+function togglePlay() { if (!audio) return; if (audio.paused) { if (audio.ended || audio.currentTime >= CALLDUR - .2) audio.currentTime = 0; audio.play().catch(() => toast("Le navigateur bloque le son. Cliquez à nouveau sur lecture.")); $('#play').textContent = '❚❚'; if (!S.started) { S.started = 1; log('Encore', "Début de l'appel avec Claire Dumont, transcription en cours", 'Whisper'); } } else audio.pause(); }
+function seek(t) { if (!audio) return; audio.currentTime = t; S.reach = Math.max(S.reach, t); tick(); if (audio.paused) togglePlay(); }
+function loop() { tick(); raf = requestAnimationFrame(loop); }
+let lastLine = -2;
+function tick(full) {
+  if (!$('#tl')) return;
+  const t = audio ? audio.currentTime : 0; S.reach = Math.max(S.reach, t);
+  const R = S.reach;
+  $('#phead').style.left = (t / CALLDUR * 100) + '%'; $('#ptime').textContent = tc(t);
+  CHAPS.forEach((c, i) => { const e = (CHAPS[i + 1] || [CALLDUR])[0], fl = $(`.chap[data-i="${i}"] .fill`); fl.style.width = Math.max(0, Math.min(1, (t - c[0]) / (e - c[0]))) * 100 + '%'; $(`.chaps button[data-i="${i}"]`).classList.toggle('on', t >= c[0] && t < e && t > 0); });
+  const li = CALL.findIndex(l => t >= l[1] && t < l[1] + l[2] + .5);
+  $$('.tile').forEach(x => x.classList.toggle('act', li >= 0 && CALL[li][0] === x.dataset.v && audio && !audio.paused));
+  const shown = CALL.filter(l => l[1] <= R);
+  const tr = $('#tr');
+  if (full || tr.children.length !== shown.length || lastLine !== li) {
+    tr.innerHTML = shown.length ? shown.map((l, i) => `<p class="${i === li ? 'on' : ''}" onclick="seek(${l[1]})"><span class="ts">${tc(l[1])}</span><b>${l[0]}</b>${l[3]}</p>`).join('') : '<p class="mute ph">Lancez l\'appel : la transcription s\'écrit pendant que Claire parle.</p>';
+    const on = tr.querySelector('p.on'); if (on && audio && !audio.paused) tr.scrollTop = on.offsetTop - tr.offsetTop - 40;
+    lastLine = li;
+  }
+  FACTS.forEach(f => $(`#facts li[data-k="${f[0]}"]`).classList.toggle('on', R >= f[2] || S.done.has('appel')));
+  const nt = NOTES.filter(n => R >= n[0] || S.done.has('appel'));
+  if ($('#notes').children.length !== nt.length) $('#notes').innerHTML = nt.map(n => `<div class="note">Note privée : ${n[1]}</div>`).join('');
+  const all = S.done.has('appel') ? 1e9 : R;
+  const sb = new Set(BUILD.filter(b => b[0] <= all).flatMap(b => b[1]));
+  $$('#sbl .sbc').forEach(c => { const i = +c.dataset.i; if (sb.has(i) && !c.classList.contains('on')) { const s = SHOTS[i - 1]; c.classList.add('on'); c.insertAdjacentHTML('afterbegin', `<span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span>`); } });
+  $('#sbn').textContent = `${sb.size} plan${sb.size > 1 ? 's' : ''} sur 12`;
+  const bc = new Set(BUILD.filter(b => b[0] <= all).flatMap(b => b[2]));
+  if ($('#bl').children.length !== bc.size) {
+    $('#bl').innerHTML = BUD.filter(c => bc.has(c.id)).map(c => `<div class="bli"><span>${c.n}</span><input value="${num(budAmt(c))}" inputmode="numeric" onchange="editBud('${c.id}',this)" aria-label="${c.n}"><em>€</em></div>`).join('') || '<p class="sm mute">Les postes se chiffrent dès que la cliente en parle.</p>';
+  }
+  const ht = BUD.filter(c => bc.has(c.id)).reduce((a, c) => a + budAmt(c), 0); $('#btot').textContent = eur(ht * (1 + MARGE));
 }
-/* Voix de l'appel : synthèse vocale du navigateur, gratuite */
-let VOX = null;
-function pickVoices() {
-  const all = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^fr/i.test(v.lang));
-  if (!all.length) return null;
-  const F = /Audrey|Aurélie|Amélie|Marie|Virginie|Julie|Denise|Hortense|Eloise|Vivienne|Céline|Chantal|Joana|Google français/i;
-  const fr = all.filter(v => /fr[-_]FR/i.test(v.lang));
-  const fem = all.find(v => F.test(v.name) && /fr[-_]FR/i.test(v.lang)) || all.find(v => F.test(v.name)) || fr[0] || all[0];
-  const fem2 = all.find(v => v !== fem && F.test(v.name)) || fem;
-  const male = all.find(v => /Thomas|Daniel|Nicolas|Paul|Henri|Claude|Remy|Rémy|Antoine|Jacques|Guillaume|Fabrice/i.test(v.name)) || fem;
-  return {Claire: [fem, 1.05, 1.02], 'Léa': [fem2, fem2 === fem ? 1.25 : 1, 1.04], Hugo: [male, male === fem ? .6 : .95, 1]};
-}
-if (window.speechSynthesis) { VOX = pickVoices(); speechSynthesis.onvoiceschanged = () => { VOX = pickVoices(); }; }
-function voice(who, text) {
-  return new Promise(res => {
-    if (!window.speechSynthesis || !VOX) return res(false);
-    const [v, pitch, rate] = VOX[who] || VOX.Claire;
-    const u = new SpeechSynthesisUtterance(text.replace(/…/g, ', ')); u.voice = v; u.lang = v.lang; u.pitch = pitch; u.rate = rate;
-    let done = false; const end = () => { if (!done) { done = true; res(true); } };
-    u.onend = end; u.onerror = end; setTimeout(end, text.length * 110 + 4000);
-    speechSynthesis.speak(u);
-  });
-}
-async function speak(who, text, note) {
-  $$('.pp').forEach(p => p.classList.toggle('act', p.dataset.v === who));
-  const line = [who, '']; S.tr.push(line);
-  const tr = $('#tr'); let p = null;
-  if (tr) { p = document.createElement('p'); p.innerHTML = `<b>${who}</b><span class="cur"></span>`; tr.appendChild(p); }
-  const vo = VOX ? voice(who, text) : null, words = text.split(' '), step = vo ? Math.max(48, text.length * 62 / words.length) : 48;
-  for (const w of words) { line[1] += (line[1] ? ' ' : '') + w; if (p && document.body.contains(p)) { p.lastChild.textContent = line[1]; tr.scrollTop = tr.scrollHeight; } await sleep(step); }
-  if (vo) await vo;
-  if (p) p.lastChild.classList.remove('cur');
-  facts();
-  if (note) { S.notes.push(note); const n = $('#notes'); if (n && open === 'appel') n.insertAdjacentHTML('beforeend', `<div class="note">Note privée : ${note}</div>`); }
-  await sleep(380);
-}
-function facts() { const ex = extract(S.tr.map(l => l[1]).join(' ')); Object.keys(ex).forEach(k => { if (!S.facts[k]) { S.facts[k] = 1; const li = $(`.chk li[data-k="${k}"]`); if (li) li.classList.add('on'); } }); }
+function editBud(id, inp) { const v = parseInt(inp.value.replace(/\D/g, ''), 10); if (isNaN(v)) return; S.bud[id] = v; inp.value = num(v); log('Léa Marchand', `Poste « ${BUD.find(c => c.id === id).n} » modifié à ${eur(v)}`, 'Budget'); toast('Montant modifié. Le total se met à jour.'); if ($('#btot')) tick(true); if (open === 'paquet') rerender(); }
 function endCall() {
-  S.call = 'done'; $$('.pp').forEach(p => p.classList.remove('act'));
-  log('Encore', "Appel terminé, les cinq informations clés sont retrouvées", 'Whisper');
-  finish('appel');
-  toast("L'appel est terminé. Encore prépare la suite pendant que vous êtes encore en réunion.");
-  say("L'appel est terminé. J'ai retrouvé les cinq informations clés et je prépare le récap, le scénario, le storyboard et le budget.", ['Voir le paquet', "go('#/miroir/paquet')"]);
+  if (S.done.has('appel')) return;
+  log('Encore', 'Appel terminé : cinq informations retrouvées, storyboard et budget commencés', 'Whisper'); finish('appel'); tick(true);
+  say("L'appel est terminé. Le récap, le storyboard et le budget sont prêts. Il manque deux informations : je vous les signale à l'étape suivante.", ['Voir le storyboard et le budget', "go('#/miroir/paquet')"]);
 }
 const RELAIS = 'https://encore-relais.einat-guedj.workers.dev';
 async function micLive() {
-  if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ce navigateur ne permet pas d'ouvrir le micro. Lancez l'appel de démonstration."); return; }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { toast("Le micro n'est pas autorisé. Lancez l'appel de démonstration."); return; }
-  S.call = 'live'; S.tr = []; S.facts = {}; $('#tr').innerHTML = '<p class="cur" id="live">À l\'écoute</p>'; $('#callBtn').disabled = true;
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ce navigateur ne permet pas d'ouvrir le micro."); return; }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { toast("Le micro n'est pas autorisé."); return; }
+  if (audio) audio.pause();
+  const b = $('#micBtn'), tr = $('#tr'); tr.innerHTML = '<p class="cur" id="live">À l\'écoute. Donnez la durée, la date de sortie, l\'objet, le support et le budget.</p>';
   const chunks = [], rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start();
-  const R = window.SpeechRecognition || window.webkitSpeechRecognition; let dic = null;
-  if (R) { dic = new R(); dic.lang = 'fr-FR'; dic.continuous = true; dic.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) { const t = e.results[i][0].transcript.trim(); S.tr.push(['Vous', t]); $('#live').insertAdjacentHTML('beforebegin', `<p><b>Vous</b>${t}</p>`); facts(); } }; dic.onend = () => {}; try { dic.start(); } catch (e) {} }
-  const b = $('#micBtn'); b.disabled = false; b.classList.add('rec'); $('#micT').textContent = "Terminer l'appel"; $('#micS').textContent = "Le micro est ouvert. Donnez la durée, la date de sortie, l'objet, le support et le budget, puis cliquez ici.";
-  b.onclick = () => { b.disabled = true; b.classList.remove('rec'); $('#micT').textContent = 'Transcription en cours'; $('#micS').textContent = 'Whisper transcrit votre appel.'; if (dic) try { dic.stop(); } catch (e) {} rec.stop(); };
+  b.classList.add('rec'); b.textContent = "Terminer l'appel";
+  b.onclick = () => { b.disabled = true; b.textContent = 'Whisper transcrit votre appel'; rec.stop(); };
   rec.onstop = async () => {
     stream.getTracks().forEach(t => t.stop());
-    $('#live').textContent = 'Whisper transcrit l\'appel';
     try {
       const f = new FormData(); f.append('file', new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), 'appel.webm');
       const r = await fetch(RELAIS + '/transcrire', {method: 'POST', body: f}); const d = await r.json();
       if (!r.ok || !d.texte) throw new Error(d.erreur || 'vide');
-      S.tr = [['Vous', d.texte]]; $('#tr').innerHTML = `<p><b>Vous</b>${d.texte}</p><p class="sm mute">Transcrit par Whisper, en français.</p>`; facts();
-    } catch (e) { $('#live').remove(); if (!S.tr.length) toast("La transcription n'a pas abouti. Lancez l'appel de démonstration."); }
-    if ($('#micT')) { $('#micT').textContent = "Faire l'appel vous-même"; $('#micS').textContent = 'Appel transcrit par Whisper.'; } endCall();
+      tr.innerHTML = `<p><span class="ts">00:00</span><b>Vous</b>${esc(d.texte)}</p>`;
+    } catch (e) { toast("La transcription n'a pas abouti. Écoutez l'appel de démonstration."); }
+    b.classList.remove('rec'); b.disabled = false; b.textContent = 'Appel transcrit par Whisper'; b.onclick = null;
+    endCall();
   };
 }
 
-SCENES.paquet = () => `<p class="lede">Pendant que l'équipe est encore en réunion, Encore écrit le récap et le scénario, génère les douze plans du storyboard et calcule le budget ligne par ligne, chaque chiffre avec sa source.</p>
-  <div class="card mt"><div class="row sp"><span><span class="kick" style="color:var(--red)">Storyboard</span><br><b style="font-size:17px">12 plans générés en IA</b></span><span class="sm mute">Cliquez un plan pour l'agrandir</span></div>
-  <div class="sb mt" id="sb">${SHOTS.map((s, i) => `<div style="background-image:url(${IMG(s[0])});${s[2] || ''}" onclick="zoomShot(${i})" title="Plan ${i + 1}, ${s[1]}"></div>`).join('')}</div></div>
-  <div class="card"><div class="row sp"><span class="kick">Budget</span><span class="chip">84 lignes, marge 15 %</span></div><div class="money mt2" id="bud">0 €</div><div class="sm mute">HT. Mêmes paramètres, même devis au centime.</div></div>
-  <div class="card" id="after" style="text-align:center;${S.sb >= 12 ? '' : 'opacity:.25'}"><div class="chip ok">Storyboard et budget prêts</div><div class="big mt">13 min</div><div style="font-size:20px">après l'appel</div><div class="chips mt" style="justify-content:center"><span class="chip">✓ Récap</span><span class="chip">✓ Scénario</span><span class="chip">✓ Storyboard</span><span class="chip">✓ Budget</span></div></div>`;
-AFTER.paquet = async () => {
-  if (S.call !== 'done') { $('#pb').insertAdjacentHTML('afterbegin', `<div class="lock" style="margin-bottom:12px">Le storyboard et le budget se préparent après l'appel avec la cliente. <a href="#/miroir/appel" style="text-decoration:underline">Lancer l'appel</a></div>`); return; }
-  const cells = $$('#sb div');
-  if (S.sb >= 12) { cells.forEach(c => c.classList.add('on')); $('#bud').textContent = eur(221260); return; }
-  for (let i = 0; i < 12; i++) { await sleep(260); if (open !== 'paquet') return; cells[i].classList.add('on'); }
-  countUp($('#bud'), 221260, 1500); await sleep(1600);
-  S.sb = 12; const a = $('#after'); if (a) { a.style.transition = 'opacity .8s'; a.style.opacity = 1; }
-  log('Encore', 'Récap, scénario, storyboard de 12 plans et budget de 221 260 € HT préparés', 'Prompts cachés');
-  finish('paquet');
-  say("Tout est prêt treize minutes après l'appel. Rien n'est parti chez Claire : Hugo et Léa doivent d'abord donner leur accord.", ['Demander leur accord', "go('#/miroir/accord')"]);
-};
+/* Plan du storyboard en grand : description modifiable, régénération */
 let zIdx = 0;
-function zoomShot(i) { zIdx = i; $('#zimg').src = IMG(SHOTS[i][0]); $('#zimg').style.filter = 'grayscale(1)'; $('#zoom').classList.add('on'); }
+function openShot(i) {
+  zIdx = i; const s = SHOTS[i], sl = SHOTLIST[i + 1] || [];
+  const day = PDT.flatMap(d => d.rows.map(r => [d.j, r])).find(x => Array.isArray(x[1][2]) && x[1][2].includes(i + 1));
+  modal(`<div class="shotm"><div class="zimg" id="zimg"><div class="zi" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></div><span class="pv">Prévisualisation IA</span></div>
+    <div><div class="kick">Plan ${i + 1} sur 12</div><h3 class="serif">${s[1]}</h3><label class="sm mute">Description, modifiable</label><textarea id="sbt" rows="3" onchange="S.sbTxt[${i}]=this.value;log('Hugo Berthier','Description du plan ${i + 1} modifiée','Storyboard')">${esc(S.sbTxt[i] || s[2])}</textarea>
+    <div class="row mt2"><button class="btn red" id="regen" onclick="regenZoom()">Régénérer ce plan</button>${i > 0 ? `<button class="btn ghost" onclick="openShot(${i - 1})">←</button>` : ''}${i < 11 ? `<button class="btn ghost" onclick="openShot(${i + 1})">→</button>` : ''}</div>
+    ${sl.length ? `<div class="mt"><b class="sm">Au tournage, ce plan devient ${sl.length} plan${sl.length > 1 ? 's' : ''}</b>${sl.map(x => `<div class="slr"><b>${i + 1}${x[0]}</b><span>${x[1]}</span><span class="mute">${x[2]}</span></div>`).join('')}${day ? `<p class="sm mute mt2">${day[0]}, ${day[1][0]}, ${day[1][1].toLowerCase()}.</p>` : ''}</div>` : ''}</div></div>`, 'wide');
+}
 async function regenZoom() {
-  const im = $('#zimg'), sh = SHOTS[zIdx], btn = $('#zoom .btn'); im.style.transition = 'filter .6s'; im.style.filter = 'grayscale(1) blur(16px) brightness(1.4)'; if (btn) btn.disabled = true;
+  const im = $('#zimg'), sh = SHOTS[zIdx], btn = $('#regen'); im.classList.add('gen'); btn.disabled = true; btn.textContent = 'Génération en cours';
   let ok = false;
   try {
-    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Grey 3D clay render, smooth faceless mannequin figure, untextured matte grey materials, minimalist previz set, soft studio light. Storyboard shot ${zIdx + 1} of a luxury commercial: ${sh[1]}, an antique mirror in an elegant Parisian apartment with wood paneling`})});
-    const d = await r.json(); if (r.ok && d.image) { await new Promise(res => { im.onload = res; im.src = d.image; }); ok = true; }
+    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Grey 3D clay render, smooth faceless mannequin figure, untextured matte grey materials, minimalist previz set, soft studio light. Storyboard shot ${zIdx + 1} of a luxury commercial: ${$('#sbt').value}, an antique mirror in an elegant Parisian apartment with wood paneling`})});
+    const d = await r.json(); if (r.ok && d.image) { await new Promise(res => { const p = new Image(); p.onload = res; p.onerror = res; p.src = d.image; }); const zi = im.querySelector('.zi'); zi.style.backgroundImage = `url(${d.image})`; zi.style.transform = 'none'; zi.style.backgroundSize = 'cover'; ok = true; }
   } catch (e) {}
   if (!ok) await sleep(1200);
-  im.style.filter = 'grayscale(1) contrast(1.1)'; if (btn) btn.disabled = false;
-  log('Encore', `Plan ${zIdx + 1} régénéré dans le même style`, ok ? 'FLUX' : 'Higgsfield');
-  toast(ok ? `Le plan ${zIdx + 1} vient d'être généré par l'IA. L'ancienne version reste dans l'historique.` : `Le plan ${zIdx + 1} a une nouvelle version. L'ancienne reste dans l'historique.`);
+  im.classList.remove('gen'); btn.disabled = false; btn.textContent = 'Régénérer ce plan';
+  log('Encore', `Plan ${zIdx + 1} régénéré dans le même style`, ok ? 'FLUX' : 'Générateur d’images');
+  toast(ok ? `Le plan ${zIdx + 1} vient d'être généré par l'IA. L'ancienne version reste dans l'historique.` : `Le générateur ne répond pas. Le plan ${zIdx + 1} garde sa version actuelle.`);
 }
 
-SCENES.accord = () => {
-  const both = S.val.h && S.val.l;
-  const sig = (k, n, r, ini) => `<div class="sig"><span class="av">${ini}</span><div class="who"><b>${n}</b><small>${r}</small></div>${S.val[k] ? `<span class="chip ok">Confirmé à ${S.val[k]}</span>` : `<button class="btn red" onclick="sign('${k}')">Confirmer</button>`}</div>`;
-  return `<p class="lede">Encore ne remplace pas la décision. Le storyboard et le budget ne partent chez Claire que lorsque le réalisateur et la productrice ont confirmé tous les deux.</p>
-  <div class="card mt"><b style="font-family:var(--serif);font-size:24px;font-weight:400">Envoyer à Claire Dumont ?</b>
-    <div class="row mt"><div class="pp" style="background:#efe9dd"><span class="av" style="background:url(${IMG('sb-escalier')}) center/cover"></span>Storyboard<br>12 plans</div><div class="pp" style="background:#efe9dd"><span class="av" style="background:#111;color:#fff">€</span>Budget<br>221 260 € HT</div></div>
-    <div class="lock mt">Rien ne part sans votre accord</div>
-    <div class="mt2">${sig('h', 'Hugo Berthier', 'Réalisateur', 'HB')}${sig('l', 'Léa Marchand', 'Productrice', 'LM')}</div></div>
-  ${S.sent ? `<div class="card" style="text-align:center"><span class="chip ok">↑ Storyboard et budget, pour Claire</span><p class="mt2">Claire a reçu un lien vers sa page.</p></div>` : `<button class="btn red mt" onclick="send()" ${both ? '' : 'disabled'}>Envoyer à Claire</button>`}`;
+/* ---------- 2. Storyboard et budget ---------- */
+const LIGHTS = [
+  ['recap', 'Récap', null],
+  ['scenario', 'Scénario', ['Le lieu de tournage n’a pas été évoqué pendant l’appel.', 'Encore propose un hôtel particulier à Paris, avec salon lambrissé et escalier au vitrail.', 'Valider la proposition']],
+  ['story', 'Storyboard', null],
+  ['budget', 'Budget', ['Le nombre de jours de tournage n’a pas été donné.', 'Encore a compté deux jours, d’après les 12 plans et les trois décors.', 'Valider deux jours']]
+];
+const lightOk = k => { const l = LIGHTS.find(x => x[0] === k); return !l[2] || S.fix[k]; };
+SCENES.paquet = () => {
+  if (!S.done.has('appel')) return lock("Le storyboard et le budget se construisent pendant l'appel avec la cliente.", 'appel');
+  return `<p class="lede">Tout ce qui a été préparé pendant l'appel. Un voyant vert : c'est prêt. Orange : il manque une information de l'appel, Encore propose quelque chose et attend votre réponse.</p>
+  <div class="lights">${LIGHTS.map(l => { const ok = lightOk(l[0]); return `<button class="light ${ok ? 'ok' : 'warn'}" onclick="openDoc('${l[0]}')"><i></i><b>${l[1]}</b><small>${ok ? (l[2] && S.fix[l[0]] ? 'Complété' : 'Prêt') : 'Action requise'}</small></button>`; }).join('')}</div>
+  ${LIGHTS.filter(l => !lightOk(l[0])).map(l => `<div class="warnc"><i></i><div><b>${l[1]} : ${l[2][0]}</b><p class="sm">${l[2][1]}</p><div class="row mt2"><button class="btn dark sm" onclick="fixL('${l[0]}',1)">${l[2][2]}</button><button class="btn sm" onclick="fixL('${l[0]}',2)">Demander à Claire</button></div></div></div>`).join('')}
+  <div class="card mt"><div class="row sp"><b>Storyboard, 12 plans</b><span class="sm mute">Cliquez un plan pour le détail</span></div>
+  <div class="sb mt2">${SHOTS.map((s, i) => `<button class="sbi" onclick="openShot(${i})"><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span><span class="cap"><b>${i + 1}</b>${s[1]}</span></button>`).join('')}</div></div>
+  <div class="card"><div class="row sp"><b>Budget</b><span class="sm mute">${BUD.reduce((a, c) => a + c.l.length, 0)} lignes, chaque ligne avec sa source. Cliquez un poste.</span></div>
+  <table class="bt mt2">${BUD.map(c => `<tr onclick="budDetail('${c.id}')"><td>${c.n}<small>${c.l.length} lignes</small></td><td class="n">${eur(budAmt(c))}</td><td class="go">›</td></tr>`).join('')}
+  <tr class="sub"><td>Sous-total</td><td class="n">${eur(budHT())}</td><td></td></tr><tr class="sub"><td>Marge de production, 15 %</td><td class="n">${eur(budHT() * MARGE)}</td><td></td></tr><tr class="tot"><td>Total HT</td><td class="n">${eur(budTot())}</td><td></td></tr></table>
+  <p class="sm mute mt2">Enveloppe annoncée par Claire : environ 200 000 €. Le budget la dépasse de ${eur(budTot() - 200000)} : Encore le signale à Léa avant tout envoi.</p></div>`;
 };
-function sign(k) { S.val[k] = now(); log(k === 'h' ? 'Hugo Berthier' : 'Léa Marchand', 'Accord donné sur le storyboard et le budget', 'Double accord'); $('#pb').innerHTML = SCENES.accord(); }
-function send() { S.sent = 1; log('Léa Marchand', 'Storyboard et budget envoyés à Claire Dumont', 'E-mail'); finish('accord'); $('#pb').innerHTML = SCENES.accord(); toast('Envoyé à Claire Dumont.'); say("C'est parti chez Claire. Elle peut valider, poser une question ou demander à parler à quelqu'un de l'équipe.", ['Voir sa page', "go('#/miroir/claire')"]); }
-
-SCENES.claire = () => `<p class="lede">Claire reçoit une page à son nom, sans compte à créer. Elle y retrouve ce que l'équipe a compris, le storyboard et le budget.</p>
-  <div class="client mt"><div class="row sp sm mute"><span>Page de Claire, ouverte par lien</span><span>Maison Valcourt</span></div>
-    <h3 style="font-family:var(--serif);font-weight:400;font-size:26px;margin-top:8px">Le Miroir, ce que nous avons compris</h3>
-    <ul style="margin:8px 0 0 18px;font-size:13.5px"><li>Un film de 45 secondes, sortie le 4 mars</li><li>Un objet, le miroir, tourné en pellicule 16 mm</li></ul>
-    <div class="strip6">${SHOTS.slice(0, 6).map(s => `<div style="background-image:url(${IMG(s[0])});${s[2] || ''}"></div>`).join('')}</div>
-    <div class="row sp" style="background:#f3efe6;border-radius:8px;padding:12px"><span><span class="sm mute">Budget</span><br><b style="font-size:20px">221 260 € HT</b></span>${S.claire ? '<span class="chip ok">✓ Validé par Claire Dumont</span>' : '<button class="btn dark" onclick="claireOk()">Valider</button>'}</div>
-    ${S.claire ? '' : '<div class="row mt"><button class="btn" onclick="toast(\'Votre question est partie chez Léa.\')">Poser une question</button><button class="btn" onclick="toast(\'Léa Marchand vous rappelle dans l\\\'heure.\')">Parler à quelqu\'un</button></div>'}</div>`;
-function claireOk() { S.claire = 1; log('Claire Dumont', 'Film validé', 'Page de Claire'); finish('claire'); confetti(); $('#pb').innerHTML = SCENES.claire(); say("Claire a validé. Je transforme la shot list en plan de travail pour Léa.", ['Voir le plan de travail', "go('#/miroir/plan')"]); }
-
-SCENES.plan = () => `<p class="lede">La shot list devient un plan de travail. Encore regroupe les plans par décor et tient compte de la lumière : le soleil se couche à 17 h 28, la cour passe donc avant.</p>
-  <div class="card mt"><div class="row sp"><b>Plan de travail</b><span class="chip" style="background:#111;color:#fff;border-color:#111">Jour 1, jeudi 21 janvier</span></div>
-  ${[['8 h 30', 'sb-salon', 'Salon lambrissé', 'Plans 1, 2 et 6'], ['13 h 30', 'sb-couloir', 'Galerie, sur rails', 'Plan 9'], ['15 h 45', 'sb-cour', 'Cour', 'Plan 12'], ['16 h 30', 'sb-escalier', 'Escalier au vitrail', 'Plans 3 et 10']].map(r => `<div class="slot"><b>${r[0]}</b><img src="${IMG(r[1])}" alt=""><span>${r[2]}</span><span class="mute">${r[3]}</span></div>`).join('')}</div>
-  <button class="btn red mt" onclick="planOk(this)" ${S.done.has('plan') ? 'disabled' : ''}>${S.done.has('plan') ? 'Envoyé à l\'équipe' : 'Envoyer à l\'équipe'}</button>`;
-function planOk(b) { b.disabled = true; b.textContent = "Envoyé à l'équipe"; log('Léa Marchand', 'Plan de travail du jour 1 envoyé à l\'équipe', 'E-mail'); finish('plan'); toast('Le plan de travail est parti chez toute l\'équipe.'); }
-
-const CREW = [['ines', 'Inès', 'Cheffe opératrice', 'IK', ['Corps caméra 16 mm', 'Optiques fixes, 5 focales']], ['tom', 'Tom', 'Chef machiniste', 'TL', ['Dolly et rails, 12 m', '3 machinistes']], ['sami', 'Sami', 'Chef électricien', 'SC', ['Projecteurs HMI', 'Panneaux LED']]];
-SCENES.chefs = () => `<p class="lede">Chaque chef de poste reçoit la liste des plans qui le concernent et répond avec ses besoins. Encore les rassemble en une seule liste technique.</p>
-  <div class="crew mt">${CREW.map(c => `<div class="card"><div class="row"><span class="av">${c[3]}</span><span><b>${c[1]}</b><br><span class="sm mute">${c[2]}</span></span></div><div class="mt">${c[4].map(x => `<div class="mt2">${x}</div>`).join('')}</div><div class="mt">${S.crew[c[0]] ? '<span class="chip ok">✓ A répondu</span>' : '<span class="chip">En attente</span>'}</div></div>`).join('')}</div>
-  ${Object.keys(S.crew).length < 3 ? '<button class="btn red mt" onclick="relance()">Relancer Tom et Sami</button>' : ''}`;
-async function relance() { $('#pb').querySelector('.btn.red').disabled = true; for (const k of ['tom', 'sami']) { await sleep(900); S.crew[k] = 1; if (open === 'chefs') $('#pb').innerHTML = SCENES.chefs(); } log('Encore', 'Les trois chefs de poste ont répondu, liste technique prête', 'WhatsApp'); finish('chefs'); say('La liste technique est prête. Je la fais chiffrer par trois loueurs.', ['Voir les loueurs', "go('#/miroir/loueurs')"]); }
-
-SCENES.loueurs = () => `<p class="lede">La liste technique part chez trois loueurs. Encore compare leurs devis et négocie dans la limite fixée par Léa. Elle confirme le loueur retenu.</p>
-  <div class="card mt sm"><b>Liste technique</b><div class="mute">D'après les chefs de poste</div><table class="mt2"><tr><td>Corps caméra 16 mm</td><td class="n">1</td></tr><tr><td>Optiques fixes, 5 focales</td><td class="n">1</td></tr><tr><td>Dolly et rails, 12 m</td><td class="n">1</td></tr><tr><td>Projecteurs HMI</td><td class="n">2</td></tr></table></div>
-  <div class="offers mt">${[['A', 'Paris 18e', 27900, '−14 %'], ['B', 'Saint-Denis', 29400, '−9,5 %'], ['C', 'Lyon', 28800, '−11 %']].map(o => `<div class="card ${S.loueur && o[0] === 'A' ? 'win' : ''}"><b>Loueur ${o[0]}</b><div class="sm mute">${o[1]}</div><div class="p">${eur(o[2])}</div><div class="row sm"><s class="mute">32 500 €</s><span class="chip red">${o[3]}</span></div></div>`).join('')}</div>
-  <div class="card"><div class="row sp"><span><b>Loueur A</b><br><span class="sm mute">Paris 18e, essais sur place</span></span><span class="money" style="font-size:32px">27 900 €</span></div>${S.loueur ? '<span class="chip ok mt">✓ Confirmé par Léa</span>' : '<div class="lock mt">Rien ne part sans votre accord</div><button class="btn red mt" style="width:100%" onclick="loueurOk()">Confirmer le loueur</button>'}</div>`;
-function loueurOk() { S.loueur = 1; log('Léa Marchand', 'Loueur A confirmé à 27 900 €, soit 4 600 € économisés', 'Devis loueur'); finish('loueurs'); $('#pb').innerHTML = SCENES.loueurs(); toast('Loueur A confirmé. 4 600 € économisés.'); say("Tout est prêt pour le tournage. Sur le plateau, chaque plan tourné se coche depuis le téléphone.", ['Aller au plateau', "go('#/miroir/plateau')"]); }
-
-SCENES.plateau = () => `<p class="lede">Sur le plateau, la scripte coche chaque plan tourné depuis son téléphone. Tout le monde voit où en est la journée.</p>
-  <div class="shots mt">${[[0, 'Plan 1, Le miroir'], [1, "Plan 3, L'escalier"], [2, 'Plan 4, Le sac'], [5, 'Plan 5, Le profil']].map((s, i) => `<div class="shot ${S.shots.has(i) ? 'on' : ''}" style="background-image:url(${IMG(SHOTS[s[0]][0])})" onclick="shot(${i},this)"><span>${s[1]}</span><i>✓</i></div>`).join('')}</div>
-  <p class="sm mute mt">Cliquez sur un plan pour le cocher.</p>`;
-function shot(i, el) { S.shots.add(i); el.classList.add('on'); log('Plateau', 'Plan tourné et coché', 'Shot list'); if (S.shots.size === 4) { finish('plateau'); toast('Les plans du jour sont dans la boîte.'); } }
-
-SCENES.tickets = () => `<p class="lede">Un membre de l'équipe photographie son ticket. Encore le lit, le range dans la bonne ligne du budget et met le suivi à jour.</p>
-  <div class="row mt" style="align-items:flex-start;gap:20px;flex-wrap:wrap"><div class="ticket ${S.ticket === 1 ? 'go' : ''}"><div class="scan"></div><div class="sm mute">Photo prise sur le plateau</div><b style="font-size:15px">Taxi parisien</b><div class="sm mute">21 janvier, 7 h 12</div><table class="mt2"><tr><td>Course</td><td class="n">38,00 €</td></tr><tr><td>Total</td><td class="n">38,00 €</td></tr></table></div>
-  <div class="card" style="flex:1;min-width:230px;margin:0"><div class="row sp"><b>Suivi du budget</b><span class="chip ok">Dans l'enveloppe</span></div><table class="mt2"><tr><td>Équipe technique</td><td class="n">44 150 €</td></tr><tr><td>Matériel, loueur A</td><td class="n">27 900 €</td></tr><tr class="${S.ticket === 2 ? 'flash' : ''}"><td>Régie, transports, repas</td><td class="n">${S.ticket === 2 ? '9 898 €' : '9 860 €'}</td></tr><tr><td>Pellicule, laboratoire</td><td class="n">17 120 €</td></tr></table>${S.ticket === 2 ? '<span class="chip ok mt">✓ Ticket rattaché à la ligne Régie</span>' : ''}</div></div>
-  ${S.ticket ? '' : '<button class="btn red mt" onclick="scan()">Lire le ticket</button>'}`;
-async function scan() { S.ticket = 1; $('#pb').innerHTML = SCENES.tickets(); await sleep(2500); S.ticket = 2; log('Encore', 'Ticket de taxi de 38 € rattaché à la ligne Régie', 'Photo du ticket'); finish('tickets'); if (open === 'tickets') $('#pb').innerHTML = SCENES.tickets(); }
-
-SCENES.rushes = () => `<p class="lede">Les rushes arrivent du plateau. Encore les range sous le plan auquel ils appartiennent, prise par prise.</p>
-  <div class="card mt">${[['Plan 1', 'Le miroir', 'sb-miroir', 'rush-miroir'], ['Plan 3', "L'escalier", 'sb-escalier', 'rush-escalier'], ['Plan 4', 'Le sac', 'sb-sac', 'rush-sac']].map(r => `<div class="rush"><span><span class="sm mute">${r[0]}</span><br><b>${r[1]}</b></span><div class="s" style="background-image:url(${IMG(r[2])})"></div><div class="tk">${['center', '30% 40%', '70% 60%'].map(p => `<div style="background-image:url(${IMG(r[3])});background-position:${p}"></div>`).join('')}</div></div>`).join('')}</div>`;
-AFTER.rushes = async () => { const t = $$('.rush .tk div'); for (const d of t) { await sleep(S.rush ? 0 : 160); d.classList.add('on'); } if (!S.rush) { S.rush = 1; log('Encore', 'Rushes du jour 1 rangés sous leurs plans', 'Drive'); finish('rushes'); } };
-
-SCENES.retours = () => `<p class="lede">Claire fait ses retours sur le montage. Encore lui montre tout de suite une maquette de ce qu'elle demande, clairement marquée comme une prévisualisation.</p>
-  <div class="player mt ${S.short ? 'short' : ''} ${S.calm ? 'calm' : ''}" id="pl"><img src="${IMG('video-v1')}" alt=""><span class="pv">Prévisualisation générée en IA</span></div>
-  <div class="strip">${Array.from({length: 9}, (_, i) => `<div class="${i < 4 ? 'cut' : ''}" style="background-image:url(${IMG(['video-v1', 'rush-miroir', 'rush-escalier', 'rush-sac'][i % 4])})"></div>`).join('')}</div>
-  <div class="chat mt" id="ch"></div>
-  <button class="btn red mt" id="rb" onclick="retours()" ${S.calm ? 'disabled' : ''}>Lire les retours de Claire</button>`;
-AFTER.retours = () => { if (S.calm) { $('#ch').innerHTML = RET.map(m => bubble(m)).join(''); } };
-const RET = [['c', 'Cliente', 'Raccourcis le début.'], ['e', 'Encore', "C'est prévisualisé. 9 s ramenées à 5 s."], ['c', 'Cliente', 'Calme ce vitrail.'], ['e', 'Encore', 'Voici une maquette.']];
-const bubble = m => `<div class="m ${m[0]}"><small>${m[1]}</small>${m[2]}</div>`;
-async function retours() {
-  $('#rb').disabled = true; const ch = $('#ch'); ch.innerHTML = '';
-  for (let i = 0; i < RET.length; i++) { await sleep(900); if (open !== 'retours') return; ch.insertAdjacentHTML('beforeend', bubble(RET[i])); if (i === 1) { S.short = 1; $('#pl').classList.add('short'); } if (i === 3) { S.calm = 1; $('#pl').classList.add('calm'); } }
-  log('Encore', 'Deux retours de Claire prévisualisés, liste envoyée au monteur', 'Premiere Pro'); finish('retours');
+AFTER.paquet = () => { if (S.done.has('appel') && LIGHTS.every(l => lightOk(l[0]))) finishPaquet(); };
+function finishPaquet() { if (S.done.has('paquet')) return; log('Encore', `Récap, scénario, storyboard de 12 plans et budget de ${eur(budTot())} HT prêts`, 'Prompts cachés'); finish('paquet'); say("Tout est au vert. Rien n'est parti chez Claire : Hugo et Léa doivent d'abord donner leur accord.", ['Demander leur accord', "go('#/miroir/accord')"]); }
+async function fixL(k, how) {
+  if (how === 2) { toast('Question envoyée à Claire par mail.'); log('Encore', `Question envoyée à Claire : ${k === 'scenario' ? 'lieu de tournage' : 'jours de tournage'}`, 'Gmail'); await sleep(1600); toast(k === 'scenario' ? 'Claire a répondu : un hôtel particulier lui convient.' : 'Claire a répondu : deux jours, c’est bon pour elle.'); }
+  else log('Léa Marchand', k === 'scenario' ? 'Lieu proposé par Encore validé' : 'Deux jours de tournage validés', 'Budget');
+  S.fix[k] = 1; rerender(); AFTER.paquet();
+}
+function openDoc(k) {
+  if (k === 'story') { openShot(0); return; }
+  if (k === 'budget') { budDetail('equipe'); return; }
+  const txt = k === 'recap' ? `<h3 class="serif">Récap de l'appel</h3><ul class="doc"><li>Film de 45 secondes, pour les réseaux sociaux.</li><li>Sortie de la collection le 4 mars.</li><li>Un seul objet au centre : le miroir, comme un personnage.</li><li>Ton tactile et lumineux. Pellicule 16 mm, avec des essais caméra.</li><li>Enveloppe d'environ 200 000 €, sujet sensible.</li><li>Budget et storyboard attendus dans la journée.</li></ul>`
+    : `<h3 class="serif">Scénario</h3><p class="doc">Un hôtel particulier parisien, le matin. Un miroir ancien attend seul au milieu du salon lambrissé. Une femme entre, s'approche, et son reflet apparaît. Elle soulève le miroir et le porte à travers la galerie, la cour pavée, puis l'escalier, où le vitrail le colore de rouge et de bleu. Dernier plan : le miroir reposé, le nom de la collection apparaît.</p>${S.fix.scenario ? '' : '<div class="warnc mt"><i></i><div><b>Le lieu n’a pas été évoqué pendant l’appel</b><p class="sm">Hypothèse d’Encore : un hôtel particulier à Paris.</p></div></div>'}`;
+  modal(txt);
+}
+function budDetail(id) {
+  const i = BUD.findIndex(c => c.id === id), c = BUD[i];
+  modal(`<div class="kick">Budget, poste ${i + 1} sur ${BUD.length}</div><h3 class="serif">${c.n}</h3><p class="sm mute">Source : ${c.src}</p>
+  <table class="bt det mt2"><tr class="th"><td>Ligne</td><td class="n">Qté</td><td class="n">Prix</td><td class="n">Montant</td></tr>${c.l.map(l => `<tr><td>${l[0]}</td><td class="n">${num(l[1])}</td><td class="n">${l[2] < 1 ? l[2].toFixed(2).replace('.', ',') + ' €' : eur(l[2])}</td><td class="n">${eur(l[1] * l[2])}</td></tr>`).join('')}<tr class="tot"><td>Total du poste</td><td></td><td></td><td class="n">${eur(c.base)}</td></tr></table>
+  ${S.bud[id] != null && S.bud[id] !== c.base ? `<p class="sm mt2">Montant ajusté à la main par l'équipe : <b>${eur(S.bud[id])}</b>.</p>` : ''}
+  <div class="row sp mt">${i > 0 ? `<button class="btn ghost" onclick="budDetail('${BUD[i - 1].id}')">← ${BUD[i - 1].n}</button>` : '<span></span>'}${i < BUD.length - 1 ? `<button class="btn ghost" onclick="budDetail('${BUD[i + 1].id}')">${BUD[i + 1].n} →</button>` : ''}</div>`, 'wide');
 }
 
-SCENES.livraison = () => `<p class="lede">Le film part chez Claire en version 16:9, avec trois déclinaisons verticales pour les réseaux.</p>
-  <div class="deliv mt"><div><div style="aspect-ratio:16/9;background-image:url(${IMG('video-v1')})"></div><span>Film, 45 secondes<br><span class="mute">16:9</span></span></div>${[['rush-escalier', 'Vertical 1'], ['rush-sac', 'Vertical 2'], ['rush-miroir', 'Vertical 3']].map(v => `<div><div style="aspect-ratio:9/16;background-image:url(${IMG(v[0])})"></div><span>${v[1]}<br><span class="mute">9:16</span></span></div>`).join('')}</div>
-  <div class="mt" style="text-align:center">${S.liv ? '<span class="chip ok">✓ Livré à Claire Dumont</span>' : '<button class="btn red" onclick="livrer()">Livrer à Claire</button>'}</div>`;
-function livrer() { S.liv = 1; log('Léa Marchand', 'Film et trois déclinaisons livrés à Claire Dumont', 'Frame.io'); finish('livraison'); confetti(); $('#pb').innerHTML = SCENES.livraison(); }
+/* ---------- 3. Accord de l'équipe ---------- */
+const TODO = () => [
+  [S.done.has('appel'), 'Appel transcrit et résumé', 'Encore'],
+  [S.done.has('paquet'), 'Storyboard et budget prêts, voyants au vert', 'Encore'],
+  [!!S.val.h, S.val.h ? `Accord de Hugo, à ${S.val.h}` : 'Accord de Hugo, réalisateur', 'Hugo'],
+  [!!S.val.l, S.val.l ? `Accord de Léa, à ${S.val.l}` : 'Accord de Léa, productrice', 'Léa'],
+  [!!S.sent, S.sent ? `Envoyé à Claire, à ${S.sent}` : 'Envoi à Claire', 'Léa'],
+  [!!S.claire, S.sent ? 'Relance automatique si Claire ne répond pas sous 48 h' : 'Relance automatique sous 48 h', 'Encore']
+];
+SCENES.accord = () => {
+  if (!S.done.has('paquet')) return lock("L'équipe valide une fois le storyboard et le budget au vert.", 'paquet');
+  const both = S.val.h && S.val.l;
+  const sig = (k, n, r) => `<div class="sig"><span class="av" style="background:${AV[n.split(' ')[0]][1]}">${AV[n.split(' ')[0]][0]}</span><div class="who"><b>${n}</b><small>${r}</small></div>${S.val[k] ? `<span class="chip ok">✓ Confirmé à ${S.val[k]}</span>` : `<button class="btn red" onclick="sign('${k}')">Confirmer</button>`}</div>`;
+  return `<p class="lede">Rien ne part chez Claire sans l'accord du réalisateur et de la productrice. Chaque accord est horodaté.</p>
+  <div class="cols2"><div class="card"><b class="serif big2">Envoyer à Claire Dumont ?</b><p class="sm mute">Storyboard de 12 plans et budget de ${eur(budTot())} HT.</p><div class="mt2">${sig('h', 'Hugo Berthier', 'Réalisateur')}${sig('l', 'Léa Marchand', 'Productrice')}</div>
+    ${S.sent ? `<div class="linkbox mt"><span class="sm mute">Lien de Claire, sans compte à créer</span><div class="row"><input readonly value="${clientLink()}"><button class="btn dark" onclick="copyLink()">Copier le lien</button></div></div>` : `<button class="btn red mt" onclick="send()" ${both ? '' : 'disabled'}>Envoyer à Claire</button>${both ? '' : '<p class="sm mute mt2">Le bouton s’active après les deux accords.</p>'}`}</div>
+  <div class="card"><b>Historique et actions</b><ul class="todo mt2">${TODO().map(t => `<li class="${t[0] ? 'on' : ''}"><i>${t[0] ? '✓' : ''}</i><span>${t[1]}</span><small>${t[2]}</small></li>`).join('')}</ul></div></div>`;
+};
+const clientLink = () => location.href.split('#')[0] + '#/client';
+function copyLink() { const v = clientLink(); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => toast('Lien copié. Vous pouvez le coller dans un mail ou un message.'), () => toast('Lien : ' + v)); }
+function sign(k) { S.val[k] = now(); log(k === 'h' ? 'Hugo Berthier' : 'Léa Marchand', 'Accord donné sur le storyboard et le budget', 'Double accord'); rerender(); }
+function send() { S.sent = now(); log('Léa Marchand', 'Storyboard et budget envoyés à Claire Dumont', 'Gmail'); finish('accord'); rerender(); toast('Envoyé à Claire Dumont.'); say("C'est parti chez Claire. Le lien de sa page est prêt à copier. À l'étape suivante, vous voyez exactement ce qu'elle reçoit.", ['Validation cliente', "go('#/miroir/claire')"]); }
 
-const STEPS = [['Justificatifs', '118 pièces rattachées au devis'], ['Banque', 'Qonto rapproché, ligne par ligne'], ['Virements', '42 virements préparés, signés par Léa'], ['Dossier comptable', "Envoyé à l'expert-comptable"], ['Marge réelle', '35 100 €, prévue à 28 860 €']];
-SCENES.compta = () => `<p class="lede">Une fois le film livré, Encore boucle la comptabilité étape par étape. Les virements attendent la signature de Léa.</p>
-  <div class="card mt"><ul class="steps">${STEPS.map((s, i) => `<li class="${i < S.compta ? 'on' : ''}"><i>✓</i><b>${s[0]}</b><span class="mute">${s[1]}</span></li>`).join('')}</ul></div>
-  ${S.compta >= 5 ? '<div class="card" style="text-align:center"><div class="kick">Marge réelle</div><div class="big mt2">35 100 €</div><p class="mute">6 240 € de plus que prévu</p></div>' : '<button class="btn red mt" onclick="compta()">Clôturer le film</button>'}`;
-async function compta() { $('#pb').querySelector('.btn.red').disabled = true; for (let i = 1; i <= 5; i++) { await sleep(700); S.compta = i; const li = $$('.steps li')[i - 1]; if (li) li.classList.add('on'); } log('Léa Marchand', 'Film clôturé, marge réelle de 35 100 €', 'Qonto'); finish('compta'); confetti(); if (open === 'compta') $('#pb').innerHTML = SCENES.compta(); say("Le Miroir est clôturé. Tout est archivé et le journal garde la trace de chaque décision."); }
+/* ---------- 4. Validation cliente ---------- */
+SCENES.claire = () => {
+  if (!S.sent) return lock("Claire reçoit sa page après l'accord de l'équipe.", 'accord');
+  return `<p class="lede">Claire a reçu un mail avec un lien vers sa page. Ici, vous suivez sa réponse. Pour voir ce qu'elle voit, ouvrez la prévisualisation.</p>
+  <div class="cols2"><div class="card"><div class="row sp"><b>Statut</b>${S.claire ? '<span class="chip ok">✓ Validé par Claire</span>' : '<span class="chip warn">En attente de Claire</span>'}</div>
+    <ul class="todo mt2"><li class="on"><i>✓</i><span>Mail envoyé à ${S.sent}</span><small>Gmail</small></li><li class="on"><i>✓</i><span>Page ouverte par Claire</span><small>il y a 2 min</small></li><li class="${S.claire ? 'on' : ''}"><i>${S.claire ? '✓' : ''}</i><span>${S.claire ? 'Film validé' : 'Validation du film'}</span><small>Claire</small></li></ul>
+    <div class="row mt"><button class="btn red" onclick="previewMail()">Ce que voit mon client</button><button class="btn" onclick="copyLink()">Copier son lien</button></div></div>
+  <div class="card"><b>Les actions possibles pour Claire</b><ul class="doc sm mt2"><li><b>Valider</b> le film, ou plan par plan.</li><li><b>Poser une question</b> : elle arrive chez Léa, avec le plan concerné.</li><li><b>Parler à quelqu'un</b> : Léa est prévenue et la rappelle.</li></ul></div></div>`;
+};
+function previewMail() {
+  modal(`<div class="prevbar">Prévisualisation : ce que voit Claire Dumont</div>
+  <div class="mail"><div class="mh"><b>Le Miroir : votre storyboard et votre budget</b><small>De : Léa Marchand, via encore.ai. À : Claire Dumont</small></div><p>Bonjour Claire,</p><p>Comme promis, voici le storyboard en 12 plans et le budget détaillé du Miroir. Tout est sur votre page, sans compte à créer.</p><p><button class="btn dark" onclick="clientPreview()">Ouvrir ma page</button></p><p>Belle journée,<br>Léa</p></div>`, 'wide');
+}
+function clientPreview() {
+  modal(`<div class="prevbar">Prévisualisation : la page de Claire. Les boutons ci-dessous sont ses actions à elle.</div>
+  <div class="client"><div class="row sp sm mute"><span>Maison Valcourt</span><span>Page ouverte par lien</span></div><h3 class="serif">Le Miroir, ce que nous avons compris</h3>
+  <ul class="doc sm"><li>Un film de 45 secondes, sortie le 4 mars</li><li>Un objet, le miroir, tourné en pellicule 16 mm</li></ul>
+  <div class="strip6">${SHOTS.map(s => `<div style="background-image:url(${IMG(s[0])});${s[3] || ''}"></div>`).join('')}</div>
+  <div class="row sp cbud"><span><span class="sm mute">Budget</span><br><b>${eur(budTot())} HT</b></span>${S.claire ? '<span class="chip ok">✓ Validé</span>' : '<button class="btn dark" onclick="claireOk()">Valider</button>'}</div>
+  ${S.claire ? '' : `<div class="row mt"><button class="btn" onclick="toast('Action de Claire : sa question part chez Léa.')">Poser une question</button><button class="btn" onclick="toast('Action de Claire : Léa est prévenue et la rappelle.')">Parler à quelqu'un</button></div>`}</div>`, 'wide');
+}
+function claireOk() { S.claire = 1; log('Claire Dumont', 'Film validé', 'Page de Claire'); finish('claire'); closeModal(); confetti(); rerender(); say('Claire a validé. Je transforme la shot list en plan de travail pour Léa.', ['Voir le plan de travail', "go('#/miroir/plan')"]); }
 
-/* ---------------- Outils et journal ---------------- */
-const TOOLS = [['WhatsApp', 1], ['Zoom', 1], ['Google Meet', 1], ['Higgsfield', 1], ['Frame.io', 1], ['Premiere Pro', 1], ['DaVinci Resolve', 0], ['Qonto', 1], ['Slack', 0], ['Google Drive', 1], ['Whisper', 1], ['Claude', 1]];
+/* ---------- 5. Plan de travail ---------- */
+let pdtHi = 0;
+SCENES.plan = () => {
+  if (!S.claire) return lock('Le plan de travail se prépare une fois le film validé par Claire.', 'claire');
+  return `<p class="lede">Chaque image du storyboard devient un ou plusieurs plans de tournage, avec leur valeur et leur axe. Encore les regroupe par décor et par heure, même quand ils ne se suivent pas dans le film, et tient compte de la lumière.</p>
+  <div class="card pdth"><div class="props sm">${[['Production', 'Facteur Humain'], ['Réalisateur', 'Hugo Berthier'], ['Lieu', 'Hôtel particulier, Paris 7e'], ['Lever du soleil', '8 h 41'], ['Coucher', '17 h 28'], ['Plans', `${Object.values(SHOTLIST).flat().length} plans, 2 jours`]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div></div>
+  <div class="sbpick"><span class="sm mute">Storyboard : cliquez une image pour voir ses plans</span><div>${SHOTS.map((s, i) => `<button class="${pdtHi === i + 1 ? 'on' : ''}" onclick="pdtHi=pdtHi===${i + 1}?0:${i + 1};rerender();const r=document.querySelector('.pdt tr.hi');r&&r.scrollIntoView({block:'center',behavior:'smooth'})" ><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span><b>${i + 1}</b></button>`).join('')}</div></div>
+  ${PDT.map(d => `<div class="dayh">${d.j}</div><div class="dbw"><table class="db pdt"><thead><tr><th>Heure</th><th>Décor</th><th>Plan</th><th>Valeur</th><th>Axe et optique</th><th>Action</th><th>Story</th></tr></thead><tbody>${d.rows.map(r => Array.isArray(r[2]) ? r[2].flatMap(n => (SHOTLIST[n] || []).map((x, j) => `<tr class="${pdtHi === n ? 'hi' : ''}"><td>${j === 0 && n === r[2][0] ? `<b>${r[0]}</b>` : ''}</td><td>${j === 0 && n === r[2][0] ? `${r[1]}<small>${r[3] || ''}</small>` : ''}</td><td><b>${n}${x[0]}</b></td><td>${x[1]}</td><td class="mute">${x[2]}</td><td>${x[3]}</td><td><button class="sbt" onclick="openShot(${n - 1})" style="background-image:url(${IMG(SHOTS[n - 1][0])});${SHOTS[n - 1][3] || ''}" aria-label="Plan ${n}"></button></td></tr>`)).join('') : `<tr class="brk"><td><b>${r[0]}</b></td><td colspan="6">${r[1]}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+  <div class="row mt"><button class="btn red" onclick="planOk()" ${S.plan ? 'disabled' : ''}>${S.plan ? "✓ Envoyé à toute l'équipe" : "Envoyer le plan de travail à l'équipe"}</button><button class="btn" onclick="toast('Export PDF du plan de travail prêt.')">Exporter en PDF</button></div>`;
+};
+function planOk() { S.plan = 1; log('Léa Marchand', "Plan de travail des deux jours envoyé à l'équipe", 'Gmail'); finish('plan'); rerender(); toast("Le plan de travail est parti chez toute l'équipe."); }
+
+/* ---------- 6. Besoins des équipes ---------- */
+const CREW = [
+  ['ines', 'Inès Kader', 'Cheffe opératrice', '#4f78c4', [['8 h 30', 'Salon', 'Caméra 16 mm, optiques 32, 50 et 85 mm'], ['13 h 30', 'Galerie', 'Dolly, 32 mm, moniteur client'], ['16 h 30', 'Escalier', 'Optique 100 mm macro, filtres ND']], 1],
+  ['tom', 'Tom Leroy', 'Chef machiniste', '#4f9a72', [['7 h 30', 'Salon', 'Pose des cubes et du pied haut'], ['12 h 30', 'Galerie', 'Pose de 12 m de rails pendant le déjeuner'], ['16 h 30', 'Escalier', 'Steadicam, gilet et bras']], 0],
+  ['sami', 'Sami Chérif', 'Chef électricien', '#d06a3c', [['7 h 30', 'Salon', '2 HMI 4K derrière les fenêtres est'], ['15 h 45', 'Cour', 'Réflecteurs, pas de projecteur'], ['16 h 30', 'Escalier', '4 panneaux LED, gélatines chaudes']], 0],
+  ['marion', 'Marion Petit', 'Cheffe décoratrice', '#c99a4b', [['7 h 00', 'Salon', 'Miroir ancien en place, mobilier déplacé'], ['13 h 00', 'Galerie', 'Sol protégé sous les rails']], 0],
+  ['julie', 'Julie Morel', 'Costumière', '#8a63c9', [['7 h 30', 'Loges', 'Tenue 1, robe claire, deux exemplaires']], 0],
+  ['nadia', 'Nadia Benali', 'Coiffure et maquillage', '#b04a7a', [['7 h 30', 'Loges', 'Maquillage naturel, retouches avant la cour']], 0]
+];
+let crewSel = 'ines';
+SCENES.chefs = () => {
+  if (!S.plan) return lock("Chaque chef de poste reçoit sa partie une fois le plan de travail envoyé.", 'plan');
+  const c = CREW.find(x => x[0] === crewSel), ok = S.crewOk[c[0]], sent = S.crewSent[c[0]];
+  return `<p class="lede">Chaque chef de poste reçoit le plan de travail, filtré pour lui : ce dont il a besoin et à quelle heure. Encore pré-remplit des suggestions d'après le storyboard, que chacun confirme ou corrige.</p>
+  <div class="crewg"><div class="crewl">${CREW.map(x => { const o = S.crewOk[x[0]]; return `<button class="${crewSel === x[0] ? 'on' : ''}" onclick="crewSel='${x[0]}';rerender()"><span class="av" style="background:${x[3]}">${x[1].split(' ').map(w => w[0]).join('')}</span><span><b>${x[1]}</b><small>${x[2]}</small></span><span class="pill ${o ? 'done' : S.crewSent[x[0]] ? 'run' : 'todo'}">${o ? 'Confirmé' : S.crewSent[x[0]] ? 'Envoyé' : 'À envoyer'}</span></button>`; }).join('')}</div>
+  <div class="card crewd"><div class="row sp"><span><b>${c[1]}</b><br><span class="sm mute">${c[2]}</span></span>${ok ? '<span class="chip ok">✓ Confirmé par ' + c[1].split(' ')[0] + '</span>' : '<span class="chip ia">Suggestions d’Encore, d’après le storyboard</span>'}</div>
+    <table class="db mt2"><thead><tr><th>Heure</th><th>Décor</th><th>Besoin</th></tr></thead><tbody>${c[4].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}${ok ? '' : ' <span class="ia-t">IA</span>'}</td></tr>`).join('')}</tbody></table>
+    <div class="row mt">${ok ? '' : sent ? `<span class="sm mute">Envoyé à ${c[1].split(' ')[0]}, en attente de sa réponse.</span><button class="btn sm" onclick="crewAns('${c[0]}')">Simuler sa réponse</button>` : `<button class="btn red" onclick="crewSend('${c[0]}')">Envoyer à ${c[1].split(' ')[0]} pour confirmation</button>`}</div></div></div>
+  ${CREW.every(x => S.crewOk[x[0]] || S.crewSent[x[0]]) ? '' : '<button class="btn mt" onclick="crewAll()">Envoyer à tous les chefs de poste</button>'}`;
+};
+function crewSend(k) { S.crewSent[k] = 1; log('Encore', `Besoins envoyés à ${CREW.find(x => x[0] === k)[1]} pour confirmation`, 'WhatsApp'); rerender(); }
+async function crewAll() { CREW.forEach(x => { if (!S.crewOk[x[0]]) S.crewSent[x[0]] = 1; }); log('Encore', 'Besoins envoyés à tous les chefs de poste', 'WhatsApp'); rerender(); for (const x of CREW) { if (S.crewOk[x[0]]) continue; await sleep(800); S.crewOk[x[0]] = 1; if (open === 'chefs') rerender(); } crewCheck(); }
+function crewAns(k) { S.crewOk[k] = 1; log(CREW.find(x => x[0] === k)[1], 'Besoins confirmés', 'WhatsApp'); rerender(); crewCheck(); }
+function crewCheck() { if (CREW.every(x => S.crewOk[x[0]]) && !S.done.has('chefs')) { log('Encore', 'Les six chefs de poste ont confirmé, liste technique prête', 'WhatsApp'); finish('chefs'); say('Toutes les équipes ont confirmé. La liste technique est prête pour les loueurs.', ['Voir les loueurs', "go('#/miroir/loueurs')"]); } }
+
+/* ---------- 7. Devis des loueurs ---------- */
+const LOUEURS = [['A', 'Khaled', 'Paris 18e', 4600, 'Essais caméra sur place'], ['B', 'Sophie', 'Saint-Denis', 3100, 'Livraison incluse'], ['C', 'Marc', 'Lyon', 3700, 'Transport en plus']];
+const MAT = BUD.find(c => c.id === 'materiel');
+const mailTxt = l => `Bonjour ${l[1]},\n\nFacteur Humain prépare « Le Miroir », un film publicitaire de 45 secondes pour Maison Valcourt, réalisé par Hugo Berthier.\nTournage les jeudi 21 et vendredi 22 janvier à Paris 7e. Enlèvement le 20 janvier au soir, retour le 23 janvier au matin.\n\nVous trouverez la liste technique ci-dessous. Pourriez-vous nous envoyer votre meilleur devis d'ici vendredi ?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} jour${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nMerci beaucoup,\nLéa Marchand, productrice`;
+SCENES.loueurs = () => {
+  if (!S.done.has('chefs')) return lock('La liste technique part chez les loueurs une fois les besoins confirmés.', 'chefs');
+  return `<p class="lede">Encore prépare un mail personnalisé pour chaque loueur, avec le projet, le réalisateur, les dates de tournage et de retour. Les devis reçus se comparent ligne par ligne.</p>
+  <details class="card"><summary><b>Liste technique</b><span class="sm mute">${MAT.l.length} lignes, d'après les chefs de poste</span></summary><table class="bt mt2">${MAT.l.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]} j</td></tr>`).join('')}</table></details>
+  <div class="dbw"><table class="db"><thead><tr><th>Loueur</th><th>Contact</th><th>Mail</th><th>Devis</th><th class="n">Prix public</th><th class="n">Après négociation</th><th></th></tr></thead><tbody>${LOUEURS.map(l => `<tr class="${S.loueur === l[0] ? 'win' : ''}"><td><b>Loueur ${l[0]}</b><small>${l[2]}</small></td><td>${l[1]}</td><td>${S.mails ? '<span class="pill done">Envoyé</span>' : `<button class="btn sm" onclick="mailDraft('${l[0]}')">Voir le brouillon</button>`}</td><td>${S.mails ? `<button class="btn sm" onclick="devis('${l[0]}')">Voir le devis</button>` : '<span class="mute sm">en attente</span>'}</td><td class="n mute">${S.mails ? eur(MAT.base) : ''}</td><td class="n"><b>${S.mails ? eur(MAT.base - l[3]) : ''}</b></td><td>${S.loueur === l[0] ? '<span class="chip ok">✓ Retenu</span>' : ''}</td></tr>`).join('')}</tbody></table></div>
+  ${S.mails ? (S.loueur ? `<p class="mt sm">Loueur ${S.loueur} confirmé par Léa. ${eur(LOUEURS.find(x => x[0] === S.loueur)[3])} économisés sur le prix public.</p>` : '<div class="lock mt">Rien ne part sans votre accord. Ouvrez un devis pour le comparer et le confirmer.</div>') : '<button class="btn red mt" onclick="sendMails()">Envoyer les trois mails</button><p class="sm mute mt2">Ou ouvrez un brouillon pour le relire dans Gmail avant l’envoi.</p>'}`;
+};
+function mailDraft(k) {
+  const l = LOUEURS.find(x => x[0] === k), t = mailTxt(l);
+  modal(`<div class="mail"><div class="mh"><b>Le Miroir, Facteur Humain : demande de devis matériel</b><small>De : Léa Marchand. À : ${l[1]}, Loueur ${l[0]}</small></div><pre>${esc(t)}</pre></div>
+  <div class="row mt"><a class="btn dark" href="mailto:?subject=${encodeURIComponent('Le Miroir, Facteur Humain : demande de devis matériel')}&body=${encodeURIComponent(t)}">Ouvrir comme brouillon dans ma messagerie</a><button class="btn" onclick="closeModal()">Fermer</button></div>`, 'wide');
+}
+async function sendMails() { S.mails = 1; log('Encore', 'Mails personnalisés envoyés à Khaled, Sophie et Marc', 'Gmail'); rerender(); toast('Les trois mails sont partis. Les devis arrivent.'); }
+function devis(k) {
+  const l = LOUEURS.find(x => x[0] === k), r = 1 - l[3] / MAT.base;
+  modal(`<div class="kick">Devis reçu</div><h3 class="serif">Loueur ${l[0]}, ${l[2]}</h3><p class="sm mute">${l[1]}. ${l[4]}.</p>
+  <table class="bt det mt2"><tr class="th"><td>Article</td><td class="n">Jours</td><td class="n">Prix public</td><td class="n">Négocié</td></tr>${MAT.l.map(x => `<tr><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n mute">${eur(x[1] * x[2])}</td><td class="n">${eur(x[1] * x[2] * r)}</td></tr>`).join('')}<tr class="tot"><td>Total HT</td><td></td><td class="n mute"><s>${eur(MAT.base)}</s></td><td class="n">${eur(MAT.base - l[3])}</td></tr></table>
+  <p class="sm mt2">Encore a demandé un geste dans la limite de 15 % fixée par Léa : ${eur(l[3])} de remise.</p>
+  <div class="row mt">${S.loueur === k ? '<span class="chip ok">✓ Retenu</span>' : `<button class="btn red" onclick="loueurOk('${k}')">Retenir le loueur ${k}</button>`}<button class="btn" onclick="toast('Contre-proposition envoyée à ${l[1]}.')">Négocier encore</button></div>`, 'wide');
+}
+function loueurOk(k) { S.loueur = k; const l = LOUEURS.find(x => x[0] === k); log('Léa Marchand', `Loueur ${k} confirmé à ${eur(MAT.base - l[3])}`, 'Devis loueur'); finish('loueurs'); closeModal(); rerender(); toast(`Loueur ${k} retenu. ${eur(l[3])} économisés.`); say('Tout est prêt pour le tournage. La scripte remplit le tableau de suivi depuis le plateau.', ['Suivi du tournage', "go('#/miroir/plateau')"]); }
+
+/* ---------- 8. Suivi du tournage ---------- */
+const DAY1 = PDT[0].rows.filter(r => Array.isArray(r[2])).flatMap(r => r[2].flatMap(n => (SHOTLIST[n] || []).map(x => ({id: n + x[0], n, dec: r[1], h: r[0], v: x[1]}))));
+const TAKES = {'1A': 6, '1B': 9, '1C': 4, '2A': 5, '2B': 7, '6A': 8, '6B': 5, '9A': 12, '9B': 4, '12A': 3, '12B': 6, '3A': 4, '3B': 10, '10A': 5, '10B': 7, '10C': 3};
+SCENES.plateau = () => {
+  const done = DAY1.filter(s => S.shot[s.id]).length;
+  return `<p class="lede">La scripte remplit le tableau depuis son téléphone. Tout le monde voit où en est la journée, plan par plan.</p>
+  <div class="row sp"><b>Jour 1, jeudi 21 janvier</b><span class="sm"><span class="bar"><i style="width:${done / DAY1.length * 100}%"></i></span> ${done} plans tournés sur ${DAY1.length}</span></div>
+  <div class="dbw mt2"><table class="sheet"><thead><tr><th></th><th>Plan</th><th>Décor</th><th>Prévu</th><th>Valeur</th><th>Tourné à</th><th class="n">Prises</th><th>Bonne</th><th>Statut</th></tr></thead><tbody>${DAY1.map((s, i) => { const d = S.shot[s.id]; return `<tr class="${d ? 'ok' : ''}"><td class="rn">${i + 1}</td><td><b>${s.id}</b></td><td>${s.dec}</td><td>${s.h}</td><td>${s.v}</td><td>${d || ''}</td><td class="n">${d ? TAKES[s.id] : ''}</td><td>${d ? 'P' + Math.max(1, TAKES[s.id] - 1) : ''}</td><td>${d ? '<span class="pill done">Tourné</span>' : `<button class="btn sm" onclick="shotOk('${s.id}')">Cocher</button>`}</td></tr>`; }).join('')}</tbody></table></div>
+  ${done < DAY1.length ? '<button class="btn mt" onclick="shotAll()">Remplir la journée</button>' : ''}`;
+};
+let shotClock = 8 * 60 + 40;
+function shotOk(id) { shotClock += 22; S.shot[id] = `${Math.floor(shotClock / 60)} h ${String(shotClock % 60).padStart(2, '0')}`; log('Scripte', `Plan ${id} tourné, ${TAKES[id]} prises`, 'Tableau de suivi'); rerender(); if (DAY1.every(s => S.shot[s.id]) && !S.done.has('plateau')) { finish('plateau'); toast('La journée 1 est dans la boîte.'); } }
+async function shotAll() { for (const s of DAY1) { if (S.shot[s.id]) continue; shotOk(s.id); await sleep(120); if (open !== 'plateau') return; } }
+
+/* ---------- 9. Notes de frais ---------- */
+SCENES.tickets = () => {
+  const regie = BUD.find(c => c.id === 'regie'), spentR = 3412 + S.tickets.reduce((a, t) => a + t.m, 0);
+  return `<p class="lede">Chaque personne qui paie avec la carte de la production reçoit un lien de dépôt. Elle y glisse la photo de son ticket, Encore le lit et le range dans la bonne ligne du budget.</p>
+  <div class="cols2"><div><div class="drop" id="drop" onclick="document.getElementById('tf').click()"><input type="file" id="tf" accept="image/*,application/pdf" hidden onchange="ticketFile(this.files[0])"><b>Déposez votre note de frais ici</b><span class="sm mute">Photo ou PDF. Encore lit le montant, la date et le type de dépense.</span></div>
+    <button class="btn sm mt2" onclick="ticketDemo()">Utiliser un ticket d'exemple</button>
+    <div class="card mt"><b>Tickets reçus</b><table class="bt mt2">${S.tickets.length ? S.tickets.map(t => `<tr><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${t.m.toFixed(2).replace('.', ',')} €</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
+  <div><div class="card"><b>Lien de dépôt</b><p class="sm mute">Envoyé aux porteurs de la carte de la production.</p><ul class="todo mt2">${['Léa Marchand', 'Karim, régisseur', 'Inès Kader'].map(n => `<li class="on"><i>✓</i><span>${n}</span><small>lien envoyé</small></li>`).join('')}</ul><button class="btn sm mt2" onclick="copyLink()">Copier le lien de dépôt</button></div>
+    <div class="card"><b>Suivi du budget, régie</b><div class="row sp mt2 sm"><span>Prévu</span><b>${eur(regie.base)}</b></div><div class="row sp sm"><span>Dépensé</span><b>${eur(spentR)}</b></div><span class="bar wide"><i style="width:${spentR / regie.base * 100}%"></i></span><div class="row sp sm"><span>Restant</span><b>${eur(regie.base - spentR)}</b></div></div></div></div>`;
+};
+async function ticketFile(f) {
+  if (!f) return; const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket';
+  await sleep(1800); addTicket({n: f.name.replace(/\.[^.]+$/, '').slice(0, 28) || 'Ticket', who: 'Vous', d: 'aujourd’hui', cat: 'Régie', m: 24.5});
+}
+async function ticketDemo() { const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket'; await sleep(1600); addTicket({n: 'Taxi parisien', who: 'Karim', d: '21 janvier, 7 h 12', cat: 'Régie, transports', m: 38}); }
+function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} € rattaché à la ligne Régie`, 'Photo du ticket'); finish('tickets'); rerender(); toast('Ticket lu et rangé dans la ligne Régie.'); }
+
+/* ---------- 10. Tri des rushes ---------- */
+const RUSH = [[1, 'Le miroir', 'rush-miroir', 15, 11], [3, "L'escalier", 'rush-escalier', 10, 7], [4, 'Le sac', 'rush-sac', 8, 6]];
+const NOTE = (k, n) => k === n ? 'Bonne, choisie' : k % 4 === 0 ? 'Flou de point' : k % 3 === 0 ? 'Regard caméra' : k % 5 === 0 ? 'Reflet de l’équipe' : 'Correcte';
+SCENES.rushes = () => `<p class="lede">Le dérush, c'est trier les prises. Chaque plan a été tourné plusieurs fois. Encore range chaque prise sous son plan avec les notes de la scripte, propose la meilleure, puis le monteur assemble les bonnes prises dans l'ordre du storyboard.</p>
+  ${RUSH.map(r => { const best = S.take[r[0]] || r[4]; return `<div class="card"><div class="row sp"><span><b>Plan ${r[0]}, ${r[1]}</b><span class="sm mute"> : ${r[3]} prises</span></span><span class="sm">Prise retenue : <b>P${best}</b></span></div><div class="takes mt2">${Array.from({length: r[3]}, (_, k) => k + 1).map(k => `<button class="tk ${k === best ? 'best' : ''} ${NOTE(k, r[4]) !== 'Correcte' && k !== best ? 'ng' : ''}" onclick="S.take[${r[0]}]=${k};rerender()" title="Prise ${k}"><span class="im" style="background-image:url(${IMG(r[2])});background-position:${(k * 37) % 100}% ${(k * 23) % 100}%"></span><b>P${k}</b><small>${k === best ? 'Retenue' : NOTE(k, r[4])}</small></button>`).join('')}</div></div>`; }).join('')}
+  <div class="card"><b>Assemblage pour le monteur, dans l'ordre du storyboard</b><div class="asm mt2">${RUSH.map(r => `<div><span style="background-image:url(${IMG(SHOTS[r[0] - 1][0])})"></span><span style="background-image:url(${IMG(r[2])})"></span><small>Plan ${r[0]}, P${S.take[r[0]] || r[4]}</small></div>`).join('')}</div>
+  ${S.monteur ? '<span class="chip ok mt">✓ Envoyé au monteur</span>' : '<button class="btn red mt" onclick="monteur()">Envoyer la sélection au monteur</button>'}</div>`;
+function monteur() { S.monteur = 1; log('Encore', 'Sélection des prises envoyée au monteur', 'Premiere Pro'); finish('rushes'); rerender(); toast('La sélection est dans le projet de montage.'); }
+
+/* ---------- 11. Retours de la cliente, façon Frame.io ---------- */
+const V1DUR = 45;
+const DEMO_CM = [{t: 2, txt: 'Raccourcis le début.', z: null}, {t: 31, txt: 'Calme le vitrail.', z: {x: 2, y: 20, w: 22, h: 76}}];
+function review(ctx) {
+  const t = S.vt || 0;
+  return `<div class="rv"><div class="rvp" id="rvp-${ctx}" onpointerdown="zoneStart(event,'${ctx}')"><img src="${IMG('video-v1')}" alt="" draggable="false">${S.cm.filter(c => c.z).map(c => `<span class="zone ${c.prev ? 'calm' : ''}" style="left:${c.z.x}%;top:${c.z.y}%;width:${c.z.w}%;height:${c.z.h}%">${c.prev ? '<em>Prévisualisation IA</em>' : ''}</span>`).join('')}<span class="zone draw" id="zd-${ctx}" hidden></span>${S.cm.some(c => c.short) ? '<span class="pv">Début raccourci : 9 s ramenées à 5 s</span>' : ''}</div>
+    <div class="rvtl" onclick="vSeek(event,'${ctx}')"><span class="fill" style="width:${t / V1DUR * 100}%"></span>${S.cm.map((c, i) => `<span class="mk" style="left:${c.t / V1DUR * 100}%" title="${tc(c.t)}">${i + 1}</span>`).join('')}</div>
+    <div class="row sp sm"><span>${tc(t)} / ${tc(V1DUR)}</span><span class="mute">Glissez sur l'image pour entourer une zone</span></div>
+    <div class="rvin"><span class="ts">${tc(t)}</span><input id="cin-${ctx}" placeholder="Votre commentaire à ${tc(t)}" onkeydown="if(event.key==='Enter')addCm('${ctx}')"><button class="btn dark sm" onclick="addCm('${ctx}')">Commenter</button></div>
+    <div class="cms">${S.cm.map((c, i) => `<div class="cm"><span class="mk2">${i + 1}</span><span class="ts">${tc(c.t)}</span><span><b>${c.who || 'Claire'}</b> ${esc(c.txt)}${c.z ? ' <span class="sm mute">(zone entourée)</span>' : ''}${c.prev ? '<br><span class="sm ok-t">Encore : prévisualisation prête, transmise au monteur.</span>' : '<br><span class="sm mute">Encore prépare une prévisualisation…</span>'}</span></div>`).join('')}</div></div>`;
+}
+let zD = null, pendingZ = null;
+function zoneStart(e, ctx) {
+  const box = $('#rvp-' + ctx), r = box.getBoundingClientRect(), d = $('#zd-' + ctx);
+  const p = ev => ({x: (ev.clientX - r.left) / r.width * 100, y: (ev.clientY - r.top) / r.height * 100});
+  zD = p(e); d.hidden = false; box.setPointerCapture(e.pointerId);
+  const mv = ev => { const q = p(ev); Object.assign(d.style, {left: Math.min(zD.x, q.x) + '%', top: Math.min(zD.y, q.y) + '%', width: Math.abs(q.x - zD.x) + '%', height: Math.abs(q.y - zD.y) + '%'}); pendingZ = {x: Math.min(zD.x, q.x), y: Math.min(zD.y, q.y), w: Math.abs(q.x - zD.x), h: Math.abs(q.y - zD.y)}; };
+  const up = () => { box.removeEventListener('pointermove', mv); box.removeEventListener('pointerup', up); if (!pendingZ || pendingZ.w < 3) { d.hidden = true; pendingZ = null; } else { const i = $('#cin-' + ctx); i.placeholder = 'Que voulez-vous changer dans cette zone ?'; i.focus(); } };
+  box.addEventListener('pointermove', mv); box.addEventListener('pointerup', up);
+}
+function vSeek(e, ctx) { const r = e.currentTarget.getBoundingClientRect(); S.vt = Math.round((e.clientX - r.left) / r.width * V1DUR); reRev(ctx); }
+async function addCm(ctx, preset) {
+  const inp = $('#cin-' + ctx); const txt = preset ? preset.txt : inp.value.trim(); if (!txt) { toast('Écrivez votre commentaire, ou entourez une zone puis écrivez.'); return; }
+  const c = preset ? {...preset} : {t: S.vt || 0, txt, z: pendingZ};
+  c.short = /raccourc/i.test(c.txt); pendingZ = null; S.cm.push(c); log('Claire Dumont', `Commentaire à ${tc(c.t)} : ${c.txt}`, 'Revue vidéo'); reRev(ctx);
+  await sleep(1400); c.prev = 1; log('Encore', `Prévisualisation du retour à ${tc(c.t)} transmise au monteur`, 'Premiere Pro'); reRev(ctx);
+  if (S.cm.length >= 2 && !S.done.has('retours')) { finish('retours'); say('Les retours de Claire sont prévisualisés et transmis au monteur avec leur timecode.', ['Livraison', "go('#/miroir/livraison')"]); }
+}
+function reRev(ctx) { if (ctx === 'team') rerender(); else buildClient(); }
+async function demoCm(ctx) { for (const c of DEMO_CM) { S.vt = c.t; await addCm(ctx, c); } }
+SCENES.retours = () => {
+  if (!S.monteur) return lock('La première version part chez Claire une fois les prises montées.', 'rushes');
+  if (!S.v1) return `<p class="lede">Le monteur a terminé une première version. Envoyez-la à Claire : elle la regarde sur sa page et commente directement sur l'image, à la seconde près.</p>
+    <div class="card v1"><div class="v1i" style="background-image:url(${IMG('video-v1')})"></div><div><b>Montage V1, 45 secondes</b><p class="sm mute">Monté à partir des prises retenues.</p><button class="btn red mt" onclick="S.v1=now();log('Léa Marchand','Première version envoyée à Claire','Gmail');rerender()">Envoyer à la cliente une première version</button></div></div>`;
+  return `<p class="lede">Ci-dessous, la page de revue telle que Claire la voit. Elle commente à un moment précis ou entoure une zone de l'image. Encore en fait aussitôt une prévisualisation, puis la transmet au monteur.</p>
+  <div class="row"><span class="chip ok">V1 envoyée à ${S.v1}</span><button class="btn sm" onclick="copyLink()">Copier le lien de Claire</button>${S.cm.length ? '' : '<button class="btn sm dark" onclick="demoCm(\'team\')">Voir les retours de Claire</button>'}</div>
+  <div class="prevbar mt">Vue de Claire</div>${review('team')}`;
+};
+
+/* ---------- 12. Livraison ---------- */
+const FMTS = [['16:9', 'Film principal', 'video-v1'], ['9:16', 'Stories et Reels', 'rush-escalier'], ['1:1', 'Fil Instagram', 'rush-sac'], ['4:5', 'Publicité réseaux', 'rush-miroir']];
+SCENES.livraison = () => `<p class="lede">Le film validé part chez Claire dans tous les formats demandés. Encore recadre chaque déclinaison à partir du montage final.</p>
+  <div class="fmts mt">${FMTS.map(f => { const [w, h] = f[0].split(':'); return `<label class="fmt ${S.fmt[f[0]] ? 'on' : ''}"><input type="checkbox" ${S.fmt[f[0]] ? 'checked' : ''} ${S.liv ? 'disabled' : ''} onchange="S.fmt['${f[0]}']=this.checked;rerender()"><span class="fi" style="aspect-ratio:${w}/${h};background-image:url(${IMG(f[2])})"></span><b>${f[0]}</b><small>${f[1]}</small></label>`; }).join('')}</div>
+  <div class="mt">${S.liv ? `<span class="chip ok">✓ Livré à Claire Dumont, ${Object.values(S.fmt).filter(Boolean).length} formats</span>` : '<button class="btn red" onclick="livrer()">Livrer à Claire</button>'}</div>`;
+function livrer() { S.liv = 1; log('Léa Marchand', `Film livré à Claire Dumont en ${Object.keys(S.fmt).filter(k => S.fmt[k]).join(', ')}`, 'Frame.io'); finish('livraison'); confetti(); rerender(); }
+
+/* ---------- 13. Clôture comptable ---------- */
+const SPENT = {materiel: -4600, decors: -250, regie: -1390};
+const STEPS = [['Justificatifs', '118 pièces rattachées au budget'], ['Banque', 'Qonto rapproché, ligne par ligne'], ['Virements', '42 virements préparés, signés par Léa'], ['Dossier comptable', "Envoyé à l'expert-comptable"], ['Marge réelle', 'Calculée et validée']];
+SCENES.compta = () => {
+  const rows = BUD.map(c => [c.n, budAmt(c), budAmt(c) + (SPENT[c.id] || 0)]), b = rows.reduce((a, r) => a + r[1], 0), s = rows.reduce((a, r) => a + r[2], 0), tot = budTot();
+  return `<p class="lede">Poste par poste : ce qui était prévu, ce qui a été dépensé, ce qui reste. Puis Encore boucle la comptabilité. Les virements attendent la signature de Léa.</p>
+  <div class="dbw"><table class="db"><thead><tr><th>Poste</th><th class="n">Prévu</th><th class="n">Dépensé</th><th class="n">Restant</th><th></th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${eur(r[1])}</td><td class="n">${eur(r[2])}</td><td class="n ${r[1] - r[2] > 0 ? 'ok-t' : 'mute'}">${eur(r[1] - r[2])}</td><td><span class="bar"><i style="width:${r[2] / r[1] * 100}%"></i></span></td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${eur(b)}</td><td class="n">${eur(s)}</td><td class="n ok-t">${eur(b - s)}</td><td></td></tr></tbody></table></div>
+  <div class="cols2 mt"><div class="card"><ul class="steps">${STEPS.map((x, i) => `<li class="${i < S.compta ? 'on' : ''}"><i>✓</i><b>${x[0]}</b><span class="mute">${x[1]}</span></li>`).join('')}</ul>${S.compta >= 5 ? '' : '<button class="btn red mt" onclick="compta()">Clôturer le film</button>'}</div>
+  <div class="card kpi"><div class="kick">Marge</div><div class="row sp mt2"><span>Prévue</span><b>${eur(tot - b)}</b></div><div class="row sp"><span>Réelle</span><b class="big3">${eur(tot - s)}</b></div><p class="sm mute">${eur(b - s)} de plus que prévu, surtout grâce au loueur.</p></div></div>`;
+};
+async function compta() { for (let i = 1; i <= 5; i++) { await sleep(500); S.compta = i; const li = $$('.steps li')[i - 1]; if (li) li.classList.add('on'); } log('Léa Marchand', 'Film clôturé, marge réelle validée', 'Qonto'); finish('compta'); confetti(); if (open === 'compta') rerender(); say('Le Miroir est clôturé. Toutes les étapes sont faites.'); }
+
+/* ================= Outils connectés ================= */
+const TOOLS = [
+  ['Appels', 'Encore écoute vos appels et en tire le récap.', [['Zoom', 1], ['Google Meet', 1], ['Microsoft Teams', 0]]],
+  ['Messages', 'Encore écrit à vos équipes là où elles sont déjà.', [['Slack', 1], ['WhatsApp', 1], ['Gmail', 1]]],
+  ['Fichiers et revue', 'Les rushes, les montages et les retours au même endroit.', [['Google Drive', 1], ['Frame.io', 1]]],
+  ['Montage', 'La sélection des prises arrive dans le projet du monteur.', [['Premiere Pro', 1], ['DaVinci Resolve', 0]]],
+  ['Finance', 'Les tickets, la banque et la clôture se rapprochent seuls.', [['Qonto', 1], ['Pennylane', 0]]],
+  ['IA', 'Les modèles qui transcrivent, dessinent et rédigent.', [['Whisper', 1], ['FLUX', 1], ['Claude', 1]]]
+];
 function buildTools() {
-  const mob = innerWidth < 820, m = mob ? Math.min(innerHeight * .28, 220) : Math.min(innerWidth * .3, (innerHeight - 300) / 2), rx = mob ? innerWidth / 2 - 74 : m * 1.25;
-  $('#tools').innerHTML = `<h1>Se branche sur vos outils</h1><div class="center">E</div>${TOOLS.map((t, i) => { const a = i / TOOLS.length * Math.PI * 2 - Math.PI / 2; return `<span class="tool ${t[1] ? '' : 'off'}" style="margin-left:${Math.cos(a) * rx}px;margin-top:${Math.sin(a) * m + 40}px" onclick="TOOLS[${i}][1]=!TOOLS[${i}][1];this.classList.toggle('off');toast(TOOLS[${i}][0]+(TOOLS[${i}][1]?' est branché.':' est débranché.'))">${t[0]}</span>`; }).join('')}<p>L'IA ne crée pas. Elle produit. Cliquez sur un outil pour le brancher ou le débrancher.</p>`;
+  $('#tools').innerHTML = `<div class="page"><div class="ph1"><div><h1>encore.ai se branche à vos outils</h1><p class="mute">Vos équipes gardent leurs habitudes. Encore lit et écrit dans les outils que vous utilisez déjà, pour que rien ne soit ressaisi deux fois et que chaque information reste à sa place.</p></div><button class="btn red" onclick="needTool()">Besoin d'autres outils ?</button></div>
+  <div class="tgrid">${TOOLS.map((g, gi) => `<div class="card tg"><b>${g[0]}</b><p class="sm mute">${g[1]}</p>${g[2].map((t, ti) => `<label class="tool"><span class="tl0">${t[0][0]}</span><span>${t[0]}</span><input type="checkbox" ${t[1] ? 'checked' : ''} onchange="TOOLS[${gi}][2][${ti}][1]=this.checked;toast('${t[0].replace(/'/g, "\\'")} '+(this.checked?'est branché.':'est débranché.'))"><i class="sw"></i></label>`).join('')}</div>`).join('')}</div></div>`;
 }
-function buildJournal() { $('#jwrap').innerHTML = `<h1>Tout est journalisé</h1><table>${S.journal.map(j => `<tr><td class="mute">${j[0]}</td><td><b>${j[1]}</b></td><td>${j[2]}</td><td class="mute">${j[3]}</td></tr>`).join('')}</table>`; }
+function needTool() { if (!$('#chat').classList.contains('on')) toggleChat(); S.wantTool = 1; say("Quel outil voulez-vous brancher ? Écrivez son nom, par exemple Notion, Dropbox ou Pennylane. Je crée la demande et j'installe la connexion."); setTimeout(() => $('#q').focus(), 300); }
+async function installTool(name) {
+  S.wantTool = 0; say(`Demande créée pour ${name}. Je vérifie son API et j'installe la connexion.`);
+  await sleep(2200); let g = TOOLS.find(x => x[0] === 'Autres'); if (!g) { g = ['Autres', 'Ajoutés à votre demande.', []]; TOOLS.push(g); }
+  g[2].push([name, 1]); log('Encore', `Outil ${name} branché à la demande de l'équipe`, 'API'); if (location.hash.includes('outils')) buildTools();
+  say(`${name} est branché. Il apparaît maintenant dans vos outils connectés.`, ['Voir les outils', "go('#/outils')"]);
+}
 
-/* ---------------- Espace client (le front du client) ---------------- */
+/* ================= Historique ================= */
+function buildJournal() { $('#journal').innerHTML = `<div class="page"><h1>Historique</h1><p class="mute">Chaque action d'Encore et de l'équipe est enregistrée, avec sa source.</p><div class="jl mt">${S.journal.map(j => `<div class="jr"><span class="mute">${j[0]}</span><b>${j[1]}</b><span>${j[2]}</span><span class="pill">${j[3]}</span></div>`).join('')}</div></div>`; }
+
+/* ================= Espace client ================= */
 let cTab = 'valider';
 function buildClient() {
-  const tabs = [['valider', 'À valider'], ['post', 'Post-production'], ['livraisons', 'Livraisons']];
-  const val = S.claire;
+  const tabs = [['valider', 'À valider'], ['post', 'Revue du montage'], ['livraisons', 'Livraisons']];
   const body = {
-    valider: () => `<div class="cgrid"><div><div class="kick">Storyboard, 12 plans</div><div class="csb">${SHOTS.map((s, i) => `<div class="cs ${S.cplan && S.cplan[i] ? 'ok' : ''}" onclick="cPlan(${i})"><div style="background-image:url(${IMG(s[0])});${s[2] || ''}"></div><span>Plan ${i + 1}, ${s[1]}</span><i>✓</i></div>`).join('')}</div><p class="sm mute mt">Cliquez sur un plan pour le valider. Les images sont des prévisualisations, pas le film final.</p></div>
-      <div><div class="card"><div class="kick">Budget</div><div class="money mt2">221 260 € HT</div><p class="sm mute mt2">Le détail ligne par ligne est joint. Chaque montant indique sa source.</p></div>
-      <div class="card"><div class="kick">Votre décision</div>${val ? '<p class="mt2"><span class="chip ok">✓ Film validé</span></p><p class="sm mute mt2">L\'équipe lance la préparation du tournage.</p>' : `<button class="btn dark mt" style="width:100%" onclick="claireOk2()">Valider le film</button><div class="row mt2"><button class="btn" style="flex:1" onclick="toast('Votre question est partie chez Léa.')">Poser une question</button><button class="btn" style="flex:1" onclick="toast('Léa vous rappelle dans l\\'heure.')">Parler à quelqu'un</button></div>`}</div></div></div>`,
-    post: () => `<div class="cgrid"><div><div class="player ${S.short ? 'short' : ''} ${S.calm ? 'calm' : ''}" id="cpl"><img src="${IMG('video-v1')}" alt=""><span class="pv">Prévisualisation générée en IA</span><span class="pin" style="left:12%;top:20%">1</span><span class="pin" style="left:30%;top:30%">2</span></div><p class="sm mute mt2">Montage V1, 45 secondes</p></div>
-      <div class="card"><b>Vos retours</b><div class="chat mt" id="cch">${S.calm ? RET.map(bubble).join('') : ''}</div>${S.calm ? '' : '<div class="row mt"><button class="btn" onclick="cRet(0)">Raccourcis le début</button><button class="btn" onclick="cRet(1)">Calme ce vitrail</button></div>'}</div></div>`,
-    livraisons: () => `<div class="deliv"><div><div style="aspect-ratio:16/9;background-image:url(${IMG('video-v1')})"></div><span>Film, 45 secondes<br><span class="mute">16:9</span></span></div>${[['rush-escalier', 'Vertical 1'], ['rush-sac', 'Vertical 2'], ['rush-miroir', 'Vertical 3']].map(v => `<div><div style="aspect-ratio:9/16;background-image:url(${IMG(v[0])})"></div><span>${v[1]}<br><span class="mute">9:16</span></span></div>`).join('')}</div><p class="mt">${S.liv ? '<span class="chip ok">✓ Livré, prêt à télécharger</span>' : '<span class="chip">Livraison prévue après la post-production</span>'}</p>`
+    valider: () => `<div class="cgrid"><div><b>Storyboard, 12 plans</b><div class="sb mt2">${SHOTS.map((s, i) => `<button class="sbi ${S.cplan && S.cplan[i] ? 'ok' : ''}" onclick="S.cplan=S.cplan||{};S.cplan[${i}]=1;log('Claire Dumont','Plan ${i + 1} validé','Espace client');buildClient()"><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span><span class="cap"><b>${i + 1}</b>${s[1]}${S.cplan && S.cplan[i] ? ' ✓' : ''}</span></button>`).join('')}</div><p class="sm mute mt2">Cliquez sur un plan pour le valider.</p></div>
+      <div><div class="card"><b>Budget</b><table class="bt mt2">${BUD.map(c => `<tr onclick="budDetail('${c.id}')"><td>${c.n}</td><td class="n">${eur(budAmt(c))}</td><td class="go">›</td></tr>`).join('')}<tr class="tot"><td>Total HT, marge incluse</td><td class="n">${eur(budTot())}</td><td></td></tr></table></div>
+      <div class="card"><b>Votre décision</b>${S.claire ? '<p class="mt2"><span class="chip ok">✓ Film validé</span></p>' : `<button class="btn dark mt" style="width:100%" onclick="S.claire=1;log('Claire Dumont','Film validé','Espace client');finish('claire');confetti();buildClient()">Valider le film</button><div class="row mt2"><button class="btn" style="flex:1" onclick="toast('Votre question est partie chez Léa.')">Poser une question</button><button class="btn" style="flex:1" onclick="toast('Léa vous rappelle dans l’heure.')">Parler à quelqu’un</button></div>`}</div></div></div>`,
+    post: () => `${S.cm.length ? '' : '<button class="btn sm mb" onclick="demoCm(\'client\')">Exemple : deux retours de Claire</button>'}${review('client')}`,
+    livraisons: () => `<div class="fmts">${FMTS.map(f => { const [w, h] = f[0].split(':'); return `<div class="fmt on"><span class="fi" style="aspect-ratio:${w}/${h};background-image:url(${IMG(f[2])})"></span><b>${f[0]}</b><small>${f[1]}</small></div>`; }).join('')}</div>`
   };
-  $('#cspace').innerHTML = `<div class="cw2"><div class="kick">Espace client de Maison Valcourt, ouvert par lien</div><div class="ct">Le Miroir, votre film</div>
+  $('#cspace').innerHTML = `<div class="page"><div class="prevbar">Espace client de Maison Valcourt, tel que Claire le voit</div><h1 class="mt">Le Miroir, votre film</h1>
     <div class="ctabs">${tabs.map(t => `<button class="${cTab === t[0] ? 'on' : ''}" onclick="cTab='${t[0]}';buildClient()">${t[1]}</button>`).join('')}</div><div class="cbody">${body[cTab]()}</div></div>`;
 }
-function cPlan(i) { S.cplan = S.cplan || {}; S.cplan[i] = 1; log('Claire Dumont', `Plan ${i + 1} validé`, 'Espace client'); buildClient(); }
-function claireOk2() { S.claire = 1; log('Claire Dumont', 'Film validé', 'Espace client'); finish('claire'); confetti(); buildClient(); say('Claire vient de valider le film depuis son espace. Je préviens Hugo et Léa dans Slack.'); }
-async function cRet(k) { const ch = $('#cch'); ch.insertAdjacentHTML('beforeend', bubble(RET[k * 2])); await sleep(900); ch.insertAdjacentHTML('beforeend', bubble(RET[k * 2 + 1])); if (k === 0) { S.short = 1; $('#cpl').classList.add('short'); } else { S.calm = 1; $('#cpl').classList.add('calm'); } log('Claire Dumont', 'Retour sur le montage, prévisualisé par Encore', 'Espace client'); if (S.short && S.calm) finish('retours'); }
 
-/* ---------------- Agent dans Slack ou Teams ---------------- */
-const AG = [
-  ['enc', "Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts, 13 minutes après l'appel avec Claire.", [['Voir le storyboard', 'agStory'], ['Pourquoi 221 260 € ?', 'agBud']]],
-];
+/* ================= Agent dans Slack ou Teams ================= */
 let agLog = null;
 function buildAgent() {
-  if (!agLog) agLog = AG.map(m => m.slice());
-  $('#agentv').innerHTML = `<div class="slk"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
-    <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"><span class="sm mute sbhint">Slack ou Teams, au choix du client</span></div></main></div>`;
+  if (!agLog) agLog = [['enc', `Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts : ${eur(budTot())} HT, 12 plans.`, [['Voir le storyboard', 'agStory'], ['Pourquoi ce montant ?', 'agBud']]]];
+  $('#agentv').innerHTML = `<div class="page"><h1>L'agent dans Slack</h1><p class="mute">Encore vit aussi dans le Slack ou le Teams du client. On lui parle comme à un collègue.</p><div class="slk mt"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
+    <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"></div></main></div></div>`;
   const l = $('#slog'); l.scrollTop = l.scrollHeight;
 }
 function agMsg(m) {
-  const who = m[0] === 'enc' ? '<span class="eapp">E</span><b>Encore</b><span class="app">APP</span>' : `<span class="av">${m[0].slice(0, 2).toUpperCase()}</span><b>${m[0]}</b>`;
-  return `<div class="smsg"><div class="sw">${who}<span class="mute sm">${m[3] || now()}</span></div><div class="stx">${m[1]}</div>${m[2] ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">${m[2].map(b => `<button class="sbtn" onclick="${b[1]}()">${b[0]}</button>`).join('')}</div>` : ''}</div>`;
+  const who = m[0] === 'enc' ? '<span class="eapp">E</span><b>Encore</b><span class="app">APP</span>' : `<span class="av" style="background:#c99a4b">${m[0].slice(0, 2).toUpperCase()}</span><b>${m[0]}</b>`;
+  return `<div class="smsg"><div class="swho">${who}<span class="mute sm">${m[3] || now()}</span></div><div class="stx">${m[1]}</div>${m[2] ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">${m[2].map(b => `<button class="sbtn" onclick="${b[1]}()">${b[0]}</button>`).join('')}</div>` : ''}</div>`;
 }
-async function agPush(m) { m[3] = now(); agLog.push(m); const l = $('#slog'); if (l) { l.insertAdjacentHTML('beforeend', agMsg(m)); l.scrollTop = l.scrollHeight; } }
-async function agStory() { await agPush(['Claire', 'Je peux voir le storyboard ?']); await sleep(800); await agPush(['enc', `Le voici, 12 plans en prévisualisation.<div class="sbx">${SHOTS.slice(0, 6).map(s => `<div style="background-image:url(${IMG(s[0])});${s[2] || ''}"></div>`).join('')}</div>`, [['Valider dans mon espace', 'agOpen'], ['Demander un changement', 'agChange']]]); }
-async function agBud() { await agPush(['Claire', 'Pourquoi 221 260 € ?']); await sleep(800); await agPush(['enc', "C'est la somme de 84 lignes, plus la marge de 15 %. Les plus grosses : équipe technique 44 150 €, matériel 27 900 € et pellicule 17 120 €. Chaque ligne cite sa source, aucune n'est estimée par l'IA.", [['Voir le détail', 'agOpen']]]); }
-async function agChange() { await agPush(['Claire', 'Le plan 9 peut être plus lumineux ?']); await sleep(900); await agPush(['enc', "C'est noté. J'en prépare une version plus lumineuse et je la soumets à Hugo avant qu'elle vous revienne. Rien ne change sans son accord."]); log('Claire Dumont', 'Demande de changement sur le plan 9', 'Slack'); }
+function agPush(m) { m[3] = now(); agLog.push(m); const l = $('#slog'); if (l) { l.insertAdjacentHTML('beforeend', agMsg(m)); l.scrollTop = l.scrollHeight; } }
+async function agStory() { agPush(['Claire', 'Je peux voir le storyboard ?']); await sleep(800); agPush(['enc', `Le voici, 12 plans en prévisualisation.<div class="sbx">${SHOTS.slice(0, 6).map(s => `<div style="background-image:url(${IMG(s[0])});${s[3] || ''}"></div>`).join('')}</div>`, [['Valider dans mon espace', 'agOpen'], ['Demander un changement', 'agChange']]]); }
+async function agBud() { agPush(['Claire', 'Pourquoi ce montant ?']); await sleep(800); agPush(['enc', `C'est la somme de ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge de 15 %. Les plus gros postes : équipe technique ${eur(budAmt(BUD[0]))}, matériel ${eur(budAmt(BUD[1]))} et post-production ${eur(budAmt(BUD[6]))}. Chaque ligne cite sa source.`, [['Voir le détail', 'agOpen']]]); }
+async function agChange() { agPush(['Claire', 'Le plan 9 peut être plus lumineux ?']); await sleep(900); agPush(['enc', "C'est noté. J'en prépare une version plus lumineuse et je la soumets à Hugo avant qu'elle vous revienne."]); log('Claire Dumont', 'Demande de changement sur le plan 9', 'Slack'); }
 function agOpen() { cTab = 'valider'; go('#/client'); }
-async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq').value = ''; await agPush(['Claire', q]); await sleep(900); await agPush(['enc', "Bien reçu. Je le transmets à Léa et je vous réponds ici dès qu'elle a validé."]); }
+async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq').value = ''; agPush(['Claire', esc(q)]); await sleep(900); agPush(['enc', "Bien reçu. Je le transmets à Léa et je vous réponds ici dès qu'elle a validé."]); }
 
-/* ---------------- Encore, l'agent ---------------- */
+/* ================= Encore, l'agent ================= */
 const SUG = {
-  galaxie: [["Qu'est-ce qui demande mon attention ?", "Le Miroir : le premier appel avec Claire Dumont commence. Nuit blanche tourne demain matin et Origines attend vos retours sur la deuxième version.", ['Ouvrir Le Miroir', "go('#/miroir')"]], ['Comment lire la galaxie ?', "Chaque rond est un projet, relié à son client. Le rouge signale le projet qui a besoin de vous, le gris ceux qui sont terminés. Glissez pour vous déplacer, zoomez avec la molette et cliquez sur un projet pour l'ouvrir."]],
-  film: [["Où en est Le Miroir ?", () => `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites.`, null], ['Par où commencer ?', "Par l'appel avec la cliente, en haut à gauche de la première ligne. Chaque étape faite allume la suivante.", ['Appel avec la cliente', "go('#/miroir/appel')"]]],
-  appel: [["Lance l'appel", null, null, 'callSim()'], ["Qu'est-ce qui reste flou ?", "Le ton : Claire hésite entre « tactile » et « lumineux ». Et la pellicule dans le délai, que Léa a confirmée avec des essais caméra."]],
-  paquet: [['Pourquoi 221 260 € ?', "C'est la somme des 84 lignes et de la marge de 15 %. Chaque ligne cite sa source : matrice de prix, devis ou grille de salaires. Rien n'est estimé par l'IA."]],
+  crm: [["Qu'est-ce qui demande mon attention ?", 'Le Miroir, pour Maison Valcourt : le premier appel avec Claire Dumont commence. Nuit blanche tourne demain matin et Origines attend des retours sur la V2.', ['Ouvrir Le Miroir', "go('#/miroir/appel')"]], ['Brancher un nouvel outil', null, null, 'needTool()']],
+  film: [['Où en est Le Miroir ?', () => `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites.`, null], ['Par où commencer ?', "Par l'appel avec la cliente, la première étape à gauche. Chaque étape faite ouvre la suivante.", ['Appel avec la cliente', "go('#/miroir/appel')"]]],
+  appel: [["Lance l'appel", null, null, 'togglePlay()'], ["Qu'est-ce qui reste flou ?", "Deux choses n'ont pas été dites : le lieu de tournage et le nombre de jours. Je les signale en orange à l'étape suivante."]],
+  paquet: [['Pourquoi ce montant ?', () => `C'est la somme des ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge de 15 %. Chaque ligne cite sa source : grille de salaires, tarif du loueur ou devis du labo.`]],
   accord: [['Pourquoi deux accords ?', "C'est la première règle d'Encore : rien ne part chez le client sans l'accord du réalisateur et de la productrice."]],
-  loueurs: [['Comment tu as négocié ?', "J'ai envoyé la même liste aux trois loueurs, puis demandé un geste à chacun dans la limite de 15 % fixée par Léa. Le loueur A est le moins cher avec les essais sur place."]],
+  loueurs: [['Comment tu as négocié ?', "J'ai envoyé la même liste aux trois loueurs, puis demandé un geste à chacun dans la limite de 15 % fixée par Léa."]],
   retours: [['Des retours contradictoires ?', "Raccourcir le début contredit une demande précédente de Claire, qui voulait garder toute l'arrivée dans l'escalier. Je le signale à Hugo avant le montage."]],
-  compta: [['Pourquoi la marge est plus haute ?', "Surtout grâce au loueur, 4 600 € économisés, et à une journée de régie en moins."]]
+  compta: [['Pourquoi la marge est plus haute ?', 'Surtout grâce au loueur, 4 600 € économisés, et à une journée de régie en moins.']]
 };
-let sugKey = 'galaxie';
-function setSugg(k) { sugKey = SUG[k] ? k : (view === 'film' ? 'film' : 'galaxie'); $('#sugg').innerHTML = SUG[sugKey].map((s, i) => `<button onclick="useSug(${i})">${s[0]}</button>`).join(''); }
-function useSug(i) { const s = SUG[sugKey][i]; user(s[0]); if (s[3]) { if (!location.hash.includes('/appel')) go('#/miroir/appel'); setTimeout(() => new Function(s[3])(), 500); return; } say(typeof s[1] === 'function' ? s[1]() : s[1], s[2]); }
-function user(t) { $('#msgs').insertAdjacentHTML('beforeend', `<div class="m u">${t}</div>`); $('#msgs').scrollTop = 1e6; }
+let sugKey = 'crm';
+function setSugg(k) { sugKey = SUG[k] ? k : (view === 'film' ? 'film' : 'crm'); $('#sugg').innerHTML = SUG[sugKey].map((s, i) => `<button onclick="useSug(${i})">${s[0]}</button>`).join(''); }
+function useSug(i) { const s = SUG[sugKey][i]; user(s[0]); if (s[3]) { new Function(s[3])(); return; } say(typeof s[1] === 'function' ? s[1]() : s[1], s[2]); }
+function user(t) { $('#msgs').insertAdjacentHTML('beforeend', `<div class="m u">${esc(t)}</div>`); $('#msgs').scrollTop = 1e6; }
 function say(t, btn) {
   const box = $('#msgs'), ty = document.createElement('div'); ty.className = 'm a typing'; ty.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(ty); box.scrollTop = 1e6;
   if (!$('#chat').classList.contains('on')) $('#eDot').style.display = 'block';
-  setTimeout(() => { ty.remove(); box.insertAdjacentHTML('beforeend', `<div class="m a">${t}${btn ? `<br><button class="btn" onclick="${btn[1]}">${btn[0]} →</button>` : ''}</div>`); box.scrollTop = 1e6; }, 600 + Math.min(900, t.length * 5));
+  setTimeout(() => { ty.remove(); box.insertAdjacentHTML('beforeend', `<div class="m a">${t}${btn ? `<br><button class="btn sm" onclick="${btn[1]}">${btn[0]} →</button>` : ''}</div>`); box.scrollTop = 1e6; }, 600 + Math.min(900, t.length * 5));
 }
 function ask(e) {
   e.preventDefault(); const q = $('#q').value.trim(); if (!q) return; $('#q').value = ''; user(q);
+  if (S.wantTool) { installTool(q.replace(/^(je veux |brancher |ajoute[rz]? )/i, '').replace(/^./, c => c.toUpperCase()).slice(0, 30)); return; }
   const n = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (/outil|brancher|connect/.test(n(q))) { needTool(); return; }
   const w = n(q).split(/\W+/).filter(x => x.length > 3); let best = null, sc = 0;
   Object.values(SUG).flat().forEach(s => { const k = w.filter(x => n(s[0]).includes(x)).length; if (k > sc) { sc = k; best = s; } });
   if (best && best[1]) say(typeof best[1] === 'function' ? best[1]() : best[1], best[2]);
-  else say("Je m'en occupe et je le range dans le film. Comme toujours, rien ne part sans l'accord de l'équipe.");
+  else say("Je m'en occupe et je le range dans le projet. Comme toujours, rien ne part sans l'accord de l'équipe.");
 }
 function toggleChat() { $('#chat').classList.toggle('on'); $('#eDot').style.display = 'none'; }
 
-/* ---------------- Petits effets ---------------- */
-function toast(t) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3600); }
-function countUp(el, to, ms) { const t0 = performance.now(); const f = t => { const p = Math.min(1, (t - t0) / ms), v = to * (1 - Math.pow(1 - p, 3)); if (el) el.textContent = eur(v); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
-function confetti() { for (let i = 0; i < 80; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#a3121e', '#f7f4ee', '#8b8478'][i % 3]; c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
+/* ================= Petits effets ================= */
+let toastT;
+function toast(t) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = t; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
+function modal(html, cls) { const m = $('#modal'); m.querySelector('.box').className = 'box ' + (cls || ''); m.querySelector('.mc').innerHTML = html; m.classList.add('on'); document.body.classList.add('noscroll'); }
+function closeModal() { $('#modal').classList.remove('on'); document.body.classList.remove('noscroll'); }
+function confetti() { for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#a3121e', '#c99a4b', '#0b0b0b'][i % 3]; c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
 
-/* ---------------- Démarrage ---------------- */
-drawSky(); buildWorld(); fitAll(); setSugg('galaxie'); route();
-setTimeout(() => { $('#intro').classList.add('gone'); say("Bonjour. Le Miroir, pour Maison Valcourt, a besoin de vous : le premier appel avec Claire Dumont commence. Il est en rouge au centre de la galaxie : cliquez dessus pour l'ouvrir."); }, 2200);
+/* ================= Démarrage ================= */
+setSugg('crm'); route();
+setTimeout(() => { $('#intro').classList.add('gone'); say('Bonjour. Le Miroir, pour Maison Valcourt, a besoin de vous : le premier appel avec Claire Dumont commence.', ['Ouvrir l’appel', "go('#/miroir/appel')"]); }, 1600);
