@@ -289,7 +289,7 @@ function tick(full) {
   $('#phead').style.left = (t / CALLDUR * 100) + '%'; $('#ptime').textContent = tc(t);
   CHAPS.forEach((c, i) => { const e = (CHAPS[i + 1] || [CALLDUR])[0], fl = $(`.chap[data-i="${i}"] .fill`); fl.style.width = Math.max(0, Math.min(1, (t - c[0]) / (e - c[0]))) * 100 + '%'; $(`.chaps button[data-i="${i}"]`).classList.toggle('on', t >= c[0] && t < e && t > 0); });
   const li = CALL.findIndex(l => t >= l[1] && t < l[1] + l[2] + .5);
-  $$('.tile').forEach(x => x.classList.toggle('act', li >= 0 && CALL[li][0] === x.dataset.v && audio && !audio.paused));
+  $$('.tile').forEach(x => x.classList.toggle('speak', li >= 0 && CALL[li][0] === x.dataset.v && audio && !audio.paused));
   const shown = CALL.filter(l => l[1] <= R);
   const tr = $('#tr');
   if (full || tr.children.length !== shown.length || lastLine !== li) {

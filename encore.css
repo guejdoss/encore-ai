@@ -139,8 +139,8 @@ table{border-collapse:collapse;width:100%}
 .tile{background:#222;border-radius:9px;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px solid transparent;transition:border-color .2s}
 .tile .av{width:52px;height:52px;font-size:17px;margin-bottom:6px}
 .tile b{font-size:13.5px;font-weight:500}.tile small{font-size:11.5px;color:#999}
-.tile.act{border-color:#4cc38a}
-.tile.act .av{box-shadow:0 0 0 4px rgba(76,195,138,.35)}
+.tile.speak{border-color:#4cc38a}
+.tile.speak .av{box-shadow:0 0 0 4px rgba(76,195,138,.35)}
 .rec{position:absolute;top:14px;left:16px;font-size:12px;color:#ccc;display:flex;align-items:center;gap:7px}
 .rec i{width:8px;height:8px;border-radius:50%;background:#e5484d}
 .enc{position:absolute;top:12px;right:14px;font-size:12px;background:var(--red);color:#fff;padding:3px 10px;border-radius:20px}
