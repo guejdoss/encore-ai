@@ -2,10 +2,11 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const eur = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' €';
+const eur = (n, c) => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' ' + (c || CUR);
 const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
 const now = () => new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
-const IMG = n => `img/${n}.jpg`;
+const GEN = {};
+const IMG = n => n.startsWith('as-') ? (GEN[n] || `img/${n}.svg`) : `img/${n}.jpg`;
 const tc = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
@@ -15,7 +16,7 @@ const CLIENTS = {
   sorel: {n: 'Atelier Sorel', k: 'Joaillerie', col: '#4f9a72', who: 'Marc Aubert', role: 'Directeur de la communication', since: 'juin 2025'},
   coste: {n: 'Brasserie Coste', k: 'Restauration', col: '#d06a3c', who: 'Julien Coste', role: 'Fondateur', since: 'janvier 2025'},
   tandem: {n: 'Agence Tandem', k: 'Agence de publicité', col: '#4f78c4', who: 'Sarah Lévy', role: 'Productrice TV', since: 'septembre 2023'},
-  assort: {n: 'Assort Health', k: 'Santé', col: '#8a63c9', who: 'Équipe marketing', role: 'Brief transmis par Jonathan', since: 'décembre 2026'}
+  assort: {n: 'Assort Health', k: 'Santé', col: '#8a63c9', who: 'Jordan Lee', role: 'Responsable de la marque', since: 'juin 2026'}
 };
 const FILMS = [
   {id: 'miroir', t: 'Le Miroir', c: 'valcourt', k: 'Film publicitaire, 45 s', img: 'video-v1', b: 221260, due: '4 mars', st: 'live', step: 'Premier appel avec la cliente'},
@@ -29,7 +30,7 @@ const FILMS = [
   {id: 'ligne', t: 'Ligne 9', c: 'tandem', k: 'Film institutionnel', img: 'sb-couloir', b: 78000, due: '8 mars', st: 'run', n: 5, step: 'Plan de travail'},
   {id: 'salon', t: 'Le Salon', c: 'tandem', k: 'Film publicitaire, 30 s', img: 'sb-salon', b: 155000, due: '2 avril', st: 'run', n: 3, step: 'Validation cliente'},
   {id: 'chaleur', t: 'Chaleur', c: 'tandem', k: 'Film publicitaire, 20 s', img: 'sb-radiateurs', b: 132000, due: '28 avril', st: 'run', n: 2, step: "Accord de l'équipe"},
-  {id: 'assort', t: 'Campagne Assort Health', c: 'assort', k: 'Campagne publicitaire', img: 'sb-miroir', b: 0, bt: '300 000 $', due: 'À définir', st: 'run', n: 1, step: 'Script et mini storyboard'}
+  {id: 'assort', t: 'Healthcare that remembers', c: 'assort', k: 'Film manifeste, 2 min', img: 'as-12', b: 355000, due: '1er septembre', st: 'live', step: 'Premier appel avec la cliente'}
 ];
 
 /* ================= Les 13 étapes, chacune est un module ================= */
@@ -51,7 +52,7 @@ const STAGES = [
 ];
 
 /* Storyboard : 12 plans, numérotés comme dans la vidéo */
-const SHOTS = [
+let SHOTS = [
   ['sb-miroir', 'Le miroir', 'Le miroir ancien, seul au centre du salon. La lumière du matin glisse sur le cadre doré.'],
   ['sb-salon', 'Le salon', 'Plan large du salon lambrissé. La comédienne entre dans le champ.'],
   ['sb-escalier', "L'escalier", "La comédienne monte l'escalier, le miroir dans les bras.", ''],
@@ -66,7 +67,7 @@ const SHOTS = [
   ['sb-cour', 'La cour', 'La comédienne traverse la cour pavée avec le miroir.']
 ];
 /* Chaque image du storyboard devient plusieurs plans au tournage */
-const SHOTLIST = {
+let SHOTLIST = {
   1: [['A', 'Plan large', 'Fixe, 32 mm', 'Le miroir seul dans le salon'], ['B', 'Gros plan', 'Travelling latéral, 85 mm', 'Le cadre doré, lumière du matin'], ['C', 'Insert', 'Fixe, 50 mm macro', 'La patine du verre']],
   2: [['A', 'Plan large', 'Fixe, 25 mm', 'Le salon, entrée de la comédienne'], ['B', 'Plan moyen', 'Panoramique, 50 mm', 'Elle avance vers le miroir']],
   6: [['A', 'Plan rapproché', 'Fixe, 50 mm', 'Le reflet apparaît'], ['B', 'Contrechamp', 'Épaule, 35 mm', 'Son regard vers le miroir']],
@@ -80,7 +81,7 @@ const SHOTLIST = {
   5: [['A', 'Plan rapproché', 'Fixe, 85 mm', 'Profil en amorce du miroir']],
   7: [['A', 'Insert', 'Glissière, 50 mm', 'Les radiateurs en fonte']]
 };
-const PDT = [
+let PDT = [
   {j: 'Jour 1, jeudi 21 janvier', rows: [
     ['7 h 30', 'Prêt à tourner, café', 0], ['8 h 30', 'Salon lambrissé', [1, 2, 6], 'Lumière du matin par les fenêtres est'], ['12 h 30', 'Déjeuner, cantine sur place', 0],
     ['13 h 30', 'Galerie, sur rails', [9], 'Rails posés pendant le déjeuner'], ['15 h 45', 'Cour', [12], 'Avant le coucher du soleil, 17 h 28'], ['16 h 30', 'Escalier au vitrail', [3, 10], 'Soleil rasant dans le vitrail'], ['18 h 30', 'Fin de journée, rangement', 0]]},
@@ -89,7 +90,7 @@ const PDT = [
 ];
 
 /* Budget : 8 postes, chaque ligne avec sa source */
-const BUD = [
+let BUD = [
   {id: 'equipe', n: 'Équipe technique', src: 'Grille des salaires, convention de la production de films publicitaires', l: [['Directrice de la photographie, Inès', 4, 1250], ['Chef machiniste, Tom', 3, 650], ['Chef électricien, Sami', 3, 650], ['Machinistes, 3 personnes', 6, 420], ['Électriciens, 3 personnes', 6, 420], ['1er assistant caméra', 4, 520], ['2e assistant caméra', 3, 400], ['Scripte', 3, 480], ['Cheffe décoratrice, Marion', 6, 600], ['Costumière, Julie', 4, 450], ['Coiffure et maquillage, Nadia', 2, 500], ['Régisseur général, Karim', 8, 520], ['Charges sociales', 1, 14930]]},
   {id: 'materiel', n: 'Matériel caméra, machinerie, lumière', src: 'Tarifs publics des loueurs, avant négociation', l: [['Caméra Arriflex 416 Plus, 16 mm', 2, 1900], ['Série Zeiss Super Speed, 5 focales', 2, 1150], ['Accessoires caméra et moniteurs', 2, 900], ['Dolly Panther et 12 m de rails', 2, 1450], ['Machinerie, pieds et cubes', 2, 1100], ['HMI 4K et 1,8K, deux de chaque', 2, 2400], ['8 panneaux LED', 2, 2600], ['Groupe électrogène', 2, 1300], ['Camion équipé et chauffeur', 2, 1550], ['Essais caméra, une journée', 1, 2000], ['Assurance du matériel', 1, 1800]]},
   {id: 'pellicule', n: 'Pellicule et laboratoire', src: 'Devis du laboratoire, tarif 2026', l: [['Pellicule Kodak Vision3 16 mm, bobines de 400 pieds', 40, 168], ['Développement, 16 000 pieds', 16000, .3], ['Scan 4K, en heures', 8, 600], ['Transport et assurance des négatifs', 1, 800]]},
@@ -100,10 +101,13 @@ const BUD = [
   {id: 'real', n: 'Réalisation et production', src: 'Contrat type et frais de structure', l: [['Réalisateur, Hugo, forfait', 1, 9000], ['Productrice exécutive, par jour', 6, 650], ['Assurance production', 1, 2170], ['Frais généraux', 1, 1800]]}
 ];
 BUD.forEach(c => { c.base = c.l.reduce((a, x) => a + x[1] * x[2], 0); });
-const MARGE = .15;
+let MARGE = .15, MARGIN = ht => ht * MARGE, CUR = '€', AUDIO_SRC = 'audio/appel.mp3', V1IMG = 'video-v1', PROMPT = 'an antique mirror in an elegant Parisian apartment with wood paneling', MAILSUBJ = 'Le Miroir, Facteur Humain : demande de devis matériel', TICKET = {n: 'Taxi parisien', who: 'Karim', d: '21 janvier, 7 h 12', cat: 'Régie, transports', m: 38};
+let RECAP = ['Film de 45 secondes, pour les réseaux sociaux.', 'Sortie de la collection le 4 mars.', 'Un seul objet au centre : le miroir, comme un personnage.', 'Ton tactile et lumineux. Pellicule 16 mm, avec des essais caméra.', "Enveloppe d'environ 200 000 €, sujet sensible.", 'Budget et storyboard attendus dans la journée.'];
+let SCEN = "Un hôtel particulier parisien, le matin. Un miroir ancien attend seul au milieu du salon lambrissé. Une femme entre, s'approche, et son reflet apparaît. Elle soulève le miroir et le porte à travers la galerie, la cour pavée, puis l'escalier, où le vitrail le colore de rouge et de bleu. Dernier plan : le miroir reposé, le nom de la collection apparaît.";
+let BUDNOTE = () => `Enveloppe annoncée par Claire : environ 200 000 €. Le budget la dépasse de ${eur(budTot() - 200000)} : Encore le signale à Léa avant tout envoi.`;
 
 /* L'appel : audio généré, minutage de chaque réplique */
-const CALL = [
+let CALL = [
   ['Léa', 0.6, 10.6, "Bonjour Claire, merci d'avoir pris le temps. Je suis avec Hugo, qui réalisera le film. L'appel est enregistré pour nos notes, ça vous va ?"],
   ['Claire', 11.7, 3.2, 'Bonjour à tous. Oui, aucun souci.'],
   ['Claire', 15.4, 10.3, "Alors voilà, on prépare la sortie de notre nouvelle collection, elle sort le 4 mars. On voudrait un film pas très long, je dirais 45 secondes, parce que c'est surtout pour les réseaux."],
@@ -117,8 +121,8 @@ const CALL = [
   ['Léa', 69.0, 2.5, 'Dans la journée, avec le storyboard.'],
   ['Claire', 72.0, 2.0, 'Parfait, merci à vous deux.']
 ];
-const CALLDUR = 74.8;
-const CHAPS = [
+let CALLDUR = 74.8;
+let CHAPS = [
   [0, 'Présentations', "Léa présente l'équipe et annonce l'enregistrement"],
   [15.4, 'Date de sortie et durée', 'La cliente parle de la date de sortie, le 4 mars, et d’un film de 45 secondes'],
   [26.2, "L'idée : le miroir", 'Un seul objet au centre du film, le miroir'],
@@ -126,23 +130,24 @@ const CHAPS = [
   [52.1, 'Le budget', 'La cliente donne son enveloppe, environ 200 000 €'],
   [64.7, 'La suite', 'Budget et storyboard envoyés dans la journée']
 ];
-const FACTS = [['sortie', 'Sortie le 4 mars', 25.7], ['duree', 'Un film de 45 secondes', 25.7], ['objet', 'Un objet : le miroir', 29.6], ['support', 'Pellicule 16 mm', 45.2], ['budget', 'Enveloppe : environ 200 000 €', 60.1]];
-const NOTES = [[45.2, 'Claire hésite sur la pellicule. Prévoir des essais caméra.'], [60.1, "Budget sensible : la prévenir avant tout dépassement de l'enveloppe."]];
+let FACTS = [['sortie', 'Sortie le 4 mars', 25.7], ['duree', 'Un film de 45 secondes', 25.7], ['objet', 'Un objet : le miroir', 29.6], ['support', 'Pellicule 16 mm', 45.2], ['budget', 'Enveloppe : environ 200 000 €', 60.1]];
+let NOTES = [[45.2, 'Claire hésite sur la pellicule. Prévoir des essais caméra.'], [60.1, "Budget sensible : la prévenir avant tout dépassement de l'enveloppe."]];
 /* Ce qui se construit pendant l'appel : [seconde, plans du storyboard, postes du budget] */
-const BUILD = [[25.7, [], []], [29.6, [1, 6], []], [35.4, [2], []], [45.2, [3, 10, 12], ['pellicule']], [51.6, [8], ['materiel']], [60.1, [9], ['equipe', 'decors', 'casting', 'regie']], [64.1, [4, 5, 7], ['post', 'real']], [71.5, [11], []]];
+let BUILD = [[25.7, [], []], [29.6, [1, 6], []], [35.4, [2], []], [45.2, [3, 10, 12], ['pellicule']], [51.6, [8], ['materiel']], [60.1, [9], ['equipe', 'decors', 'casting', 'regie']], [64.1, [4, 5, 7], ['post', 'real']], [71.5, [11], []]];
 
 /* ================= État ================= */
 let S;
 const fresh = () => ({done: new Set(), reach: 0, bud: {}, sbTxt: {}, fix: {}, val: {}, sent: 0, claire: 0, plan: 0, crewSent: {}, crewOk: {ines: 1}, mails: 0, loueur: '', shot: {}, tickets: [], take: {}, monteur: 0, v1: 0, cm: [], fmt: {'16:9': 1, '9:16': 1}, liv: 0, compta: 0, film: 'miroir', todo: [],
   journal: [['09:02', 'Encore', 'Projet « Le Miroir » ouvert à partir du mail de Maison Valcourt', 'Gmail'], ['09:15', 'Léa Marchand', 'Appel de brief planifié avec Claire Dumont', 'Agenda'], ['09:16', 'Encore', "L'enregistrement est annoncé aux participants", 'Règle']]});
-S = fresh();
-const log = (w, a, s) => { S.journal.unshift([now(), w, a, s || '']); };
+const ST = {}; S = ST.miroir = fresh();
+function log(w, a, s) { S.journal.unshift([now(), w, a, s || '']); }
 const cur = () => STAGES.find(s => !S.done.has(s.id)) || STAGES[STAGES.length - 1];
-const filmDone = f => f.id === 'miroir' ? S.done.size : f.n;
+const DEMO = ['miroir', 'assort'];
+const filmDone = f => DEMO.includes(f.id) ? (ST[f.id] ? ST[f.id].done.size : 0) : f.n;
 function finish(id) { if (S.done.has(id)) return; S.done.add(id); navStages(); stageFooter(); }
 const budAmt = c => S.bud[c.id] != null ? S.bud[c.id] : c.base;
 const budHT = () => BUD.reduce((a, c) => a + budAmt(c), 0);
-const budTot = () => Math.round(budHT() * (1 + MARGE));
+const budTot = () => Math.round(budHT() + MARGIN(budHT()));
 
 /* ================= Navigation ================= */
 let view = '', open = '';
@@ -160,7 +165,7 @@ function route() {
   $('#proj').classList.toggle('on', !!film);
   open = '';
   if (p[0] === 'outils') buildTools(); else if (p[0] === 'journal') buildJournal(); else if (p[0] === 'client') buildClient(); else if (p[0] === 'agent') buildAgent();
-  else if (film) { S.film = film.id; view = 'film'; buildProject(p[1]); }
+  else if (film) { loadFilm(film.id); view = 'film'; buildProject(p[1]); }
   else { view = ''; buildCRM(p[0] === 'c' ? p[1] : ''); }
   if (!film) view = '';
   setSugg(open || (film ? 'film' : 'crm'));
@@ -173,7 +178,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal').cla
 /* ================= CRM, façon Notion ================= */
 let crmView = 'clients', crmQ = '';
 const STL = {live: ['live', 'A besoin de vous'], run: ['run', 'En cours'], done: ['done', 'Terminé']};
-const stOf = f => f.id === 'miroir' ? (S.done.size >= 13 ? 'done' : 'live') : f.st;
+const fb = f => f.id === S.film && DEMO.includes(f.id) ? budTot() : f.b;
+const stOf = f => DEMO.includes(f.id) ? (filmDone(f) >= 13 ? 'done' : 'live') : f.st;
 function buildCRM(ck) {
   const el = $('#crm');
   if (ck && CLIENTS[ck]) { el.innerHTML = clientPage(ck); return; }
@@ -185,13 +191,13 @@ function buildCRM(ck) {
     <div class="ph1"><div><h1>Clients et projets</h1><p class="mute">${Object.keys(CLIENTS).length} clients, ${FILMS.length} projets, dont ${FILMS.filter(f => stOf(f) !== 'done').length} en cours.</p></div><button class="btn" onclick="toast('Nouveau client : Encore crée la fiche à partir du premier mail reçu.')">+ Nouveau client</button></div>
     ${live.length ? `<div class="attn">${live.map(f => `<a href="#/${f.id}/appel"><span class="dot live"></span><b>${f.t}</b> pour ${CLIENTS[f.c].n} a besoin de vous : ${f.step.toLowerCase()}.<span class="go">Ouvrir →</span></a>`).join('')}</div>` : ''}
     <div class="dbbar"><div class="views">${[['clients', 'Clients'], ['projets', 'Tous les projets'], ['tableau', 'Par étape']].map(v => `<button class="${crmView === v[0] ? 'on' : ''}" onclick="crmView='${v[0]}';buildCRM()">${v[1]}</button>`).join('')}</div><input class="search" placeholder="Rechercher" value="${esc(crmQ)}" oninput="crmQ=this.value;buildCRM();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
-    ${crmView === 'clients' ? `<div class="dbw"><table class="db"><thead><tr><th>Client</th><th>Secteur</th><th>Contact</th><th class="n">Projets</th><th>Statut</th><th class="n">Budget engagé</th></tr></thead><tbody>${cl.map(([k, c]) => { const fs = FILMS.filter(f => f.c === k), lv = fs.some(f => stOf(f) === 'live'), run = fs.filter(f => stOf(f) !== 'done').length; return `<tr onclick="go('#/c/${k}')"><td><span class="cdot" style="background:${c.col}">${c.n[0]}</span><b>${c.n}</b></td><td class="mute">${c.k}</td><td>${c.who}</td><td class="n">${fs.length}</td><td>${lv ? '<span class="pill live">A besoin de vous</span>' : run ? `<span class="pill run">${run} en cours</span>` : '<span class="pill done">À jour</span>'}</td><td class="n">${k === 'assort' ? '300 000 $' : eur(fs.reduce((a, f) => a + (f.id === 'miroir' ? budTot() : f.b), 0))}</td></tr>`; }).join('')}</tbody></table></div>`
+    ${crmView === 'clients' ? `<div class="dbw"><table class="db"><thead><tr><th>Client</th><th>Secteur</th><th>Contact</th><th class="n">Projets</th><th>Statut</th><th class="n">Budget engagé</th></tr></thead><tbody>${cl.map(([k, c]) => { const fs = FILMS.filter(f => f.c === k), lv = fs.some(f => stOf(f) === 'live'), run = fs.filter(f => stOf(f) !== 'done').length; return `<tr onclick="go('#/c/${k}')"><td><span class="cdot" style="background:${c.col}">${c.n[0]}</span><b>${c.n}</b></td><td class="mute">${c.k}</td><td>${c.who}</td><td class="n">${fs.length}</td><td>${lv ? '<span class="pill live">A besoin de vous</span>' : run ? `<span class="pill run">${run} en cours</span>` : '<span class="pill done">À jour</span>'}</td><td class="n">${eur(fs.reduce((a, f) => a + fb(f), 0), k === 'assort' ? '$' : '€')}</td></tr>`; }).join('')}</tbody></table></div>`
       : crmView === 'projets' ? projTable(fl, true)
       : `<div class="kanban">${[['live', 'A besoin de vous'], ['run', 'En cours'], ['done', 'Terminé']].map(([s, l]) => `<div class="kcol"><div class="kh"><span class="pill ${s}">${l}</span><span class="mute">${fl.filter(f => stOf(f) === s).length}</span></div>${fl.filter(f => stOf(f) === s).map(f => `<a class="kcard" href="#/${f.id}"><div class="kimg" style="background-image:url(${IMG(f.img)})"></div><b>${f.t}</b><span class="mute sm"><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</span><span class="sm">${f.id === 'miroir' ? cur().t : f.step}</span></a>`).join('')}</div>`).join('')}</div>`}
   </div>`;
 }
 function projTable(list, showClient) {
-  return `<div class="dbw"><table class="db"><thead><tr><th>Projet</th>${showClient ? '<th>Client</th>' : ''}<th>Type</th><th>Étape</th><th>Avancement</th><th>Statut</th><th class="n">Budget</th><th>Livraison</th></tr></thead><tbody>${list.map(f => { const n = filmDone(f), s = STL[stOf(f)]; return `<tr onclick="go('#/${f.id}')"><td><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><b>${f.t}</b></td>${showClient ? `<td><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</td>` : ''}<td class="mute">${f.k}</td><td>${f.id === 'miroir' ? cur().t : f.step}</td><td><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><span class="sm mute">${n}/13</span></td><td><span class="pill ${s[0]}">${s[1]}</span></td><td class="n">${f.bt || eur(f.id === 'miroir' ? budTot() : f.b)}</td><td class="mute">${f.due}</td></tr>`; }).join('')}</tbody></table></div>`;
+  return `<div class="dbw"><table class="db"><thead><tr><th>Projet</th>${showClient ? '<th>Client</th>' : ''}<th>Type</th><th>Étape</th><th>Avancement</th><th>Statut</th><th class="n">Budget</th><th>Livraison</th></tr></thead><tbody>${list.map(f => { const n = filmDone(f), s = STL[stOf(f)]; return `<tr onclick="go('#/${f.id}')"><td><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><b>${f.t}</b></td>${showClient ? `<td><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</td>` : ''}<td class="mute">${f.k}</td><td>${f.id === 'miroir' ? cur().t : f.step}</td><td><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><span class="sm mute">${n}/13</span></td><td><span class="pill ${s[0]}">${s[1]}</span></td><td class="n">${eur(fb(f), f.id === 'assort' ? '$' : '€')}</td><td class="mute">${f.due}</td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function clientPage(k) {
   const c = CLIENTS[k], fs = FILMS.filter(f => f.c === k);
@@ -199,7 +205,7 @@ function clientPage(k) {
     <div class="chead"><span class="cdot xl" style="background:${c.col}">${c.n[0]}</span><div><h1>${c.n}</h1><p class="mute">${c.k}</p></div></div>
     <div class="props">${[['Contact', c.who], ['Fonction', c.role], ['Client depuis', c.since], ['Projets', fs.length]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
     <h3 class="h3">Projets</h3>${projTable(fs, false)}
-    ${k === 'assort' ? '<p class="sm mute mt">Budget de campagne 300 000 $, plus 55 000 $ de marge. Script et mini storyboard transmis par Jonathan.</p>' : ''}</div>`;
+    ${k === 'assort' ? '<p class="sm mute mt">Budget de production 300 000 $, plus 55 000 $ de marge.</p>' : ''}</div>`;
 }
 
 /* ================= Vue projet : étapes à gauche, module à droite ================= */
@@ -210,7 +216,7 @@ function buildProject(sid) {
   open = sid && STAGES.some(s => s.id === sid) ? sid : '';
   navStages();
   const crumbs = `<div class="crumbs"><a href="#/">Clients</a><i>/</i><a href="#/c/${f.c}">${c.n}</a><i>/</i>${open ? `<a href="#/${f.id}">${f.t}</a><i>/</i><span>${STAGES.find(s => s.id === open).t}</span>` : `<span>${f.t}</span>`}</div>`;
-  if (f.id !== 'miroir') { $('#stage').innerHTML = crumbs + otherProject(f); return; }
+  if (!DEMO.includes(f.id)) { $('#stage').innerHTML = crumbs + otherProject(f); return; }
   if (!open) { $('#stage').innerHTML = crumbs + overview(f); return; }
   const s = STAGES.find(x => x.id === open), i = STAGES.indexOf(s);
   $('#stage').innerHTML = crumbs + `<div class="shead"><div class="kick">${ACTS[s.a]}, étape ${i + 1} sur 13</div><h2>${s.t}</h2><span class="mod">Module : ${s.mod}</span></div><div id="pb">${(SCENES[open] || (() => ''))()}</div><div class="pf" id="pf"></div>`;
@@ -219,7 +225,7 @@ function buildProject(sid) {
 }
 function navStages() {
   const el = $('#steps'); if (!el) return;
-  const f = FILMS.find(x => x.id === S.film), n = filmDone(f), mir = f.id === 'miroir';
+  const f = FILMS.find(x => x.id === S.film), n = filmDone(f), mir = DEMO.includes(f.id);
   const st = (s, i) => mir ? (S.done.has(s.id) ? 'done' : cur().id === s.id ? 'now' : 'todo') : (i < n ? 'done' : i === n ? 'now' : 'todo');
   el.innerHTML = `<a class="ptitle" href="#/${f.id}"><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><span><b>${f.t}</b><small>${CLIENTS[f.c].n}</small></span></a><div class="prog"><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><small>${n} étapes sur 13</small></div>` +
     ACTS.map((a, k) => `<div class="act">${a}</div>` + STAGES.filter(s => s.a === k).map(s => { const i = STAGES.indexOf(s), t = st(s, i); return `<a class="si ${t} ${open === s.id ? 'sel' : ''}" href="#/${f.id}/${s.id}"><span class="sd">${t === 'done' ? '✓' : i + 1}</span><span>${s.t}</span></a>`; }).join('')).join('');
@@ -248,29 +254,30 @@ const lock = (msg, id) => `<div class="lock">${msg} <a href="#/miroir/${id}">Y a
 
 /* ================= Les scènes ================= */
 const SCENES = {}, AFTER = {};
-const AV = {Claire: ['CD', '#c99a4b'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a3121e'], Vous: ['V', '#555']};
+const FULLN = {Claire: 'Claire Dumont', Jordan: 'Jordan Lee', Hugo: 'Hugo Berthier', 'Léa': 'Léa Marchand'};
+let AV = {Claire: ['CD', '#c99a4b'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a3121e'], Vous: ['V', '#555']};
 
 /* ---------- 1. Appel ---------- */
 let audio = null, raf = 0;
 SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle pour un nouveau film. Hugo réalise, Léa produit. Pendant qu'ils parlent, Encore transcrit, note ce qui compte et commence le storyboard et le budget.</p>
   <div class="callgrid">
     <div>
-      <div class="visio" id="visio"><div class="tiles">${['Claire', 'Hugo', 'Léa'].map(n => `<div class="tile" data-v="${n}"><span class="av" style="background:${AV[n][1]}">${AV[n][0]}</span><b>${n}${n === 'Claire' ? ' Dumont' : n === 'Hugo' ? ' Berthier' : ' Marchand'}</b><small>${n === 'Claire' ? 'Maison Valcourt' : n === 'Hugo' ? 'Réalisateur' : 'Productrice'}</small></div>`).join('')}</div><span class="rec"><i></i>Enregistré, annoncé à tous</span><span class="enc">Encore écoute</span></div>
+      <div class="visio" id="visio"><div class="tiles">${Object.keys(AV).filter(n => n !== 'Vous').map(n => `<div class="tile" data-v="${n}"><span class="av" style="background:${AV[n][1]}">${AV[n][0]}</span><b>${FULLN[n] || n}</b><small>${n === 'Hugo' ? 'Réalisateur' : n === 'Léa' ? 'Productrice' : 'Maison Valcourt'}</small></div>`).join('')}</div><span class="rec"><i></i>Enregistré, annoncé à tous</span><span class="enc">Encore écoute</span></div>
       <div class="player2"><button class="play" id="play" onclick="togglePlay()" aria-label="Lecture">▶</button><span class="time" id="ptime">00:00</span>
         <div class="tl" id="tl">${CHAPS.map((c, i) => { const e = (CHAPS[i + 1] || [CALLDUR])[0]; return `<span class="chap" style="left:${c[0] / CALLDUR * 100}%;width:calc(${(e - c[0]) / CALLDUR * 100}% - 3px)" data-i="${i}"><i class="fill"></i></span>`; }).join('')}<span class="head" id="phead"></span><div class="tip" id="tip"></div></div>
         <span class="time mute">${tc(CALLDUR)}</span></div>
       <div class="chaps">${CHAPS.map((c, i) => `<button onclick="seek(${c[0] + .01})" data-i="${i}"><span>${tc(c[0])}</span>${c[1]}</button>`).join('')}</div>
-      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, en français. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
+      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, ${CUR === '$' ? 'en anglais' : 'en français'}. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
       <button class="btn ghost sm" id="micBtn" onclick="micLive()">Ou faites l'appel vous-même : jouez la cliente au micro</button>
     </div>
     <div class="live">
       <div class="card"><div class="row sp"><b>Ce qu'Encore a compris</b><span class="sm mute">en direct</span></div><ul class="chk" id="facts">${FACTS.map(f => `<li data-k="${f[0]}"><i>✓</i>${f[1]}</li>`).join('')}</ul><div id="notes"></div></div>
       <div class="card"><div class="row sp"><b>Storyboard</b><span class="sm mute" id="sbn">0 plan sur 12</span></div><div class="sbl" id="sbl">${SHOTS.map((s, i) => `<div class="sbc" data-i="${i + 1}" onclick="openShot(${i})"><span class="n">${i + 1}</span></div>`).join('')}</div><p class="sm mute mt2">Cliquez un plan pour modifier sa description ou le régénérer.</p></div>
-      <div class="card"><div class="row sp"><b>Budget</b><span class="sm mute">montants modifiables</span></div><div id="bl"></div><div class="btot"><span>Total HT avec marge de 15 %</span><b id="btot">0 €</b></div></div>
+      <div class="card"><div class="row sp"><b>Budget</b><span class="sm mute">montants modifiables</span></div><div id="bl"></div><div class="btot"><span>Total HT, marge incluse</span><b id="btot">0 €</b></div></div>
     </div>
   </div>`;
 AFTER.appel = () => {
-  if (!audio) { audio = new Audio(); audio.preload = 'auto'; fetch('audio/appel.mp3').then(r => r.blob()).then(b => { const t = audio.currentTime, pl = !audio.paused; audio.src = URL.createObjectURL(b); audio.currentTime = t; if (pl) audio.play(); }).catch(() => { audio.src = 'audio/appel.mp3'; }); audio.addEventListener('ended', () => { S.reach = CALLDUR; tick(); $('#play') && ($('#play').textContent = '↺'); endCall(); }); audio.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); }); audio.addEventListener('pause', () => { cancelAnimationFrame(raf); if ($('#play')) $('#play').textContent = '▶'; }); }
+  if (!audio) { audio = new Audio(); audio.preload = 'auto'; fetch(AUDIO_SRC).then(r => r.blob()).then(b => { const t = audio.currentTime, pl = !audio.paused; audio.src = URL.createObjectURL(b); audio.currentTime = t; if (pl) audio.play(); }).catch(() => { audio.src = AUDIO_SRC; }); AUD[S.film] = audio; audio.addEventListener('ended', () => { S.reach = CALLDUR; tick(); $('#play') && ($('#play').textContent = '↺'); endCall(); }); audio.addEventListener('play', () => { cancelAnimationFrame(raf); loop(); }); audio.addEventListener('pause', () => { cancelAnimationFrame(raf); if ($('#play')) $('#play').textContent = '▶'; }); }
   const tl = $('#tl'), tip = $('#tip');
   const tAt = e => { const r = tl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * CALLDUR; };
   tl.addEventListener('pointermove', e => { const t = tAt(e), c = [...CHAPS].reverse().find(x => x[0] <= t) || CHAPS[0]; tip.innerHTML = `<b>${c[1]}</b>${c[2]}<span>${tc(t)}</span>`; tip.style.left = Math.max(110, Math.min(tl.offsetWidth - 110, e.clientX - tl.getBoundingClientRect().left)) + 'px'; tip.classList.add('on'); });
@@ -308,7 +315,7 @@ function tick(full) {
   if ($('#bl').children.length !== bc.size) {
     $('#bl').innerHTML = BUD.filter(c => bc.has(c.id)).map(c => `<div class="bli"><span>${c.n}</span><input value="${num(budAmt(c))}" inputmode="numeric" onchange="editBud('${c.id}',this)" aria-label="${c.n}"><em>€</em></div>`).join('') || '<p class="sm mute">Les postes se chiffrent dès que la cliente en parle.</p>';
   }
-  const ht = BUD.filter(c => bc.has(c.id)).reduce((a, c) => a + budAmt(c), 0); $('#btot').textContent = eur(ht * (1 + MARGE));
+  const ht = BUD.filter(c => bc.has(c.id)).reduce((a, c) => a + budAmt(c), 0); $('#btot').textContent = eur(ht + (ht ? MARGIN(ht) : 0));
 }
 function editBud(id, inp) { const v = parseInt(inp.value.replace(/\D/g, ''), 10); if (isNaN(v)) return; S.bud[id] = v; inp.value = num(v); log('Léa Marchand', `Poste « ${BUD.find(c => c.id === id).n} » modifié à ${eur(v)}`, 'Budget'); toast('Montant modifié. Le total se met à jour.'); if ($('#btot')) tick(true); if (open === 'paquet') rerender(); }
 function endCall() {
@@ -352,7 +359,7 @@ async function regenZoom() {
   const im = $('#zimg'), sh = SHOTS[zIdx], btn = $('#regen'); im.classList.add('gen'); btn.disabled = true; btn.textContent = 'Génération en cours';
   let ok = false;
   try {
-    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Grey 3D clay render, smooth faceless mannequin figure, untextured matte grey materials, minimalist previz set, soft studio light. Storyboard shot ${zIdx + 1} of a luxury commercial: ${$('#sbt').value}, an antique mirror in an elegant Parisian apartment with wood paneling`})});
+    const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Grey 3D clay render, smooth faceless mannequin figure, untextured matte grey materials, minimalist previz set, soft studio light. Storyboard shot ${zIdx + 1} of a commercial: ${sh[4] || $('#sbt').value}, ${PROMPT}`})});
     const d = await r.json(); if (r.ok && d.image) { await new Promise(res => { const p = new Image(); p.onload = res; p.onerror = res; p.src = d.image; }); const zi = im.querySelector('.zi'); zi.style.backgroundImage = `url(${d.image})`; zi.style.transform = 'none'; zi.style.backgroundSize = 'cover'; ok = true; }
   } catch (e) {}
   if (!ok) await sleep(1200);
@@ -362,7 +369,7 @@ async function regenZoom() {
 }
 
 /* ---------- 2. Storyboard et budget ---------- */
-const LIGHTS = [
+let LIGHTS = [
   ['recap', 'Récap', null],
   ['scenario', 'Scénario', ['Le lieu de tournage n’a pas été évoqué pendant l’appel.', 'Encore propose un hôtel particulier à Paris, avec salon lambrissé et escalier au vitrail.', 'Valider la proposition']],
   ['story', 'Storyboard', null],
@@ -378,21 +385,21 @@ SCENES.paquet = () => {
   <div class="sb mt2">${SHOTS.map((s, i) => `<button class="sbi" onclick="openShot(${i})"><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span><span class="cap"><b>${i + 1}</b>${s[1]}</span></button>`).join('')}</div></div>
   <div class="card"><div class="row sp"><b>Budget</b><span class="sm mute">${BUD.reduce((a, c) => a + c.l.length, 0)} lignes, chaque ligne avec sa source. Cliquez un poste.</span></div>
   <table class="bt mt2">${BUD.map(c => `<tr onclick="budDetail('${c.id}')"><td>${c.n}<small>${c.l.length} lignes</small></td><td class="n">${eur(budAmt(c))}</td><td class="go">›</td></tr>`).join('')}
-  <tr class="sub"><td>Sous-total</td><td class="n">${eur(budHT())}</td><td></td></tr><tr class="sub"><td>Marge de production, 15 %</td><td class="n">${eur(budHT() * MARGE)}</td><td></td></tr><tr class="tot"><td>Total HT</td><td class="n">${eur(budTot())}</td><td></td></tr></table>
-  <p class="sm mute mt2">Enveloppe annoncée par Claire : environ 200 000 €. Le budget la dépasse de ${eur(budTot() - 200000)} : Encore le signale à Léa avant tout envoi.</p></div>`;
+  <tr class="sub"><td>Sous-total</td><td class="n">${eur(budHT())}</td><td></td></tr><tr class="sub"><td>Marge de production</td><td class="n">${eur(MARGIN(budHT()))}</td><td></td></tr><tr class="tot"><td>Total HT</td><td class="n">${eur(budTot())}</td><td></td></tr></table>
+  <p class="sm mute mt2">${BUDNOTE()}</p></div>`;
 };
 AFTER.paquet = () => { if (S.done.has('appel') && LIGHTS.every(l => lightOk(l[0]))) finishPaquet(); };
 function finishPaquet() { if (S.done.has('paquet')) return; log('Encore', `Récap, scénario, storyboard de 12 plans et budget de ${eur(budTot())} HT prêts`, 'Prompts cachés'); finish('paquet'); say("Tout est au vert. Rien n'est parti chez Claire : Hugo et Léa doivent d'abord donner leur accord.", ['Demander leur accord', "go('#/miroir/accord')"]); }
 async function fixL(k, how) {
-  if (how === 2) { toast('Question envoyée à Claire par mail.'); log('Encore', `Question envoyée à Claire : ${k === 'scenario' ? 'lieu de tournage' : 'jours de tournage'}`, 'Gmail'); await sleep(1600); toast(k === 'scenario' ? 'Claire a répondu : un hôtel particulier lui convient.' : 'Claire a répondu : deux jours, c’est bon pour elle.'); }
-  else log('Léa Marchand', k === 'scenario' ? 'Lieu proposé par Encore validé' : 'Deux jours de tournage validés', 'Budget');
+  if (how === 2) { toast('Question envoyée à Claire par mail.'); log('Encore', `Question envoyée à Claire : ${k === 'scenario' ? 'lieu de tournage' : 'jours de tournage'}`, 'Gmail'); await sleep(1600); toast('Claire a répondu : la proposition d’Encore lui convient.'); }
+  else log('Léa Marchand', k === 'scenario' ? 'Lieux proposés par Encore validés' : 'Jours de tournage validés', 'Budget');
   S.fix[k] = 1; rerender(); AFTER.paquet();
 }
 function openDoc(k) {
   if (k === 'story') { openShot(0); return; }
   if (k === 'budget') { budDetail('equipe'); return; }
-  const txt = k === 'recap' ? `<h3 class="serif">Récap de l'appel</h3><ul class="doc"><li>Film de 45 secondes, pour les réseaux sociaux.</li><li>Sortie de la collection le 4 mars.</li><li>Un seul objet au centre : le miroir, comme un personnage.</li><li>Ton tactile et lumineux. Pellicule 16 mm, avec des essais caméra.</li><li>Enveloppe d'environ 200 000 €, sujet sensible.</li><li>Budget et storyboard attendus dans la journée.</li></ul>`
-    : `<h3 class="serif">Scénario</h3><p class="doc">Un hôtel particulier parisien, le matin. Un miroir ancien attend seul au milieu du salon lambrissé. Une femme entre, s'approche, et son reflet apparaît. Elle soulève le miroir et le porte à travers la galerie, la cour pavée, puis l'escalier, où le vitrail le colore de rouge et de bleu. Dernier plan : le miroir reposé, le nom de la collection apparaît.</p>${S.fix.scenario ? '' : '<div class="warnc mt"><i></i><div><b>Le lieu n’a pas été évoqué pendant l’appel</b><p class="sm">Hypothèse d’Encore : un hôtel particulier à Paris.</p></div></div>'}`;
+  const txt = k === 'recap' ? `<h3 class="serif">Récap de l'appel</h3><ul class="doc">${RECAP.map(x => `<li>${x}</li>`).join('')}</ul>`
+    : `<h3 class="serif">Scénario</h3><p class="doc">${SCEN}</p>${S.fix.scenario ? '' : `<div class="warnc mt"><i></i><div><b>${LIGHTS[1][2][0]}</b><p class="sm">${LIGHTS[1][2][1]}</p></div></div>`}`;
   modal(txt);
 }
 function budDetail(id) {
@@ -454,7 +461,7 @@ let pdtHi = 0;
 SCENES.plan = () => {
   if (!S.claire) return lock('Le plan de travail se prépare une fois le film validé par Claire.', 'claire');
   return `<p class="lede">Chaque image du storyboard devient un ou plusieurs plans de tournage, avec leur valeur et leur axe. Encore les regroupe par décor et par heure, même quand ils ne se suivent pas dans le film, et tient compte de la lumière.</p>
-  <div class="card pdth"><div class="props sm">${[['Production', 'Facteur Humain'], ['Réalisateur', 'Hugo Berthier'], ['Lieu', 'Hôtel particulier, Paris 7e'], ['Lever du soleil', '8 h 41'], ['Coucher', '17 h 28'], ['Plans', `${Object.values(SHOTLIST).flat().length} plans, 2 jours`]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div></div>
+  <div class="card pdth"><div class="props sm">${[['Production', 'Facteur Humain'], ['Réalisateur', 'Hugo Berthier'], ['Lieu', 'Hôtel particulier, Paris 7e'], ['Lever du soleil', '8 h 41'], ['Coucher', '17 h 28'], ['Plans', `${Object.values(SHOTLIST).flat().length} plans, ${PDT.length} jours`]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div></div>
   <div class="sbpick"><span class="sm mute">Storyboard : cliquez une image pour voir ses plans</span><div>${SHOTS.map((s, i) => `<button class="${pdtHi === i + 1 ? 'on' : ''}" onclick="pdtHi=pdtHi===${i + 1}?0:${i + 1};rerender();const r=document.querySelector('.pdt tr.hi');r&&r.scrollIntoView({block:'center',behavior:'smooth'})" ><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span><b>${i + 1}</b></button>`).join('')}</div></div>
   ${PDT.map(d => `<div class="dayh">${d.j}</div><div class="dbw"><table class="db pdt"><thead><tr><th>Heure</th><th>Décor</th><th>Plan</th><th>Valeur</th><th>Axe et optique</th><th>Action</th><th>Story</th></tr></thead><tbody>${d.rows.map(r => Array.isArray(r[2]) ? r[2].flatMap(n => (SHOTLIST[n] || []).map((x, j) => `<tr class="${pdtHi === n ? 'hi' : ''}"><td>${j === 0 && n === r[2][0] ? `<b>${r[0]}</b>` : ''}</td><td>${j === 0 && n === r[2][0] ? `${r[1]}<small>${r[3] || ''}</small>` : ''}</td><td><b>${n}${x[0]}</b></td><td>${x[1]}</td><td class="mute">${x[2]}</td><td>${x[3]}</td><td><button class="sbt" onclick="openShot(${n - 1})" style="background-image:url(${IMG(SHOTS[n - 1][0])});${SHOTS[n - 1][3] || ''}" aria-label="Plan ${n}"></button></td></tr>`)).join('') : `<tr class="brk"><td><b>${r[0]}</b></td><td colspan="6">${r[1]}</td></tr>`).join('')}</tbody></table></div>`).join('')}
   <div class="row mt"><button class="btn red" onclick="planOk()" ${S.plan ? 'disabled' : ''}>${S.plan ? "✓ Envoyé à toute l'équipe" : "Envoyer le plan de travail à l'équipe"}</button><button class="btn" onclick="toast('Export PDF du plan de travail prêt.')">Exporter en PDF</button></div>`;
@@ -462,7 +469,7 @@ SCENES.plan = () => {
 function planOk() { S.plan = 1; log('Léa Marchand', "Plan de travail des deux jours envoyé à l'équipe", 'Gmail'); finish('plan'); rerender(); toast("Le plan de travail est parti chez toute l'équipe."); }
 
 /* ---------- 6. Besoins des équipes ---------- */
-const CREW = [
+let CREW = [
   ['ines', 'Inès Kader', 'Cheffe opératrice', '#4f78c4', [['8 h 30', 'Salon', 'Caméra 16 mm, optiques 32, 50 et 85 mm'], ['13 h 30', 'Galerie', 'Dolly, 32 mm, moniteur client'], ['16 h 30', 'Escalier', 'Optique 100 mm macro, filtres ND']], 1],
   ['tom', 'Tom Leroy', 'Chef machiniste', '#4f9a72', [['7 h 30', 'Salon', 'Pose des cubes et du pied haut'], ['12 h 30', 'Galerie', 'Pose de 12 m de rails pendant le déjeuner'], ['16 h 30', 'Escalier', 'Steadicam, gilet et bras']], 0],
   ['sami', 'Sami Chérif', 'Chef électricien', '#d06a3c', [['7 h 30', 'Salon', '2 HMI 4K derrière les fenêtres est'], ['15 h 45', 'Cour', 'Réflecteurs, pas de projecteur'], ['16 h 30', 'Escalier', '4 panneaux LED, gélatines chaudes']], 0],
@@ -487,9 +494,9 @@ function crewAns(k) { S.crewOk[k] = 1; log(CREW.find(x => x[0] === k)[1], 'Besoi
 function crewCheck() { if (CREW.every(x => S.crewOk[x[0]]) && !S.done.has('chefs')) { log('Encore', 'Les six chefs de poste ont confirmé, liste technique prête', 'WhatsApp'); finish('chefs'); say('Toutes les équipes ont confirmé. La liste technique est prête pour les loueurs.', ['Voir les loueurs', "go('#/miroir/loueurs')"]); } }
 
 /* ---------- 7. Devis des loueurs ---------- */
-const LOUEURS = [['A', 'Khaled', 'Paris 18e', 4600, 'Essais caméra sur place'], ['B', 'Sophie', 'Saint-Denis', 3100, 'Livraison incluse'], ['C', 'Marc', 'Lyon', 3700, 'Transport en plus']];
-const MAT = BUD.find(c => c.id === 'materiel');
-const mailTxt = l => `Bonjour ${l[1]},\n\nFacteur Humain prépare « Le Miroir », un film publicitaire de 45 secondes pour Maison Valcourt, réalisé par Hugo Berthier.\nTournage les jeudi 21 et vendredi 22 janvier à Paris 7e. Enlèvement le 20 janvier au soir, retour le 23 janvier au matin.\n\nVous trouverez la liste technique ci-dessous. Pourriez-vous nous envoyer votre meilleur devis d'ici vendredi ?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} jour${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nMerci beaucoup,\nLéa Marchand, productrice`;
+let LOUEURS = [['A', 'Khaled', 'Paris 18e', 4600, 'Essais caméra sur place'], ['B', 'Sophie', 'Saint-Denis', 3100, 'Livraison incluse'], ['C', 'Marc', 'Lyon', 3700, 'Transport en plus']];
+let MAT = BUD.find(c => c.id === 'materiel');
+let mailTxt = l => `Bonjour ${l[1]},\n\nFacteur Humain prépare « Le Miroir », un film publicitaire de 45 secondes pour Maison Valcourt, réalisé par Hugo Berthier.\nTournage les jeudi 21 et vendredi 22 janvier à Paris 7e. Enlèvement le 20 janvier au soir, retour le 23 janvier au matin.\n\nVous trouverez la liste technique ci-dessous. Pourriez-vous nous envoyer votre meilleur devis d'ici vendredi ?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} jour${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nMerci beaucoup,\nLéa Marchand, productrice`;
 SCENES.loueurs = () => {
   if (!S.done.has('chefs')) return lock('La liste technique part chez les loueurs une fois les besoins confirmés.', 'chefs');
   return `<p class="lede">Encore prépare un mail personnalisé pour chaque loueur, avec le projet, le réalisateur, les dates de tournage et de retour. Les devis reçus se comparent ligne par ligne.</p>
@@ -499,8 +506,8 @@ SCENES.loueurs = () => {
 };
 function mailDraft(k) {
   const l = LOUEURS.find(x => x[0] === k), t = mailTxt(l);
-  modal(`<div class="mail"><div class="mh"><b>Le Miroir, Facteur Humain : demande de devis matériel</b><small>De : Léa Marchand. À : ${l[1]}, Loueur ${l[0]}</small></div><pre>${esc(t)}</pre></div>
-  <div class="row mt"><a class="btn dark" href="mailto:?subject=${encodeURIComponent('Le Miroir, Facteur Humain : demande de devis matériel')}&body=${encodeURIComponent(t)}">Ouvrir comme brouillon dans ma messagerie</a><button class="btn" onclick="closeModal()">Fermer</button></div>`, 'wide');
+  modal(`<div class="mail"><div class="mh"><b>${MAILSUBJ}</b><small>De : Léa Marchand. À : ${l[1]}, Loueur ${l[0]}</small></div><pre>${esc(t)}</pre></div>
+  <div class="row mt"><a class="btn dark" href="mailto:?subject=${encodeURIComponent(MAILSUBJ)}&body=${encodeURIComponent(t)}">Ouvrir comme brouillon dans ma messagerie</a><button class="btn" onclick="closeModal()">Fermer</button></div>`, 'wide');
 }
 async function sendMails() { S.mails = 1; log('Encore', 'Mails personnalisés envoyés à Khaled, Sophie et Marc', 'Gmail'); rerender(); toast('Les trois mails sont partis. Les devis arrivent.'); }
 function devis(k) {
@@ -513,17 +520,18 @@ function devis(k) {
 function loueurOk(k) { S.loueur = k; const l = LOUEURS.find(x => x[0] === k); log('Léa Marchand', `Loueur ${k} confirmé à ${eur(MAT.base - l[3])}`, 'Devis loueur'); finish('loueurs'); closeModal(); rerender(); toast(`Loueur ${k} retenu. ${eur(l[3])} économisés.`); say('Tout est prêt pour le tournage. La scripte remplit le tableau de suivi depuis le plateau.', ['Suivi du tournage', "go('#/miroir/plateau')"]); }
 
 /* ---------- 8. Suivi du tournage ---------- */
-const DAY1 = PDT[0].rows.filter(r => Array.isArray(r[2])).flatMap(r => r[2].flatMap(n => (SHOTLIST[n] || []).map(x => ({id: n + x[0], n, dec: r[1], h: r[0], v: x[1]}))));
-const TAKES = {'1A': 6, '1B': 9, '1C': 4, '2A': 5, '2B': 7, '6A': 8, '6B': 5, '9A': 12, '9B': 4, '12A': 3, '12B': 6, '3A': 4, '3B': 10, '10A': 5, '10B': 7, '10C': 3};
+let DAY1 = PDT[0].rows.filter(r => Array.isArray(r[2])).flatMap(r => r[2].flatMap(n => (SHOTLIST[n] || []).map(x => ({id: n + x[0], n, dec: r[1], h: r[0], v: x[1]}))));
+const takes = id => TAKES[id] || 3 + (id.charCodeAt(0) * 7 + id.length * 3) % 9;
+let TAKES = {'1A': 6, '1B': 9, '1C': 4, '2A': 5, '2B': 7, '6A': 8, '6B': 5, '9A': 12, '9B': 4, '12A': 3, '12B': 6, '3A': 4, '3B': 10, '10A': 5, '10B': 7, '10C': 3};
 SCENES.plateau = () => {
   const done = DAY1.filter(s => S.shot[s.id]).length;
   return `<p class="lede">La scripte remplit le tableau depuis son téléphone. Tout le monde voit où en est la journée, plan par plan.</p>
-  <div class="row sp"><b>Jour 1, jeudi 21 janvier</b><span class="sm"><span class="bar"><i style="width:${done / DAY1.length * 100}%"></i></span> ${done} plans tournés sur ${DAY1.length}</span></div>
-  <div class="dbw mt2"><table class="sheet"><thead><tr><th></th><th>Plan</th><th>Décor</th><th>Prévu</th><th>Valeur</th><th>Tourné à</th><th class="n">Prises</th><th>Bonne</th><th>Statut</th></tr></thead><tbody>${DAY1.map((s, i) => { const d = S.shot[s.id]; return `<tr class="${d ? 'ok' : ''}"><td class="rn">${i + 1}</td><td><b>${s.id}</b></td><td>${s.dec}</td><td>${s.h}</td><td>${s.v}</td><td>${d || ''}</td><td class="n">${d ? TAKES[s.id] : ''}</td><td>${d ? 'P' + Math.max(1, TAKES[s.id] - 1) : ''}</td><td>${d ? '<span class="pill done">Tourné</span>' : `<button class="btn sm" onclick="shotOk('${s.id}')">Cocher</button>`}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="row sp"><b>${PDT[0].j}</b><span class="sm"><span class="bar"><i style="width:${done / DAY1.length * 100}%"></i></span> ${done} plans tournés sur ${DAY1.length}</span></div>
+  <div class="dbw mt2"><table class="sheet"><thead><tr><th></th><th>Plan</th><th>Décor</th><th>Prévu</th><th>Valeur</th><th>Tourné à</th><th class="n">Prises</th><th>Bonne</th><th>Statut</th></tr></thead><tbody>${DAY1.map((s, i) => { const d = S.shot[s.id]; return `<tr class="${d ? 'ok' : ''}"><td class="rn">${i + 1}</td><td><b>${s.id}</b></td><td>${s.dec}</td><td>${s.h}</td><td>${s.v}</td><td>${d || ''}</td><td class="n">${d ? takes(s.id) : ''}</td><td>${d ? 'P' + Math.max(1, takes(s.id) - 1) : ''}</td><td>${d ? '<span class="pill done">Tourné</span>' : `<button class="btn sm" onclick="shotOk('${s.id}')">Cocher</button>`}</td></tr>`; }).join('')}</tbody></table></div>
   ${done < DAY1.length ? '<button class="btn mt" onclick="shotAll()">Remplir la journée</button>' : ''}`;
 };
 let shotClock = 8 * 60 + 40;
-function shotOk(id) { shotClock += 22; S.shot[id] = `${Math.floor(shotClock / 60)} h ${String(shotClock % 60).padStart(2, '0')}`; log('Scripte', `Plan ${id} tourné, ${TAKES[id]} prises`, 'Tableau de suivi'); rerender(); if (DAY1.every(s => S.shot[s.id]) && !S.done.has('plateau')) { finish('plateau'); toast('La journée 1 est dans la boîte.'); } }
+function shotOk(id) { shotClock += 22; S.shot[id] = `${Math.floor(shotClock / 60)} h ${String(shotClock % 60).padStart(2, '0')}`; log('Scripte', `Plan ${id} tourné, ${takes(id)} prises`, 'Tableau de suivi'); rerender(); if (DAY1.every(s => S.shot[s.id]) && !S.done.has('plateau')) { finish('plateau'); toast('La journée 1 est dans la boîte.'); } }
 async function shotAll() { for (const s of DAY1) { if (S.shot[s.id]) continue; shotOk(s.id); await sleep(120); if (open !== 'plateau') return; } }
 
 /* ---------- 9. Notes de frais ---------- */
@@ -532,7 +540,7 @@ SCENES.tickets = () => {
   return `<p class="lede">Chaque personne qui paie avec la carte de la production reçoit un lien de dépôt. Elle y glisse la photo de son ticket, Encore le lit et le range dans la bonne ligne du budget.</p>
   <div class="cols2"><div><div class="drop" id="drop" onclick="document.getElementById('tf').click()"><input type="file" id="tf" accept="image/*,application/pdf" hidden onchange="ticketFile(this.files[0])"><b>Déposez votre note de frais ici</b><span class="sm mute">Photo ou PDF. Encore lit le montant, la date et le type de dépense.</span></div>
     <button class="btn sm mt2" onclick="ticketDemo()">Utiliser un ticket d'exemple</button>
-    <div class="card mt"><b>Tickets reçus</b><table class="bt mt2">${S.tickets.length ? S.tickets.map(t => `<tr><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${t.m.toFixed(2).replace('.', ',')} €</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
+    <div class="card mt"><b>Tickets reçus</b><table class="bt mt2">${S.tickets.length ? S.tickets.map(t => `<tr><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${t.m.toFixed(2).replace('.', ',')} ${CUR}</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
   <div><div class="card"><b>Lien de dépôt</b><p class="sm mute">Envoyé aux porteurs de la carte de la production.</p><ul class="todo mt2">${['Léa Marchand', 'Karim, régisseur', 'Inès Kader'].map(n => `<li class="on"><i>✓</i><span>${n}</span><small>lien envoyé</small></li>`).join('')}</ul><button class="btn sm mt2" onclick="copyLink()">Copier le lien de dépôt</button></div>
     <div class="card"><b>Suivi du budget, régie</b><div class="row sp mt2 sm"><span>Prévu</span><b>${eur(regie.base)}</b></div><div class="row sp sm"><span>Dépensé</span><b>${eur(spentR)}</b></div><span class="bar wide"><i style="width:${spentR / regie.base * 100}%"></i></span><div class="row sp sm"><span>Restant</span><b>${eur(regie.base - spentR)}</b></div></div></div></div>`;
 };
@@ -540,11 +548,11 @@ async function ticketFile(f) {
   if (!f) return; const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket';
   await sleep(1800); addTicket({n: f.name.replace(/\.[^.]+$/, '').slice(0, 28) || 'Ticket', who: 'Vous', d: 'aujourd’hui', cat: 'Régie', m: 24.5});
 }
-async function ticketDemo() { const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket'; await sleep(1600); addTicket({n: 'Taxi parisien', who: 'Karim', d: '21 janvier, 7 h 12', cat: 'Régie, transports', m: 38}); }
-function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} € rattaché à la ligne Régie`, 'Photo du ticket'); finish('tickets'); rerender(); toast('Ticket lu et rangé dans la ligne Régie.'); }
+async function ticketDemo() { const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket'; await sleep(1600); addTicket({...TICKET}); }
+function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} ${CUR} rattaché à la ligne Régie`, 'Photo du ticket'); finish('tickets'); rerender(); toast('Ticket lu et rangé dans la ligne Régie.'); }
 
 /* ---------- 10. Tri des rushes ---------- */
-const RUSH = [[1, 'Le miroir', 'rush-miroir', 15, 11], [3, "L'escalier", 'rush-escalier', 10, 7], [4, 'Le sac', 'rush-sac', 8, 6]];
+let RUSH = [[1, 'Le miroir', 'rush-miroir', 15, 11], [3, "L'escalier", 'rush-escalier', 10, 7], [4, 'Le sac', 'rush-sac', 8, 6]];
 const NOTE = (k, n) => k === n ? 'Bonne, choisie' : k % 4 === 0 ? 'Flou de point' : k % 3 === 0 ? 'Regard caméra' : k % 5 === 0 ? 'Reflet de l’équipe' : 'Correcte';
 SCENES.rushes = () => `<p class="lede">Le dérush, c'est trier les prises. Chaque plan a été tourné plusieurs fois. Encore range chaque prise sous son plan avec les notes de la scripte, propose la meilleure, puis le monteur assemble les bonnes prises dans l'ordre du storyboard.</p>
   ${RUSH.map(r => { const best = S.take[r[0]] || r[4]; return `<div class="card"><div class="row sp"><span><b>Plan ${r[0]}, ${r[1]}</b><span class="sm mute"> : ${r[3]} prises</span></span><span class="sm">Prise retenue : <b>P${best}</b></span></div><div class="takes mt2">${Array.from({length: r[3]}, (_, k) => k + 1).map(k => `<button class="tk ${k === best ? 'best' : ''} ${NOTE(k, r[4]) !== 'Correcte' && k !== best ? 'ng' : ''}" onclick="S.take[${r[0]}]=${k};rerender()" title="Prise ${k}"><span class="im" style="background-image:url(${IMG(r[2])});background-position:${(k * 37) % 100}% ${(k * 23) % 100}%"></span><b>P${k}</b><small>${k === best ? 'Retenue' : NOTE(k, r[4])}</small></button>`).join('')}</div></div>`; }).join('')}
@@ -553,11 +561,11 @@ SCENES.rushes = () => `<p class="lede">Le dérush, c'est trier les prises. Chaqu
 function monteur() { S.monteur = 1; log('Encore', 'Sélection des prises envoyée au monteur', 'Premiere Pro'); finish('rushes'); rerender(); toast('La sélection est dans le projet de montage.'); }
 
 /* ---------- 11. Retours de la cliente, façon Frame.io ---------- */
-const V1DUR = 45;
-const DEMO_CM = [{t: 2, txt: 'Raccourcis le début.', z: null}, {t: 31, txt: 'Calme le vitrail.', z: {x: 2, y: 20, w: 22, h: 76}}];
+let V1DUR = 45;
+let DEMO_CM = [{t: 2, txt: 'Raccourcis le début.', z: null}, {t: 31, txt: 'Calme le vitrail.', z: {x: 2, y: 20, w: 22, h: 76}}];
 function review(ctx) {
   const t = S.vt || 0;
-  return `<div class="rv"><div class="rvp" id="rvp-${ctx}" onpointerdown="zoneStart(event,'${ctx}')"><img src="${IMG('video-v1')}" alt="" draggable="false">${S.cm.filter(c => c.z).map(c => `<span class="zone ${c.prev ? 'calm' : ''}" style="left:${c.z.x}%;top:${c.z.y}%;width:${c.z.w}%;height:${c.z.h}%">${c.prev ? '<em>Prévisualisation IA</em>' : ''}</span>`).join('')}<span class="zone draw" id="zd-${ctx}" hidden></span>${S.cm.some(c => c.short) ? '<span class="pv">Début raccourci : 9 s ramenées à 5 s</span>' : ''}</div>
+  return `<div class="rv"><div class="rvp" id="rvp-${ctx}" onpointerdown="zoneStart(event,'${ctx}')"><img src="${IMG(V1IMG)}" alt="" draggable="false">${S.cm.filter(c => c.z).map(c => `<span class="zone ${c.prev ? 'calm' : ''}" style="left:${c.z.x}%;top:${c.z.y}%;width:${c.z.w}%;height:${c.z.h}%">${c.prev ? '<em>Prévisualisation IA</em>' : ''}</span>`).join('')}<span class="zone draw" id="zd-${ctx}" hidden></span>${S.cm.some(c => c.short) ? '<span class="pv">Début raccourci : 9 s ramenées à 5 s</span>' : ''}</div>
     <div class="rvtl" onclick="vSeek(event,'${ctx}')"><span class="fill" style="width:${t / V1DUR * 100}%"></span>${S.cm.map((c, i) => `<span class="mk" style="left:${c.t / V1DUR * 100}%" title="${tc(c.t)}">${i + 1}</span>`).join('')}</div>
     <div class="row sp sm"><span>${tc(t)} / ${tc(V1DUR)}</span><span class="mute">Glissez sur l'image pour entourer une zone</span></div>
     <div class="rvin"><span class="ts">${tc(t)}</span><input id="cin-${ctx}" placeholder="Votre commentaire à ${tc(t)}" onkeydown="if(event.key==='Enter')addCm('${ctx}')"><button class="btn dark sm" onclick="addCm('${ctx}')">Commenter</button></div>
@@ -576,7 +584,7 @@ function vSeek(e, ctx) { const r = e.currentTarget.getBoundingClientRect(); S.vt
 async function addCm(ctx, preset) {
   const inp = $('#cin-' + ctx); const txt = preset ? preset.txt : inp.value.trim(); if (!txt) { toast('Écrivez votre commentaire, ou entourez une zone puis écrivez.'); return; }
   const c = preset ? {...preset} : {t: S.vt || 0, txt, z: pendingZ};
-  c.short = /raccourc/i.test(c.txt); pendingZ = null; S.cm.push(c); log('Claire Dumont', `Commentaire à ${tc(c.t)} : ${c.txt}`, 'Revue vidéo'); reRev(ctx);
+  c.short = /raccourc|shorten/i.test(c.txt); pendingZ = null; S.cm.push(c); log('Claire Dumont', `Commentaire à ${tc(c.t)} : ${c.txt}`, 'Revue vidéo'); reRev(ctx);
   await sleep(1400); c.prev = 1; log('Encore', `Prévisualisation du retour à ${tc(c.t)} transmise au monteur`, 'Premiere Pro'); reRev(ctx);
   if (S.cm.length >= 2 && !S.done.has('retours')) { finish('retours'); say('Les retours de Claire sont prévisualisés et transmis au monteur avec leur timecode.', ['Livraison', "go('#/miroir/livraison')"]); }
 }
@@ -585,21 +593,21 @@ async function demoCm(ctx) { for (const c of DEMO_CM) { S.vt = c.t; await addCm(
 SCENES.retours = () => {
   if (!S.monteur) return lock('La première version part chez Claire une fois les prises montées.', 'rushes');
   if (!S.v1) return `<p class="lede">Le monteur a terminé une première version. Envoyez-la à Claire : elle la regarde sur sa page et commente directement sur l'image, à la seconde près.</p>
-    <div class="card v1"><div class="v1i" style="background-image:url(${IMG('video-v1')})"></div><div><b>Montage V1, 45 secondes</b><p class="sm mute">Monté à partir des prises retenues.</p><button class="btn red mt" onclick="S.v1=now();log('Léa Marchand','Première version envoyée à Claire','Gmail');rerender()">Envoyer à la cliente une première version</button></div></div>`;
+    <div class="card v1"><div class="v1i" style="background-image:url(${IMG(V1IMG)})"></div><div><b>Montage V1, ${tc(V1DUR)}</b><p class="sm mute">Monté à partir des prises retenues.</p><button class="btn red mt" onclick="S.v1=now();log('Léa Marchand','Première version envoyée à Claire','Gmail');rerender()">Envoyer à la cliente une première version</button></div></div>`;
   return `<p class="lede">Ci-dessous, la page de revue telle que Claire la voit. Elle commente à un moment précis ou entoure une zone de l'image. Encore en fait aussitôt une prévisualisation, puis la transmet au monteur.</p>
   <div class="row"><span class="chip ok">V1 envoyée à ${S.v1}</span><button class="btn sm" onclick="copyLink()">Copier le lien de Claire</button>${S.cm.length ? '' : '<button class="btn sm dark" onclick="demoCm(\'team\')">Voir les retours de Claire</button>'}</div>
   <div class="prevbar mt">Vue de Claire</div>${review('team')}`;
 };
 
 /* ---------- 12. Livraison ---------- */
-const FMTS = [['16:9', 'Film principal', 'video-v1'], ['9:16', 'Stories et Reels', 'rush-escalier'], ['1:1', 'Fil Instagram', 'rush-sac'], ['4:5', 'Publicité réseaux', 'rush-miroir']];
+let FMTS = [['16:9', 'Film principal', 'video-v1'], ['9:16', 'Stories et Reels', 'rush-escalier'], ['1:1', 'Fil Instagram', 'rush-sac'], ['4:5', 'Publicité réseaux', 'rush-miroir']];
 SCENES.livraison = () => `<p class="lede">Le film validé part chez Claire dans tous les formats demandés. Encore recadre chaque déclinaison à partir du montage final.</p>
   <div class="fmts mt">${FMTS.map(f => { const [w, h] = f[0].split(':'); return `<label class="fmt ${S.fmt[f[0]] ? 'on' : ''}"><input type="checkbox" ${S.fmt[f[0]] ? 'checked' : ''} ${S.liv ? 'disabled' : ''} onchange="S.fmt['${f[0]}']=this.checked;rerender()"><span class="fi" style="aspect-ratio:${w}/${h};background-image:url(${IMG(f[2])})"></span><b>${f[0]}</b><small>${f[1]}</small></label>`; }).join('')}</div>
   <div class="mt">${S.liv ? `<span class="chip ok">✓ Livré à Claire Dumont, ${Object.values(S.fmt).filter(Boolean).length} formats</span>` : '<button class="btn red" onclick="livrer()">Livrer à Claire</button>'}</div>`;
 function livrer() { S.liv = 1; log('Léa Marchand', `Film livré à Claire Dumont en ${Object.keys(S.fmt).filter(k => S.fmt[k]).join(', ')}`, 'Frame.io'); finish('livraison'); confetti(); rerender(); }
 
 /* ---------- 13. Clôture comptable ---------- */
-const SPENT = {materiel: -4600, decors: -250, regie: -1390};
+let SPENT = {materiel: -4600, decors: -250, regie: -1390};
 const STEPS = [['Justificatifs', '118 pièces rattachées au budget'], ['Banque', 'Qonto rapproché, ligne par ligne'], ['Virements', '42 virements préparés, signés par Léa'], ['Dossier comptable', "Envoyé à l'expert-comptable"], ['Marge réelle', 'Calculée et validée']];
 SCENES.compta = () => {
   const rows = BUD.map(c => [c.n, budAmt(c), budAmt(c) + (SPENT[c.id] || 0)]), b = rows.reduce((a, r) => a + r[1], 0), s = rows.reduce((a, r) => a + r[2], 0), tot = budTot();
@@ -707,6 +715,3 @@ function modal(html, cls) { const m = $('#modal'); m.querySelector('.box').class
 function closeModal() { $('#modal').classList.remove('on'); document.body.classList.remove('noscroll'); }
 function confetti() { for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#a3121e', '#c99a4b', '#0b0b0b'][i % 3]; c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
 
-/* ================= Démarrage ================= */
-setSugg('crm'); route();
-setTimeout(() => { $('#intro').classList.add('gone'); say('Bonjour. Le Miroir, pour Maison Valcourt, a besoin de vous : le premier appel avec Claire Dumont commence.', ['Ouvrir l’appel', "go('#/miroir/appel')"]); }, 1600);

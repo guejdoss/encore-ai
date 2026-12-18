@@ -1,0 +1,166 @@
+/* encore.ai : deux projets démo complets, Le Miroir et Healthcare that remembers (Assort Health). */
+const VARS = ['SHOTS', 'SHOTLIST', 'PDT', 'BUD', 'CALL', 'CALLDUR', 'CHAPS', 'FACTS', 'NOTES', 'BUILD', 'LIGHTS', 'CREW', 'LOUEURS', 'RUSH', 'DEMO_CM', 'FMTS', 'SPENT', 'V1DUR', 'TAKES', 'AV', 'MARGE', 'MARGIN', 'CUR', 'AUDIO_SRC', 'V1IMG', 'PROMPT', 'MAILSUBJ', 'TICKET', 'RECAP', 'SCEN', 'BUDNOTE', 'mailTxt'];
+const DATA = {miroir: {}};
+VARS.forEach(k => { DATA.miroir[k] = eval(k); });
+DATA.miroir.MAP = [];
+
+const L = (n, c) => [n, c];
+const A = {
+  CUR: '$', AUDIO_SRC: 'audio/appel-assort.mp3', V1IMG: 'as-7', V1DUR: 132, MARGE: 0, MARGIN: ht => 55000,
+  PROMPT: 'in a modern American healthcare setting, natural light',
+  MAILSUBJ: 'Healthcare that remembers, Facteur Humain: equipment quote',
+  TICKET: {n: 'Uber', who: 'Karim', d: '14 juillet, 6 h 40', cat: 'Régie, transports', m: 38},
+  AV: {Jordan: ['JL', '#8a63c9'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a3121e'], Vous: ['V', '#555']},
+  SHOTS: [
+    ['as-1', 'La patiente en attente', 'Une jeune femme attend au téléphone près de la fenêtre. La musique d’attente tourne en boucle.', '', 'a young woman with locs on the phone by a window with blinds, waiting on hold'],
+    ['as-2', "La musique d'attente", 'Son bureau, le téléphone en haut-parleur, le compteur d’attente qui défile.', '', 'a desk with a laptop and a phone on speaker, seen over the shoulder of a woman'],
+    ['as-3', 'Il répète son histoire', 'Un homme âgé raconte son genou pour la troisième fois.', '', 'an older man in a suit talking on a phone, tired'],
+    ['as-4', 'Le quartier', 'La rue calme d’un quartier résidentiel.', '', 'a quiet residential street with small houses and parked cars'],
+    ['as-5', "L'accueil débordé", 'L’accueillante de la clinique, les papiers, le fax qui ne s’arrête pas.', '', 'an overwhelmed clinic receptionist holding papers at a front desk'],
+    ['as-6', 'Les post-it', 'Des dizaines de post-it collés sur les écrans de l’accueil.', '', 'computer monitors covered with sticky notes at a clinic front desk'],
+    ['as-7', "La salle d'attente", 'Une femme seule dans la salle d’attente. L’accueil est fermé.', '', 'a woman sitting alone on chairs in an empty waiting room with wood panels'],
+    ['as-8', 'La mère inquiète', 'Une mère et sa fille : le rendez-vous chez le pédiatre attend depuis septembre.', '', 'a mother holding her young daughter at home, worried'],
+    ['as-9', 'Le rappel', 'Un père et son fils en salle d’attente. Le téléphone sonne enfin.', '', 'an older father and his adult son sitting in a waiting room'],
+    ['as-10', 'La joie', 'Un enfant qui rit dans le jardin.', '', 'a laughing toddler outdoors in a garden'],
+    ['as-11', 'Le rendez-vous', 'La médecin sourit à sa patiente.', '', 'a doctor smiling at a patient across a desk'],
+    ['as-12', "Toute l'équipe", "Toute l'équipe réunie devant le siège. Le logo apparaît : Healthcare that remembers.", '', 'a large group of people standing together in front of an office building']
+  ],
+  SHOTLIST: {
+    1: [['A', 'Plan rapproché', 'Fixe, 50 mm', 'Elle attend au téléphone, près de la fenêtre'], ['B', 'Gros plan', 'Épaule, 85 mm', 'Son regard qui se lasse']],
+    2: [['A', 'Plan moyen', 'Fixe, 35 mm', 'Le bureau, le téléphone en haut-parleur'], ['B', 'Insert', 'Fixe, 100 mm macro', 'L’écran : 12 min d’attente']],
+    4: [['A', 'Plan large', 'Fixe, 24 mm', 'La rue du quartier, maisons basses']],
+    3: [['A', 'Plan rapproché', 'Fixe, 50 mm', 'Il raconte son genou pour la troisième fois'], ['B', 'Insert', 'Fixe, 85 mm', 'La main sur le téléphone']],
+    5: [['A', 'Plan moyen', 'Steadicam, 35 mm', 'L’accueillante, les papiers, le fax'], ['B', 'Gros plan', 'Fixe, 85 mm', 'Le fax qui ne s’arrête pas']],
+    6: [['A', 'Insert', 'Glissière, 50 mm', 'Les post-it sur les écrans']],
+    7: [['A', 'Plan large', 'Fixe, 32 mm', 'Seule dans la salle d’attente vide']],
+    9: [['A', 'Plan moyen', 'Fixe, 35 mm', 'Père et fils, le téléphone sonne enfin'], ['B', 'Gros plan', 'Fixe, 85 mm', 'Le sourire du père']],
+    8: [['A', 'Plan rapproché', 'Épaule, 50 mm', 'La mère, sa fille dans les bras'], ['B', 'Contrechamp', 'Fixe, 85 mm', 'La fille qui regarde sa mère']],
+    11: [['A', 'Champ-contrechamp', 'Fixe, 50 mm', 'La médecin sourit à sa patiente']],
+    10: [['A', 'Plan moyen', 'Épaule, 35 mm', 'L’enfant qui rit dans le jardin'], ['B', 'Plan large', 'Fixe, 50 mm', 'La famille en fin d’après-midi']],
+    12: [['A', 'Plan large', 'Drone, 24 mm', 'Toute l’équipe devant le siège'], ['B', 'Plan large', 'Fixe, 32 mm', 'Le logo et la phrase de fin']]
+  },
+  PDT: [
+    {j: 'Jour 1, mardi 14 juillet', rows: [['6 h 30', 'Prêt à tourner, café', 0], ['7 h 00', 'Appartement, Mission District', [1, 2], 'Lumière douce du matin par les stores'], ['11 h 00', 'Rue du quartier', [4], 'Autorisation de tournage jusqu’à 13 h'], ['13 h 00', 'Déjeuner', 0], ['14 h 30', 'Maison du patient', [3], 'Intérieur jour'], ['18 h 30', 'Fin de journée', 0]]},
+    {j: 'Jour 2, mercredi 15 juillet', rows: [['7 h 00', 'Prêt à tourner', 0], ['7 h 30', 'Clinique, accueil', [5, 6], 'Avant l’ouverture au public'], ['11 h 00', 'Clinique, salle d’attente', [7, 9], '8 vrais patients en figuration'], ['13 h 00', 'Déjeuner', 0], ['14 h 00', 'Clinique, cabinet et domicile', [8, 11], 'Vrais soignants'], ['19 h 00', 'Fin de journée', 0]]},
+    {j: 'Jour 3, jeudi 16 juillet', rows: [['8 h 00', 'Prêt à tourner', 0], ['9 h 00', 'Jardin familial', [10], 'Lumière naturelle'], ['13 h 00', 'Déjeuner', 0], ['15 h 00', 'Parvis du siège d’Assort Health', [12], 'Toute l’équipe réunie, 120 personnes'], ['18 h 00', 'Fin de tournage', 0]]}
+  ],
+  BUD: [
+    {id: 'equipe', n: 'Équipe technique', src: 'Grilles de salaires de San Francisco, usages des tournages publicitaires', l: [['Directrice de la photographie, Inès', 6, 2500], ['1er assistant caméra', 6, 900], ['Chef électricien, Sami', 5, 1100], ['Chef machiniste, Tom', 5, 1000], ['Électriciens, 2 personnes', 8, 700], ['Machinistes, 2 personnes', 8, 650], ['Scripte', 4, 800], ['Cheffe décoratrice, Marion', 6, 1200], ['Coiffure et maquillage, Nadia', 4, 750], ['Costumière, Julie', 4, 700], ['Charges sociales', 1, 4100]]},
+    {id: 'materiel', n: 'Matériel caméra, machinerie, lumière', src: 'Tarifs publics des loueurs, avant négociation', l: [['Caméra Alexa Mini LF', 4, 3200], ['Série d’optiques, 6 focales', 4, 1800], ['Machinerie et steadicam', 4, 1500], ['Lumière, LED et HMI', 4, 2200], ['Camion équipé', 4, 800]]},
+    {id: 'casting', n: 'Casting et droits', src: 'Usages du marché américain', l: [['Directrice de casting', 1, 6000], ['Vrais soignants et patients, défraiement', 18, 1000], ['Droits d’image, un an', 1, 10000]]},
+    {id: 'lieux', n: 'Lieux de tournage', src: 'Tarifs des lieux et permis de la ville', l: [['Clinique, par jour', 2, 6500], ['Appartement et maisons', 1, 5500], ['Permis de tournage dans la rue', 1, 3500], ['Parvis du siège, permis et sécurité', 1, 4000]]},
+    {id: 'regie', n: 'Régie, voyages, hébergement', src: 'Matrice de prix de la production', l: [['Vols Paris – San Francisco', 14, 650], ['Hôtel, nuits', 40, 240], ['Indemnités journalières', 56, 75], ['Repas sur le plateau, par jour', 4, 2200], ['Vans de régie, par jour', 8, 450], ['Imprévus de régie', 1, 5700]]},
+    {id: 'post', n: 'Post-production', src: 'Tarifs des prestataires habituels', l: [['Monteur, par jour', 15, 900], ['Salle de montage, par jour', 15, 300], ['Étalonnage, par jour', 4, 3000], ['Sound design et mixage', 1, 9000], ['Musique, droits', 1, 15000], ['Logo animé et graphisme', 1, 4000]]},
+    {id: 'decl', n: 'Déclinaisons réseaux', src: 'Tarifs des prestataires habituels', l: [['Versions 30 s, 15 s et 6 s', 6, 1500], ['Sous-titres anglais et espagnol', 1, 2000], ['Masters et livrables', 1, 3000]]},
+    {id: 'real', n: 'Réalisation et production', src: 'Contrat type et frais de structure', l: [['Réalisateur, Hugo, forfait', 1, 15000], ['Productrice exécutive, par jour', 8, 1000], ['Assurance production', 1, 4000]]}
+  ],
+  CALL: [
+    ['Léa', 0.6, 8.2, "Hi Jordan, thanks for making the time. Hugo is with me, he'll direct the film. We're recording this call for our notes, is that okay?"],
+    ['Jordan', 9.3, 2.5, 'Sure, no problem at all.'],
+    ['Jordan', 12.3, 10.2, "So, we're launching our brand campaign on September first. We want a two minute manifesto film, plus short cutdowns for social."],
+    ['Jordan', 23.0, 11.0, 'The idea is simple: healthcare that remembers. Patients stuck on hold, front desks overwhelmed, and our AI agent that finally picks up, and never forgets.'],
+    ['Hugo', 34.5, 5.8, 'So real people, real moments, not a product demo. Do you see actors, or real clinic staff?'],
+    ['Jordan', 40.8, 7.7, "Real staff, if we can. And we'd love to end on our whole team, all together, outside the office."],
+    ['Léa', 49.0, 2.7, 'Love that. What budget do you have in mind?'],
+    ['Jordan', 52.2, 3.5, 'Around three hundred thousand dollars for production.'],
+    ['Léa', 56.1, 4.1, "We'll send a detailed budget, line by line, with our margin on top."],
+    ['Jordan', 60.8, 4.0, 'Perfect. Could we see a storyboard this week?'],
+    ['Hugo', 65.2, 0.9, "You'll have it tomorrow."],
+    ['Jordan', 66.7, 2.1, 'Amazing, thank you both.']
+  ],
+  CALLDUR: 69.7,
+  CHAPS: [[0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [12.3, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [23.0, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [34.5, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [49.0, 'Le budget', 'Environ 300 000 $ de production'], [60.8, 'La suite', 'Storyboard attendu dès demain']],
+  FACTS: [['sortie', 'Lancement le 1er septembre', 22.5], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 22.5], ['objet', 'Idée : « Healthcare that remembers »', 34.0], ['support', 'De vrais soignants, pas de comédiens', 48.5], ['budget', 'Budget : environ 300 000 $', 55.7]],
+  NOTES: [[34.0, 'Pas de démo produit : des moments vrais.'], [55.7, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
+  BUILD: [[22.5, [], []], [34.0, [1, 2, 5, 7], []], [40.3, [3, 8], ['casting']], [48.5, [12], ['lieux']], [55.7, [4, 6], ['equipe', 'materiel', 'regie']], [60.2, [9, 10], ['post', 'decl', 'real']], [66.0, [11], []]],
+  LIGHTS: [['recap', 'Récap', null], ['scenario', 'Scénario', ['Les lieux de tournage n’ont pas été évoqués pendant l’appel.', 'Encore propose San Francisco : un appartement, une clinique, un jardin et le parvis du siège.', 'Valider la proposition']], ['story', 'Storyboard', null], ['budget', 'Budget', ['Le nombre de jours de tournage n’a pas été donné.', 'Encore a compté trois jours de tournage, d’après les 12 plans et les lieux.', 'Valider trois jours']]],
+  RECAP: ['Campagne de marque, lancement le 1er septembre.', 'Un film manifeste de 2 minutes, et des déclinaisons courtes pour les réseaux.', 'Idée : « Healthcare that remembers ». Les patients en attente, les accueils débordés, et l’agent d’Assort qui répond et n’oublie rien.', 'De vrais soignants plutôt que des comédiens. Fin sur toute l’équipe réunie devant le siège.', 'Budget de production d’environ 300 000 $, notre marge de 55 000 $ en plus.', 'Storyboard attendu dès demain.'],
+  SCEN: 'Une jeune femme attend au téléphone, la même musique d’attente tourne en boucle. Un homme âgé raconte son genou pour la troisième fois. À la clinique, l’accueillante croule sous les papiers, les post-it couvrent les écrans, le fax ne s’arrête pas. Une mère n’a pas pu prendre rendez-vous chez le pédiatre depuis septembre. Puis une voix calme répond : l’agent d’Assort rappelle, se souvient de tout et propose jeudi. Un enfant rit dans un jardin, une médecin sourit à sa patiente. Dernier plan : toute l’équipe d’Assort réunie devant le siège. « Healthcare that remembers. »',
+  BUDNOTE: () => 'Budget de production annoncé par Jordan : 300 000 $. Notre marge de 55 000 $ s’ajoute, comme convenu.',
+  CREW: [
+    ['ines', 'Inès Kader', 'Cheffe opératrice', '#4f78c4', [['7 h 00', 'Appartement', 'Alexa Mini LF, optiques 35, 50 et 85 mm'], ['7 h 30', 'Clinique', 'Steadicam pour l’accueil, moniteur client'], ['15 h 00', 'Siège', 'Drone et 24 mm pour le plan d’équipe']], 1],
+    ['tom', 'Tom Leroy', 'Chef machiniste', '#4f9a72', [['6 h 30', 'Appartement', 'Stores occultants, cubes'], ['7 h 30', 'Clinique', 'Steadicam, gilet et bras'], ['15 h 00', 'Siège', 'Praticable pour la hauteur']], 0],
+    ['sami', 'Sami Chérif', 'Chef électricien', '#d06a3c', [['6 h 30', 'Appartement', '2 panneaux LED derrière les stores'], ['11 h 00', 'Salle d’attente', 'Néons de la clinique remplacés par des LED'], ['15 h 00', 'Siège', 'Réflecteurs, lumière naturelle']], 0],
+    ['marion', 'Marion Petit', 'Cheffe décoratrice', '#c99a4b', [['6 h 00', 'Appartement', 'Bureau, téléphone, plantes'], ['7 h 00', 'Clinique', 'Post-it sur les écrans, dossiers, fax']], 0],
+    ['julie', 'Julie Morel', 'Costumière', '#8a63c9', [['6 h 30', 'Loges', 'Tenues des patients, couleurs chaudes']], 0],
+    ['nadia', 'Nadia Benali', 'Coiffure et maquillage', '#b04a7a', [['6 h 30', 'Loges', 'Maquillage très naturel pour les vrais soignants']], 0]
+  ],
+  LOUEURS: [['A', 'Mike', 'San Francisco', 3800, 'Essais caméra sur place'], ['B', 'Jen', 'Oakland', 2400, 'Livraison incluse'], ['C', 'Carlos', 'Los Angeles', 3100, 'Transport en plus']],
+  RUSH: [[1, 'La patiente en attente', 'as-1', 12, 9], [5, "L'accueil débordé", 'as-5', 9, 6], [12, "Toute l'équipe", 'as-12', 6, 4]],
+  DEMO_CM: [{t: 4, txt: 'Shorten the hold music at the start.', z: null}, {t: 58, txt: 'Make the waiting room feel warmer.', z: {x: 4, y: 12, w: 46, h: 76}}],
+  FMTS: [['16:9', 'Film manifeste, 2 min', 'as-12'], ['9:16', 'Stories et Reels', 'as-1'], ['1:1', 'Fil des réseaux', 'as-10'], ['4:5', 'Publicité réseaux', 'as-7']],
+  SPENT: {materiel: -3800, lieux: -1200, regie: -2600},
+  TAKES: {},
+  mailTxt: l => `Hi ${l[1]},\n\nFacteur Humain is producing "Healthcare that remembers", a two minute brand film for Assort Health, directed by Hugo Berthier.\nWe shoot from Tuesday July 14 to Thursday July 16 in San Francisco. Pick-up on July 13 in the evening, return on July 17 in the morning.\n\nPlease find our equipment list below. Could you send us your best quote by Friday?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} day${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nThanks a lot,\nLéa Marchand, producer`
+};
+A.BUD.forEach(c => { c.base = c.l.reduce((a, x) => a + x[1] * x[2], 0); });
+A.MAP = [
+  ['Un film publicitaire de 45 secondes autour d\'un miroir, sortie le 4 mars.', 'Un film manifeste de 2 minutes et ses déclinaisons, lancement le 1er septembre.'],
+  ['Un film de 45 secondes, sortie le 4 mars', 'Un film manifeste de 2 minutes, lancement le 1er septembre'],
+  ['Un objet, le miroir, tourné en pellicule 16 mm', 'De vrais soignants, pas de comédiens'],
+  ['commence le storyboard et le budget.</p>', 'commence le storyboard et le budget. L’appel se passe en anglais : Encore transcrit en anglais et prend ses notes en français.</p>'],
+  ['Claire Dumont', 'Jordan Lee'], ['Claire', 'Jordan'], ['CD</span>', 'JL</span>'], ['data-v="Claire"', 'data-v="Jordan"'],
+  ['Maison Valcourt', 'Assort Health'], ['prod-le-miroir', 'prod-assort'], ['#/miroir', '#/assort'],
+  ['du Miroir', 'du film'], ['Le Miroir', 'Healthcare that remembers'],
+  ['21 et 22 janvier', '14 au 16 juillet'], ['4 mars', '1er septembre'],
+  ['Hôtel particulier, Paris 7e', 'San Francisco, 5 lieux'], ['8 h 41', '6 h 02'], ['17 h 28', '20 h 33'],
+  ['Directrice de la marque', 'Responsable de la marque'], ['Le plan 9 peut être plus lumineux ?', 'Le plan 7 peut être plus chaleureux ?'], ['sur le plan 9', 'sur le plan 7']
+];
+DATA.assort = A;
+const T = s => { const m = (DATA[S.film] || {}).MAP || []; if (!m.length || typeof s !== 'string') return s; return m.reduce((a, [x, y]) => a.split(x).join(y), s); };
+
+/* Changer de projet */
+const AUD = {};
+function loadFilm(id) {
+  if (!DATA[id]) return;
+  if (S && S.film === id) return;
+  if (audio) audio.pause();
+  VARS.forEach(k => { const v = DATA[id][k]; eval(`${k} = v`); });
+  MAT = BUD.find(c => c.id === 'materiel');
+  DAY1 = PDT[0].rows.filter(r => Array.isArray(r[2])).flatMap(r => r[2].flatMap(n => (SHOTLIST[n] || []).map(x => ({id: n + x[0], n, dec: r[1], h: r[0], v: x[1]}))));
+  if (!ST[id]) { ST[id] = fresh(); ST[id].film = id; if (id === 'assort') ST[id].journal = [['09:02', 'Encore', 'Projet « Healthcare that remembers » ouvert à partir du mail d’Assort Health', 'Gmail'], ['09:15', 'Léa Marchand', 'Appel de brief planifié avec Jordan Lee', 'Agenda'], ['09:16', 'Encore', "L'enregistrement est annoncé aux participants", 'Règle']]; }
+  S = ST[id]; audio = AUD[id] || null; agLog = null; crewSel = 'ines'; pdtHi = 0;
+  if (id === 'assort') genStoryboard();
+}
+
+/* Les textes s'adaptent au projet ouvert */
+Object.keys(SCENES).forEach(k => { const f = SCENES[k]; SCENES[k] = () => T(f()); });
+['overview', 'modal', 'toast', 'buildClient', 'buildAgent'].forEach(n => {
+  const f = window[n];
+  if (n === 'overview') window.overview = (...a) => T(f(...a));
+  else if (n === 'modal') window.modal = (h, c) => f(T(h), c);
+  else if (n === 'toast') window.toast = t => f(T(t));
+  else window[n] = (...a) => { f(...a); const el = $(n === 'buildClient' ? '#cspace' : '#agentv'); el.innerHTML = T(el.innerHTML); };
+});
+{ const f = log; window.log = (w, a, s) => f(T(w), T(a), s); }
+{ const f = say; window.say = (t, b) => f(view === 'film' || /client|agent/.test(location.hash) ? T(t) : t, b && (view === 'film' ? [T(b[0]), T(b[1])] : b)); }
+{ const f = buildProject; window.buildProject = sid => { f(sid); const c = $('#stage .crumbs'); if (c) c.innerHTML = T(c.innerHTML); }; }
+
+/* Storyboard Assort : images générées par l'IA, gardées dans le navigateur */
+let genOn = false;
+async function genStoryboard() {
+  for (const s of A.SHOTS) { const k = 'enc1-' + s[0], v = localStorage.getItem(k); if (v && !GEN[s[0]]) setGen(s[0], v); }
+  if (genOn) return; genOn = true;
+  for (const s of A.SHOTS) {
+    if (GEN[s[0]]) continue;
+    try {
+      const r = await fetch(RELAIS + '/image', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({prompt: `Grey 3D clay render storyboard frame, smooth faceless mannequin figures, untextured matte grey materials, minimalist previz set, soft studio light, wide 16:10 composition: ${s[4]}, ${A.PROMPT}`})});
+      const d = await r.json(); if (!r.ok || !d.image) break;
+      const small = await shrink(d.image);
+      try { localStorage.setItem('enc1-' + s[0], small); } catch (e) {}
+      setGen(s[0], small);
+    } catch (e) { break; }
+  }
+  genOn = false;
+}
+function shrink(src) { return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 480; c.height = 300; const x = c.getContext('2d'); const k = Math.max(480 / im.width, 300 / im.height), w = im.width * k, h = im.height * k; x.filter = 'grayscale(1)'; x.drawImage(im, (480 - w) / 2, (300 - h) / 2, w, h); res(c.toDataURL('image/jpeg', .72)); }; im.onerror = () => res(src); im.src = src; }); }
+function setGen(n, data) {
+  const old = `img/${n}.svg`; GEN[n] = data;
+  $$(`[style*="${old}"]`).forEach(e => { e.style.backgroundImage = `url(${data})`; });
+  $$(`img[src="${old}"]`).forEach(e => { e.src = data; });
+}
+
+/* Démarrage */
+S.film = 'miroir';
+setSugg('crm'); route();
+setTimeout(() => { $('#intro').classList.add('gone'); say('Bonjour. Deux projets ont besoin de vous : Le Miroir pour Maison Valcourt, et Healthcare that remembers pour Assort Health. Le premier appel commence.', ['Ouvrir l’appel Assort Health', "go('#/assort/appel')"]); }, 1600);
