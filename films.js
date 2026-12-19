@@ -8,7 +8,7 @@ const L = (n, c) => [n, c];
 const A = {
   CUR: '$', AUDIO_SRC: 'audio/appel-assort.mp3', V1IMG: 'as-7', V1DUR: 132, MARGE: 0, MARGIN: ht => 55000,
   PROMPT: 'in a modern American healthcare setting, natural light',
-  MAILSUBJ: 'Healthcare that remembers, Facteur Humain: equipment quote',
+  MAILSUBJ: 'Healthcare that remembers, Facteur Humain : demande de devis matériel',
   TICKET: {n: 'Uber', who: 'Karim', d: '14 juillet, 6 h 40', cat: 'Régie, transports', m: 38},
   AV: {Jordan: ['JL', '#8a63c9'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a3121e'], Vous: ['V', '#555']},
   SHOTS: [
@@ -55,24 +55,24 @@ const A = {
     {id: 'real', n: 'Réalisation et production', src: 'Contrat type et frais de structure', l: [['Réalisateur, Hugo, forfait', 1, 15000], ['Productrice exécutive, par jour', 8, 1000], ['Assurance production', 1, 4000]]}
   ],
   CALL: [
-    ['Léa', 0.6, 8.2, "Hi Jordan, thanks for making the time. Hugo is with me, he'll direct the film. We're recording this call for our notes, is that okay?"],
-    ['Jordan', 9.3, 2.5, 'Sure, no problem at all.'],
-    ['Jordan', 12.3, 10.2, "So, we're launching our brand campaign on September first. We want a two minute manifesto film, plus short cutdowns for social."],
-    ['Jordan', 23.0, 11.0, 'The idea is simple: healthcare that remembers. Patients stuck on hold, front desks overwhelmed, and our AI agent that finally picks up, and never forgets.'],
-    ['Hugo', 34.5, 5.8, 'So real people, real moments, not a product demo. Do you see actors, or real clinic staff?'],
-    ['Jordan', 40.8, 7.7, "Real staff, if we can. And we'd love to end on our whole team, all together, outside the office."],
-    ['Léa', 49.0, 2.7, 'Love that. What budget do you have in mind?'],
-    ['Jordan', 52.2, 3.5, 'Around three hundred thousand dollars for production.'],
-    ['Léa', 56.1, 4.1, "We'll send a detailed budget, line by line, with our margin on top."],
-    ['Jordan', 60.8, 4.0, 'Perfect. Could we see a storyboard this week?'],
-    ['Hugo', 65.2, 0.9, "You'll have it tomorrow."],
-    ['Jordan', 66.7, 2.1, 'Amazing, thank you both.']
+    ['Léa', 0.6, 10.25, "Bonjour Jordan, merci de prendre le temps. Hugo est avec moi, c'est lui qui réalisera le film. On enregistre l'appel pour nos notes, ça vous va ?"],
+    ['Jordan', 11.35, 2.38, "Oui, bien sûr, aucun problème."],
+    ['Jordan', 14.23, 8.74, "Alors, on lance notre campagne de marque le premier septembre. On voudrait un film manifeste de deux minutes, et des versions courtes pour les réseaux."],
+    ['Jordan', 23.47, 10.14, "L'idée est simple : une santé qui se souvient. Des patients en attente au téléphone, des accueils débordés, et notre agent IA qui répond enfin, et qui n'oublie jamais."],
+    ['Hugo', 34.11, 7.29, "Donc de vraies personnes, de vrais moments, pas une démo produit. Vous voyez des comédiens, ou de vrais soignants ?"],
+    ['Jordan', 41.9, 6.35, "De vrais soignants, si possible. Et on aimerait finir sur toute notre équipe, réunie devant nos bureaux."],
+    ['Léa', 48.74, 3.32, "Très bien. Vous avez un budget en tête ?"],
+    ['Jordan', 52.56, 2.9, "Environ trois cent mille dollars pour la production."],
+    ['Léa', 55.96, 4.78, "On vous envoie un budget détaillé, ligne par ligne, avec notre marge en plus."],
+    ['Jordan', 61.24, 3.43, "Parfait. On pourrait voir un storyboard cette semaine ?"],
+    ['Hugo', 65.17, 1.19, "Vous l'aurez demain."],
+    ['Jordan', 66.86, 2.14, "Super, merci à tous les deux."]
   ],
-  CALLDUR: 69.7,
-  CHAPS: [[0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [12.3, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [23.0, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [34.5, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [49.0, 'Le budget', 'Environ 300 000 $ de production'], [60.8, 'La suite', 'Storyboard attendu dès demain']],
-  FACTS: [['sortie', 'Lancement le 1er septembre', 22.5], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 22.5], ['objet', 'Idée : « Healthcare that remembers »', 34.0], ['support', 'De vrais soignants, pas de comédiens', 48.5], ['budget', 'Budget : environ 300 000 $', 55.7]],
-  NOTES: [[34.0, 'Pas de démo produit : des moments vrais.'], [55.7, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
-  BUILD: [[22.5, [], []], [34.0, [1, 2, 5, 7], []], [40.3, [3, 8], ['casting']], [48.5, [12], ['lieux']], [55.7, [4, 6], ['equipe', 'materiel', 'regie']], [60.2, [9, 10], ['post', 'decl', 'real']], [66.0, [11], []]],
+  CALLDUR: 69.85,
+  CHAPS: [[0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [14.2, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [23.5, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [34.1, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [48.7, 'Le budget', 'Environ 300 000 $ de production'], [61.2, 'La suite', 'Storyboard attendu dès demain']],
+  FACTS: [['sortie', 'Lancement le 1er septembre', 23.0], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 23.0], ['objet', 'Idée : « Healthcare that remembers »', 33.6], ['support', 'De vrais soignants, pas de comédiens', 48.3], ['budget', 'Budget : environ 300 000 $', 55.5]],
+  NOTES: [[33.6, 'Pas de démo produit : des moments vrais.'], [55.5, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
+  BUILD: [[23.0, [], []], [33.6, [1, 2, 5, 7], []], [41.4, [3, 8], ['casting']], [48.3, [12], ['lieux']], [55.5, [4, 6], ['equipe', 'materiel', 'regie']], [60.7, [9, 10], ['post', 'decl', 'real']], [66.3, [11], []]],
   LIGHTS: [['recap', 'Récap', null], ['scenario', 'Scénario', ['Les lieux de tournage n’ont pas été évoqués pendant l’appel.', 'Encore propose San Francisco : un appartement, une clinique, un jardin et le parvis du siège.', 'Valider la proposition']], ['story', 'Storyboard', null], ['budget', 'Budget', ['Le nombre de jours de tournage n’a pas été donné.', 'Encore a compté trois jours de tournage, d’après les 12 plans et les lieux.', 'Valider trois jours']]],
   RECAP: ['Campagne de marque, lancement le 1er septembre.', 'Un film manifeste de 2 minutes, et des déclinaisons courtes pour les réseaux.', 'Idée : « Healthcare that remembers ». Les patients en attente, les accueils débordés, et l’agent d’Assort qui répond et n’oublie rien.', 'De vrais soignants plutôt que des comédiens. Fin sur toute l’équipe réunie devant le siège.', 'Budget de production d’environ 300 000 $, notre marge de 55 000 $ en plus.', 'Storyboard attendu dès demain.'],
   SCEN: 'Une jeune femme attend au téléphone, la même musique d’attente tourne en boucle. Un homme âgé raconte son genou pour la troisième fois. À la clinique, l’accueillante croule sous les papiers, les post-it couvrent les écrans, le fax ne s’arrête pas. Une mère n’a pas pu prendre rendez-vous chez le pédiatre depuis septembre. Puis une voix calme répond : l’agent d’Assort rappelle, se souvient de tout et propose jeudi. Un enfant rit dans un jardin, une médecin sourit à sa patiente. Dernier plan : toute l’équipe d’Assort réunie devant le siège. « Healthcare that remembers. »',
@@ -87,19 +87,19 @@ const A = {
   ],
   LOUEURS: [['A', 'Mike', 'San Francisco', 3800, 'Essais caméra sur place'], ['B', 'Jen', 'Oakland', 2400, 'Livraison incluse'], ['C', 'Carlos', 'Los Angeles', 3100, 'Transport en plus']],
   RUSH: [[1, 'La patiente en attente', 'as-1', 12, 9], [5, "L'accueil débordé", 'as-5', 9, 6], [12, "Toute l'équipe", 'as-12', 6, 4]],
-  DEMO_CM: [{t: 4, txt: 'Shorten the hold music at the start.', z: null}, {t: 58, txt: 'Make the waiting room feel warmer.', z: {x: 4, y: 12, w: 46, h: 76}}],
+  DEMO_CM: [{t: 4, txt: 'Raccourcis la musique d’attente au début.', z: null}, {t: 58, txt: 'Rends la salle d’attente plus chaleureuse.', z: {x: 4, y: 12, w: 46, h: 76}}],
   FMTS: [['16:9', 'Film manifeste, 2 min', 'as-12'], ['9:16', 'Stories et Reels', 'as-1'], ['1:1', 'Fil des réseaux', 'as-10'], ['4:5', 'Publicité réseaux', 'as-7']],
   SPENT: {materiel: -3800, lieux: -1200, regie: -2600},
   TAKES: {},
-  mailTxt: l => `Hi ${l[1]},\n\nFacteur Humain is producing "Healthcare that remembers", a two minute brand film for Assort Health, directed by Hugo Berthier.\nWe shoot from Tuesday July 14 to Thursday July 16 in San Francisco. Pick-up on July 13 in the evening, return on July 17 in the morning.\n\nPlease find our equipment list below. Could you send us your best quote by Friday?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} day${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nThanks a lot,\nLéa Marchand, producer`
+  mailTxt: l => `Bonjour ${l[1]},\n\nFacteur Humain produit « Healthcare that remembers », un film de marque de 2 minutes pour Assort Health, réalisé par Hugo Berthier.\nNous tournons du mardi 14 au jeudi 16 juillet à San Francisco. Enlèvement le 13 juillet au soir, retour le 17 juillet au matin.\n\nVoici notre liste de matériel. Pourriez-vous nous envoyer votre meilleur devis d'ici vendredi ?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} jour${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nMerci beaucoup,\nLéa Marchand, productrice`
 };
 A.BUD.forEach(c => { c.base = c.l.reduce((a, x) => a + x[1] * x[2], 0); });
 A.MAP = [
   ['Un film publicitaire de 45 secondes autour d\'un miroir, sortie le 4 mars.', 'Un film manifeste de 2 minutes et ses déclinaisons, lancement le 1er septembre.'],
   ['Un film de 45 secondes, sortie le 4 mars', 'Un film manifeste de 2 minutes, lancement le 1er septembre'],
   ['Un objet, le miroir, tourné en pellicule 16 mm', 'De vrais soignants, pas de comédiens'],
-  ['commence le storyboard et le budget.</p>', 'commence le storyboard et le budget. L’appel se passe en anglais : Encore transcrit en anglais et prend ses notes en français.</p>'],
-  ['Claire Dumont', 'Jordan Lee'], ['Claire', 'Jordan'], ['CD</span>', 'JL</span>'], ['data-v="Claire"', 'data-v="Jordan"'],
+  ['commence le storyboard et le budget.</p>', 'commence le storyboard et le budget.</p>'],
+  ['Claire Dumont', 'Jordan Lee'], ['Claire', 'Jordan'], ['CD</span>', 'JL</span>'], ['>CL</span>', '>JL</span>'], ['data-v="Claire"', 'data-v="Jordan"'],
   ['Maison Valcourt', 'Assort Health'], ['prod-le-miroir', 'prod-assort'], ['#/miroir', '#/assort'],
   ['du Miroir', 'du film'], ['Le Miroir', 'Healthcare that remembers'],
   ['21 et 22 janvier', '14 au 16 juillet'], ['4 mars', '1er septembre'],
@@ -152,6 +152,7 @@ async function genStoryboard() {
     } catch (e) { break; }
   }
   genOn = false;
+  if (A.SHOTS.some(s => !GEN[s[0]]) && (genStoryboard.n = (genStoryboard.n || 0) + 1) < 3) setTimeout(genStoryboard, 6000);
 }
 function shrink(src) { return new Promise(res => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = 480; c.height = 300; const x = c.getContext('2d'); const k = Math.max(480 / im.width, 300 / im.height), w = im.width * k, h = im.height * k; x.filter = 'grayscale(1)'; x.drawImage(im, (480 - w) / 2, (300 - h) / 2, w, h); res(c.toDataURL('image/jpeg', .72)); }; im.onerror = () => res(src); im.src = src; }); }
 function setGen(n, data) {
@@ -162,5 +163,7 @@ function setGen(n, data) {
 
 /* Démarrage */
 S.film = 'miroir';
+for (const s of A.SHOTS) { const v = localStorage.getItem('enc1-' + s[0]); if (v) GEN[s[0]] = v; }
+setTimeout(() => genStoryboard(), 2500);
 setSugg('crm'); route();
 setTimeout(() => { $('#intro').classList.add('gone'); say('Bonjour. Deux projets ont besoin de vous : Le Miroir pour Maison Valcourt, et Healthcare that remembers pour Assort Health. Le premier appel commence.', ['Ouvrir l’appel Assort Health', "go('#/assort/appel')"]); }, 1600);

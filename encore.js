@@ -2,8 +2,8 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const eur = (n, c) => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ') + ' ' + (c || CUR);
-const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ');
+const eur = (n, c) => Math.round(n).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0') + ' ' + (c || CUR);
+const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0');
 const now = () => new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
 const GEN = {};
 const IMG = n => n.startsWith('as-') ? (GEN[n] || `img/${n}.svg`) : `img/${n}.jpg`;
@@ -176,7 +176,7 @@ addEventListener('hashchange', route);
 addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if ($('#chat').classList.contains('on')) toggleChat(); } });
 
 /* ================= CRM, façon Notion ================= */
-let crmView = 'clients', crmQ = '';
+let crmView = 'galerie', crmQ = '';
 const STL = {live: ['live', 'A besoin de vous'], run: ['run', 'En cours'], done: ['done', 'Terminé']};
 const fb = f => f.id === S.film && DEMO.includes(f.id) ? budTot() : f.b;
 const stOf = f => DEMO.includes(f.id) ? (filmDone(f) >= 13 ? 'done' : 'live') : f.st;
@@ -187,14 +187,39 @@ function buildCRM(ck) {
   const cl = Object.entries(CLIENTS).filter(([k, c]) => !q || (c.n + c.k + c.who).toLowerCase().includes(q));
   const fl = FILMS.filter(f => !q || (f.t + CLIENTS[f.c].n + f.k).toLowerCase().includes(q));
   const live = FILMS.filter(f => stOf(f) === 'live');
-  el.innerHTML = `<div class="page">
-    <div class="ph1"><div><h1>Clients et projets</h1><p class="mute">${Object.keys(CLIENTS).length} clients, ${FILMS.length} projets, dont ${FILMS.filter(f => stOf(f) !== 'done').length} en cours.</p></div><button class="btn" onclick="toast('Nouveau client : Encore crée la fiche à partir du premier mail reçu.')">+ Nouveau client</button></div>
-    ${live.length ? `<div class="attn">${live.map(f => `<a href="#/${f.id}/appel"><span class="dot live"></span><b>${f.t}</b> pour ${CLIENTS[f.c].n} a besoin de vous : ${f.step.toLowerCase()}.<span class="go">Ouvrir →</span></a>`).join('')}</div>` : ''}
-    <div class="dbbar"><div class="views">${[['clients', 'Clients'], ['projets', 'Tous les projets'], ['tableau', 'Par étape']].map(v => `<button class="${crmView === v[0] ? 'on' : ''}" onclick="crmView='${v[0]}';buildCRM()">${v[1]}</button>`).join('')}</div><input class="search" placeholder="Rechercher" value="${esc(crmQ)}" oninput="crmQ=this.value;buildCRM();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
-    ${crmView === 'clients' ? `<div class="dbw"><table class="db"><thead><tr><th>Client</th><th>Secteur</th><th>Contact</th><th class="n">Projets</th><th>Statut</th><th class="n">Budget engagé</th></tr></thead><tbody>${cl.map(([k, c]) => { const fs = FILMS.filter(f => f.c === k), lv = fs.some(f => stOf(f) === 'live'), run = fs.filter(f => stOf(f) !== 'done').length; return `<tr onclick="go('#/c/${k}')"><td><span class="cdot" style="background:${c.col}">${c.n[0]}</span><b>${c.n}</b></td><td class="mute">${c.k}</td><td>${c.who}</td><td class="n">${fs.length}</td><td>${lv ? '<span class="pill live">A besoin de vous</span>' : run ? `<span class="pill run">${run} en cours</span>` : '<span class="pill done">À jour</span>'}</td><td class="n">${eur(fs.reduce((a, f) => a + fb(f), 0), k === 'assort' ? '$' : '€')}</td></tr>`; }).join('')}</tbody></table></div>`
+  const first = !el.dataset.done; el.dataset.done = 1;
+  el.innerHTML = `<div class="page crm">
+    <div class="ph1"><div><h1>Clients et projets</h1><p class="mute">${Object.keys(CLIENTS).length} clients, ${FILMS.length} projets, dont ${FILMS.filter(f => stOf(f) !== 'done').length} en cours.</p></div><button class="btn" onclick="newClient()">+ Nouveau client</button></div>
+    ${studioBand()}
+    ${live.length ? `<div class="kick mt">À vous de jouer</div><div class="hero2 ${first ? 'anim' : ''}">${live.map((f, i) => `<a class="hcard" style="--i:${i}" href="#/${f.id}/appel"><span class="hbg" style="background-image:url(${IMG(f.id === 'assort' ? 'as-1' : 'sb-miroir')})"></span><span class="hshade"></span><span class="htop"><span class="dot live"></span>${CLIENTS[f.c].n}</span><span class="hbody"><b class="serif">${f.t}</b><span>${f.k}. ${f.step}.</span><span class="hgo">Ouvrir l'appel <i>→</i></span></span></a>`).join('')}</div>` : ''}
+    ${upcoming()}
+    <div class="dbbar"><div class="views">${[['galerie', 'Galerie'], ['clients', 'Liste des clients'], ['projets', 'Tous les projets'], ['tableau', 'Par étape']].map(v => `<button class="${crmView === v[0] ? 'on' : ''}" onclick="crmView='${v[0]}';buildCRM()">${v[1]}</button>`).join('')}</div><input class="search" placeholder="Rechercher" value="${esc(crmQ)}" oninput="crmQ=this.value;buildCRM();const s=document.querySelector('.search');s.focus();s.setSelectionRange(s.value.length,s.value.length)"></div>
+    ${crmView === 'galerie' ? gallery(cl) : crmView === 'clients' ? `<div class="dbw"><table class="db"><thead><tr><th>Client</th><th>Secteur</th><th>Contact</th><th class="n">Projets</th><th>Statut</th><th class="n">Budget engagé</th></tr></thead><tbody>${cl.map(([k, c]) => { const fs = FILMS.filter(f => f.c === k), lv = fs.some(f => stOf(f) === 'live'), run = fs.filter(f => stOf(f) !== 'done').length; return `<tr onclick="go('#/c/${k}')"><td><span class="cdot" style="background:${c.col}">${c.n[0]}</span><b>${c.n}</b></td><td class="mute">${c.k}</td><td>${c.who}</td><td class="n">${fs.length}</td><td>${lv ? '<span class="pill live">A besoin de vous</span>' : run ? `<span class="pill run">${run} en cours</span>` : '<span class="pill done">À jour</span>'}</td><td class="n">${eur(fs.reduce((a, f) => a + fb(f), 0), k === 'assort' ? '$' : '€')}</td></tr>`; }).join('')}</tbody></table></div>`
       : crmView === 'projets' ? projTable(fl, true)
       : `<div class="kanban">${[['live', 'A besoin de vous'], ['run', 'En cours'], ['done', 'Terminé']].map(([s, l]) => `<div class="kcol"><div class="kh"><span class="pill ${s}">${l}</span><span class="mute">${fl.filter(f => stOf(f) === s).length}</span></div>${fl.filter(f => stOf(f) === s).map(f => `<a class="kcard" href="#/${f.id}"><div class="kimg" style="background-image:url(${IMG(f.img)})"></div><b>${f.t}</b><span class="mute sm"><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</span><span class="sm">${f.id === 'miroir' ? cur().t : f.step}</span></a>`).join('')}</div>`).join('')}</div>`}
   </div>`;
+  if (first) countUp(el);
+  tickStart();
+}
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const dueKey = d => { const m = MOIS.findIndex(x => d.includes(x)); const j = parseInt(d, 10) || 1; return m < 0 ? 999 : ((m + 12 - 1) % 12) * 31 + j; };
+function studioBand() {
+  const run = FILMS.filter(f => stOf(f) !== 'done');
+  const eu = run.filter(f => f.c !== 'assort').reduce((a, f) => a + fb(f), 0), us = run.filter(f => f.c === 'assort').reduce((a, f) => a + fb(f), 0);
+  const tiles = [[run.length, '', 'projets en production'], [Math.round(eu / 1000), ' k€', `en production${us ? `, plus ${num(us / 1000)} k$` : ''}`], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'tournages ce mois-ci'], [FILMS.filter(f => stOf(f) === 'live').length, '', 'projets attendent votre feu vert']];
+  return `<div class="studio"><div class="stiles">${tiles.map(t => `<div><b><span class="cnt" data-to="${t[0]}">${num(t[0])}</span>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>
+    <div class="tick"><span class="tdot"></span><span class="tlab">En direct</span><span id="tickTx">${TICKS[0]}</span></div></div>`;
+}
+const TICKS = ['Encore a rattaché un ticket de taxi à la ligne « Régie » de Nuit blanche.', 'Le loueur de Ligne 9 a répondu : devis 6 % moins cher que prévu.', 'Sarah Lévy a validé le storyboard du Salon.', 'La V2 d’Origines est prête pour la revue de Julien Coste.', 'Météo de demain pour Nuit blanche : ciel dégagé, lever du soleil à 8 h 32.', 'Encore a préparé les feuilles de service du tournage de Nuit blanche.'];
+let tickI = 0, tickT = null;
+function tickStart() { clearInterval(tickT); tickT = setInterval(() => { const t = $('#tickTx'); if (!t) return clearInterval(tickT); t.classList.remove('in'); void t.offsetWidth; tickI = (tickI + 1) % TICKS.length; t.textContent = TICKS[tickI]; t.classList.add('in'); }, 3600); }
+function countUp(root) { root.querySelectorAll('.cnt').forEach(e => { const to = +e.dataset.to, t0 = performance.now(), d = 1100; const step = t => { const p = Math.min(1, (t - t0) / d), v = to * (1 - Math.pow(1 - p, 3)); e.textContent = num(v); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
+function upcoming() {
+  const list = FILMS.filter(f => stOf(f) === 'run').sort((a, b) => dueKey(a.due) - dueKey(b.due)).slice(0, 8);
+  return `<div class="row sp mt"><div class="kick">Ce qui arrive</div><span class="sm mute">Livraisons à venir</span></div><div class="upc">${list.map((f, i) => { const n = filmDone(f); return `<a style="--i:${i}" href="#/${f.id}"><span class="ud"><b>${parseInt(f.due, 10) || ''}</b><small>${(f.due.split(' ')[1] || f.due).slice(0, 4)}.</small></span><span class="ui"><b>${f.t}</b><small><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</small><small class="mute">${f.step}</small><span class="bar"><i style="width:${n / 13 * 100}%"></i></span></span></a>`; }).join('')}</div>`;
+}
+function gallery(cl) {
+  return `<div class="gal">${cl.map(([k, c], i) => { const fs = FILMS.filter(f => f.c === k), lv = fs.some(f => stOf(f) === 'live'), run = fs.filter(f => stOf(f) !== 'done').length; const imgs = fs.slice(0, 3).map(f => IMG(f.img)); if (k === 'assort') imgs.push(IMG('as-5'), IMG('as-12')); while (imgs.length < 3) imgs.push(''); return `<a class="gcard" style="--i:${i};--c:${c.col}" href="#/c/${k}"><span class="gimgs">${imgs.map(u => `<span style="${u ? `background-image:url(${u})` : ''}"></span>`).join('')}</span><span class="gbody"><span class="row sp"><span class="cdot" style="background:${c.col}">${c.n[0]}</span>${lv ? '<span class="pill live">A besoin de vous</span>' : run ? `<span class="pill run">${run} en cours</span>` : '<span class="pill done">À jour</span>'}</span><b class="serif">${c.n}</b><small class="mute">${c.k}, ${c.who}</small><span class="gfoot"><span>${fs.length} projet${fs.length > 1 ? 's' : ''}</span><b>${eur(fs.reduce((a, f) => a + fb(f), 0), k === 'assort' ? '$' : '€')}</b></span></span></a>`; }).join('')}<a class="gcard gnew" style="--i:${cl.length}" onclick="newClient()"><span>+</span>Nouveau client</a></div>`;
 }
 function projTable(list, showClient) {
   return `<div class="dbw"><table class="db"><thead><tr><th>Projet</th>${showClient ? '<th>Client</th>' : ''}<th>Type</th><th>Étape</th><th>Avancement</th><th>Statut</th><th class="n">Budget</th><th>Livraison</th></tr></thead><tbody>${list.map(f => { const n = filmDone(f), s = STL[stOf(f)]; return `<tr onclick="go('#/${f.id}')"><td><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><b>${f.t}</b></td>${showClient ? `<td><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</td>` : ''}<td class="mute">${f.k}</td><td>${f.id === 'miroir' ? cur().t : f.step}</td><td><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><span class="sm mute">${n}/13</span></td><td><span class="pill ${s[0]}">${s[1]}</span></td><td class="n">${eur(fb(f), f.id === 'assort' ? '$' : '€')}</td><td class="mute">${f.due}</td></tr>`; }).join('')}</tbody></table></div>`;
@@ -204,7 +229,7 @@ function clientPage(k) {
   return `<div class="page"><div class="crumbs"><a href="#/">Clients</a><i>/</i><span>${c.n}</span></div>
     <div class="chead"><span class="cdot xl" style="background:${c.col}">${c.n[0]}</span><div><h1>${c.n}</h1><p class="mute">${c.k}</p></div></div>
     <div class="props">${[['Contact', c.who], ['Fonction', c.role], ['Client depuis', c.since], ['Projets', fs.length]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
-    <h3 class="h3">Projets</h3>${projTable(fs, false)}
+    <div class="row sp h3"><h3>Projets</h3><button class="btn sm" onclick="newProject('${k}')">+ Nouveau projet</button></div>${fs.length ? projTable(fs, false) : '<p class="mute">Aucun projet pour l\'instant.</p>'}
     ${k === 'assort' ? '<p class="sm mute mt">Budget de production 300 000 $, plus 55 000 $ de marge.</p>' : ''}</div>`;
 }
 
@@ -227,7 +252,7 @@ function navStages() {
   const el = $('#steps'); if (!el) return;
   const f = FILMS.find(x => x.id === S.film), n = filmDone(f), mir = DEMO.includes(f.id);
   const st = (s, i) => mir ? (S.done.has(s.id) ? 'done' : cur().id === s.id ? 'now' : 'todo') : (i < n ? 'done' : i === n ? 'now' : 'todo');
-  el.innerHTML = `<a class="ptitle" href="#/${f.id}"><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><span><b>${f.t}</b><small>${CLIENTS[f.c].n}</small></span></a><div class="prog"><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><small>${n} étapes sur 13</small></div>` +
+  el.innerHTML = `<a class="ptitle" href="#/${f.id}"><span class="thumb" style="background-image:url(${IMG(f.img)})"></span><span><b>${f.t}</b><small>${CLIENTS[f.c].n}</small></span></a><div class="prog"><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><small>${n} étapes sur 13</small></div>${mir ? `<a class="cview" href="#/client">Ce que voit le client <span>↗</span></a>` : ''}` +
     ACTS.map((a, k) => `<div class="act">${a}</div>` + STAGES.filter(s => s.a === k).map(s => { const i = STAGES.indexOf(s), t = st(s, i); return `<a class="si ${t} ${open === s.id ? 'sel' : ''}" href="#/${f.id}/${s.id}"><span class="sd">${t === 'done' ? '✓' : i + 1}</span><span>${s.t}</span></a>`; }).join('')).join('');
   const sel = el.querySelector('.sel'); if (sel && innerWidth < 900) el.scrollLeft = sel.offsetLeft - 20;
 }
@@ -267,7 +292,7 @@ SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle
         <div class="tl" id="tl">${CHAPS.map((c, i) => { const e = (CHAPS[i + 1] || [CALLDUR])[0]; return `<span class="chap" style="left:${c[0] / CALLDUR * 100}%;width:calc(${(e - c[0]) / CALLDUR * 100}% - 3px)" data-i="${i}"><i class="fill"></i></span>`; }).join('')}<span class="head" id="phead"></span><div class="tip" id="tip"></div></div>
         <span class="time mute">${tc(CALLDUR)}</span></div>
       <div class="chaps">${CHAPS.map((c, i) => `<button onclick="seek(${c[0] + .01})" data-i="${i}"><span>${tc(c[0])}</span>${c[1]}</button>`).join('')}</div>
-      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, ${CUR === '$' ? 'en anglais' : 'en français'}. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
+      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, en français. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
       <button class="btn ghost sm" id="micBtn" onclick="micLive()">Ou faites l'appel vous-même : jouez la cliente au micro</button>
     </div>
     <div class="live">
@@ -300,7 +325,7 @@ function tick(full) {
   const shown = CALL.filter(l => l[1] <= R);
   const tr = $('#tr');
   if (full || tr.children.length !== shown.length || lastLine !== li) {
-    tr.innerHTML = shown.length ? shown.map((l, i) => `<p class="${i === li ? 'on' : ''}" onclick="seek(${l[1]})"><span class="ts">${tc(l[1])}</span><b>${l[0]}</b>${l[3]}</p>`).join('') : '<p class="mute ph">Lancez l\'appel : la transcription s\'écrit pendant que Claire parle.</p>';
+    tr.innerHTML = shown.length ? shown.map((l, i) => `<p class="${i === li ? 'on' : ''}" onclick="seek(${l[1]})"><span class="ts">${tc(l[1])}</span><b>${l[0]}</b>${l[3]}</p>`).join('') : '<p class="mute ph">Lancez l\'appel : la transcription s\'écrit pendant que la cliente parle.</p>';
     const on = tr.querySelector('p.on'); if (on && audio && !audio.paused) tr.scrollTop = on.offsetTop - tr.offsetTop - 40;
     lastLine = li;
   }
@@ -653,25 +678,33 @@ function buildClient() {
     post: () => `${S.cm.length ? '' : '<button class="btn sm mb" onclick="demoCm(\'client\')">Exemple : deux retours de Claire</button>'}${review('client')}`,
     livraisons: () => `<div class="fmts">${FMTS.map(f => { const [w, h] = f[0].split(':'); return `<div class="fmt on"><span class="fi" style="aspect-ratio:${w}/${h};background-image:url(${IMG(f[2])})"></span><b>${f[0]}</b><small>${f[1]}</small></div>`; }).join('')}</div>`
   };
-  $('#cspace').innerHTML = `<div class="page"><div class="prevbar">Espace client de Maison Valcourt, tel que Claire le voit</div><h1 class="mt">Le Miroir, votre film</h1>
+  $('#cspace').innerHTML = `<div class="page"><div class="prevbar row sp"><span>Espace client de Maison Valcourt, tel que Claire le voit</span><a class="back" href="#/miroir">← Retour au projet</a></div><h1 class="mt">Le Miroir, votre film</h1>
     <div class="ctabs">${tabs.map(t => `<button class="${cTab === t[0] ? 'on' : ''}" onclick="cTab='${t[0]}';buildClient()">${t[1]}</button>`).join('')}</div><div class="cbody">${body[cTab]()}</div></div>`;
 }
 
 /* ================= Agent dans Slack ou Teams ================= */
 let agLog = null;
 function buildAgent() {
-  if (!agLog) agLog = [['enc', `Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts : ${eur(budTot())} HT, 12 plans.`, [['Voir le storyboard', 'agStory'], ['Pourquoi ce montant ?', 'agBud']]]];
+  if (!agLog) agLog = [
+    ['Claire', 'Bonjour à tous ! Petite question : on peut décaler la sortie au 4 mars, comme prévu au départ ?', null, 'Lun. 10:12'],
+    ['enc', 'Bonjour Claire. Oui, la sortie reste au 4 mars. Le planning garde dix jours de marge après la livraison du montage.', [['Voir le planning', 'agOpen']], 'Lun. 10:12'],
+    ['Hugo', 'Je confirme, on tourne les 21 et 22 janvier. Les repérages sont faits.', null, 'Lun. 11:40'],
+    ['Claire', 'Super. Notre équipe juridique demande qui détient les droits des images.', null, 'Mar. 09:05'],
+    ['enc', 'Les droits sont cédés à la marque pour 3 ans, monde entier, tous supports numériques. C\'est la ligne « Casting et droits » du budget. Je préviens Léa pour la version signée.', null, 'Mar. 09:05'],
+    ['Léa', 'Je vous envoie le contrat signé ce soir.', null, 'Mar. 09:31'],
+    ['enc', `Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts : ${eur(budTot())} HT, 12 plans.`, [['Voir le storyboard', 'agStory'], ['Pourquoi ce montant ?', 'agBud']]]
+  ];
   $('#agentv').innerHTML = `<div class="page"><h1>L'agent dans Slack</h1><p class="mute">Encore vit aussi dans le Slack ou le Teams du client. On lui parle comme à un collègue.</p><div class="slk mt"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
     <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"></div></main></div></div>`;
   const l = $('#slog'); l.scrollTop = l.scrollHeight;
 }
 function agMsg(m) {
-  const who = m[0] === 'enc' ? '<span class="eapp">E</span><b>Encore</b><span class="app">APP</span>' : `<span class="av" style="background:#c99a4b">${m[0].slice(0, 2).toUpperCase()}</span><b>${m[0]}</b>`;
+  const who = m[0] === 'enc' ? '<span class="eapp">E</span><b>Encore</b><span class="app">APP</span>' : `<span class="av" style="background:${({Hugo: "#4f78c4", "Léa": "#a3121e"})[m[0]] || "#c99a4b"}">${m[0].slice(0, 2).toUpperCase()}</span><b>${m[0]}</b>`;
   return `<div class="smsg"><div class="swho">${who}<span class="mute sm">${m[3] || now()}</span></div><div class="stx">${m[1]}</div>${m[2] ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">${m[2].map(b => `<button class="sbtn" onclick="${b[1]}()">${b[0]}</button>`).join('')}</div>` : ''}</div>`;
 }
 function agPush(m) { m[3] = now(); agLog.push(m); const l = $('#slog'); if (l) { l.insertAdjacentHTML('beforeend', agMsg(m)); l.scrollTop = l.scrollHeight; } }
 async function agStory() { agPush(['Claire', 'Je peux voir le storyboard ?']); await sleep(800); agPush(['enc', `Le voici, 12 plans en prévisualisation.<div class="sbx">${SHOTS.slice(0, 6).map(s => `<div style="background-image:url(${IMG(s[0])});${s[3] || ''}"></div>`).join('')}</div>`, [['Valider dans mon espace', 'agOpen'], ['Demander un changement', 'agChange']]]); }
-async function agBud() { agPush(['Claire', 'Pourquoi ce montant ?']); await sleep(800); agPush(['enc', `C'est la somme de ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge de 15 %. Les plus gros postes : équipe technique ${eur(budAmt(BUD[0]))}, matériel ${eur(budAmt(BUD[1]))} et post-production ${eur(budAmt(BUD[6]))}. Chaque ligne cite sa source.`, [['Voir le détail', 'agOpen']]]); }
+async function agBud() { agPush(['Claire', 'Pourquoi ce montant ?']); await sleep(800); agPush(['enc', `C'est la somme de ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge ${MARGE ? 'de 15 %' : 'de ' + eur(MARGIN(0))}. Les plus gros postes : équipe technique ${eur(budAmt(BUD[0]))}, matériel ${eur(budAmt(BUD[1]))} et post-production ${eur(budAmt(BUD[6]))}. Chaque ligne cite sa source.`, [['Voir le détail', 'agOpen']]]); }
 async function agChange() { agPush(['Claire', 'Le plan 9 peut être plus lumineux ?']); await sleep(900); agPush(['enc', "C'est noté. J'en prépare une version plus lumineuse et je la soumets à Hugo avant qu'elle vous revienne."]); log('Claire Dumont', 'Demande de changement sur le plan 9', 'Slack'); }
 function agOpen() { cTab = 'valider'; go('#/client'); }
 async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq').value = ''; agPush(['Claire', esc(q)]); await sleep(900); agPush(['enc', "Bien reçu. Je le transmets à Léa et je vous réponds ici dès qu'elle a validé."]); }
@@ -681,7 +714,7 @@ const SUG = {
   crm: [["Qu'est-ce qui demande mon attention ?", 'Le Miroir, pour Maison Valcourt : le premier appel avec Claire Dumont commence. Nuit blanche tourne demain matin et Origines attend des retours sur la V2.', ['Ouvrir Le Miroir', "go('#/miroir/appel')"]], ['Brancher un nouvel outil', null, null, 'needTool()']],
   film: [['Où en est Le Miroir ?', () => `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites.`, null], ['Par où commencer ?', "Par l'appel avec la cliente, la première étape à gauche. Chaque étape faite ouvre la suivante.", ['Appel avec la cliente', "go('#/miroir/appel')"]]],
   appel: [["Lance l'appel", null, null, 'togglePlay()'], ["Qu'est-ce qui reste flou ?", "Deux choses n'ont pas été dites : le lieu de tournage et le nombre de jours. Je les signale en orange à l'étape suivante."]],
-  paquet: [['Pourquoi ce montant ?', () => `C'est la somme des ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge de 15 %. Chaque ligne cite sa source : grille de salaires, tarif du loueur ou devis du labo.`]],
+  paquet: [['Pourquoi ce montant ?', () => `C'est la somme des ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge ${MARGE ? 'de 15 %' : 'de ' + eur(MARGIN(0))}. Chaque ligne cite sa source : grille de salaires, tarif du loueur ou devis du labo.`]],
   accord: [['Pourquoi deux accords ?', "C'est la première règle d'Encore : rien ne part chez le client sans l'accord du réalisateur et de la productrice."]],
   loueurs: [['Comment tu as négocié ?', "J'ai envoyé la même liste aux trois loueurs, puis demandé un geste à chacun dans la limite de 15 % fixée par Léa."]],
   retours: [['Des retours contradictoires ?', "Raccourcir le début contredit une demande précédente de Claire, qui voulait garder toute l'arrivée dans l'escalier. Je le signale à Hugo avant le montage."]],
@@ -715,3 +748,43 @@ function modal(html, cls) { const m = $('#modal'); m.querySelector('.box').class
 function closeModal() { $('#modal').classList.remove('on'); document.body.classList.remove('noscroll'); }
 function confetti() { for (let i = 0; i < 70; i++) { const c = document.createElement('div'); c.className = 'conf'; c.style.left = Math.random() * 100 + 'vw'; c.style.background = ['#a3121e', '#c99a4b', '#0b0b0b'][i % 3]; c.style.animationDuration = 2 + Math.random() * 2 + 's'; c.style.animationDelay = Math.random() * .4 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
 
+
+/* ================= Nouveau client, nouveau projet ================= */
+const PAL = ['#c99a4b', '#4f9a72', '#d06a3c', '#4f78c4', '#8a63c9', '#b8506a', '#3f8f9a', '#7a7a3a'];
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client';
+const SAVED = JSON.parse(localStorage.getItem('enc-ajouts') || '{"c":{},"f":[]}');
+Object.assign(CLIENTS, SAVED.c); SAVED.f.forEach(x => FILMS.push(x));
+const saveAdds = () => localStorage.setItem('enc-ajouts', JSON.stringify(SAVED));
+const fld = (id, l, ph, type) => `<label class="fld"><span>${l}</span><input id="${id}" ${type ? `type="${type}"` : ''} placeholder="${ph}"></label>`;
+const projFields = () => `<div class="fgrid">${fld('npT', 'Titre du projet', 'Ex. : Campagne de printemps')}${fld('npK', 'Type', 'Ex. : Film publicitaire, 30 s')}${fld('npB', 'Budget (€)', 'Ex. : 120 000')}${fld('npD', 'Livraison', 'Ex. : 15 mai')}</div>`;
+function newClient() {
+  modal(`<h3 class="serif">Nouveau client</h3><p class="mute sm mt2">Encore crée la fiche et range ses projets. Vous pourrez la compléter plus tard.</p>
+    <div class="fgrid mt">${fld('ncN', 'Entreprise', 'Ex. : Maison Lumen')}${fld('ncK', 'Secteur', 'Ex. : Cosmétique')}${fld('ncW', 'Contact', 'Prénom et nom')}${fld('ncR', 'Fonction', 'Ex. : Directrice marketing')}</div>
+    <p class="kick mt">Premier projet (facultatif)</p>${projFields()}
+    <p class="err sm" id="nErr"></p><div class="row mt"><button class="btn dark" onclick="saveClient()">Créer le client</button><button class="btn" onclick="closeModal()">Annuler</button></div>`, 'form');
+  setTimeout(() => $('#ncN').focus(), 50);
+}
+function addProject(c) {
+  const t = $('#npT').value.trim(); if (!t) return null;
+  const b = parseInt($('#npB').value.replace(/\D/g, ''), 10) || 0;
+  const f = {id: slug(t) + '-' + Date.now().toString(36), t, c, k: $('#npK').value.trim() || 'Film publicitaire', img: 'sb-cour', b, due: $('#npD').value.trim() || 'À définir', st: 'run', n: 0, step: 'Premier appel à planifier'};
+  FILMS.push(f); SAVED.f.push(f); return f;
+}
+function saveClient() {
+  const n = $('#ncN').value.trim();
+  if (!n) { $('#nErr').textContent = 'Indiquez au moins le nom de l\'entreprise.'; return; }
+  let k = slug(n); while (CLIENTS[k]) k += '-2';
+  const mois = new Date().toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
+  CLIENTS[k] = SAVED.c[k] = {n, k: $('#ncK').value.trim() || 'Secteur à préciser', col: PAL[Object.keys(CLIENTS).length % PAL.length], who: $('#ncW').value.trim() || 'Contact à préciser', role: $('#ncR').value.trim() || 'À préciser', since: mois};
+  const f = addProject(k); saveAdds(); closeModal();
+  log('Vous', `Nouveau client créé : ${n}${f ? `, avec le projet « ${f.t} »` : ''}`, 'Clients');
+  go('#/c/' + k); toast(`${n} est ajouté à vos clients.`);
+}
+function newProject(c) {
+  modal(`<h3 class="serif">Nouveau projet pour ${CLIENTS[c].n}</h3>${projFields()}<p class="err sm" id="nErr"></p><div class="row mt"><button class="btn dark" onclick="saveProject('${c}')">Créer le projet</button><button class="btn" onclick="closeModal()">Annuler</button></div>`, 'form');
+  setTimeout(() => $('#npT').focus(), 50);
+}
+function saveProject(c) {
+  const f = addProject(c); if (!f) { $('#nErr').textContent = 'Indiquez au moins le titre du projet.'; return; }
+  saveAdds(); closeModal(); log('Vous', `Nouveau projet créé : ${f.t}`, CLIENTS[c].n); buildCRM(c); toast(`Projet « ${f.t} » créé.`);
+}
