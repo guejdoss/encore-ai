@@ -557,3 +557,15 @@ ul.steps li.on{color:var(--text)}ul.steps li.on i{background:var(--ok);border-co
 .gnew span{font-size:34px;font-family:var(--serif);line-height:1}
 @media (max-width:900px){.stiles{grid-template-columns:1fr 1fr}.stiles div:nth-child(3){border-left:0;padding-left:0}.stiles b{font-size:34px}.hero2{grid-template-columns:1fr}.hcard{height:200px}.hbody b{font-size:28px}}
 .views{overflow-x:auto;max-width:100%}.views button{white-space:nowrap}
+.modes2{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:16px}
+.mode2{flex:1 1 260px;display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);transition:border-color .2s,box-shadow .2s,transform .15s}
+.mode2:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.mode2.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.mode2 .mi{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--cream);font-size:14px}
+.mode2.on .mi{background:var(--red);color:#fff}
+.mode2.rec .mi{animation:pulse 1.6s infinite}
+.mode2 b{display:block;font-size:14.5px}.mode2 small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.lang{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:30px;padding:3px;background:var(--paper)}
+.seg button{padding:6px 14px;border-radius:30px;font-size:13px;font-weight:500;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#fff}

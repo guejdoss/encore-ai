@@ -285,6 +285,7 @@ let AV = {Claire: ['CD', '#c99a4b'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a
 /* ---------- 1. Appel ---------- */
 let audio = null, raf = 0;
 SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle pour un nouveau film. Hugo réalise, Léa produit. Pendant qu'ils parlent, Encore transcrit, note ce qui compte et commence le storyboard et le budget.</p>
+  <div class="modes2"><button class="mode2 on" id="demoBtn" onclick="if(!audio||audio.paused)togglePlay()"><span class="mi">▶</span><span><b>Écouter l'appel de démonstration</b><small>Un vrai appel enregistré. Encore transcrit et prend ses notes.</small></span></button><button class="mode2" id="micBtn" onclick="micLive()"><span class="mi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b id="micT">Simuler l'appel vous-même</b><small id="micS">Jouez la cliente au micro. Encore vous écoute et remplit tout en direct.</small></span></button>${(typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANGS) ? `<div class="lang"><span class="sm mute">Langue de l'appel</span><div class="seg">${[['en', 'English'], ['fr', 'Français']].map(l => `<button class="${DATA[S.film].LANG === l[0] ? 'on' : ''}" onclick="setLang('${l[0]}')">${l[1]}</button>`).join('')}</div></div>` : ''}</div>
   <div class="callgrid">
     <div>
       <div class="visio" id="visio"><div class="tiles">${Object.keys(AV).filter(n => n !== 'Vous').map(n => `<div class="tile" data-v="${n}"><span class="av" style="background:${AV[n][1]}">${AV[n][0]}</span><b>${FULLN[n] || n}</b><small>${n === 'Hugo' ? 'Réalisateur' : n === 'Léa' ? 'Productrice' : 'Maison Valcourt'}</small></div>`).join('')}</div><span class="rec"><i></i>Enregistré, annoncé à tous</span><span class="enc">Encore écoute</span></div>
@@ -292,8 +293,7 @@ SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle
         <div class="tl" id="tl">${CHAPS.map((c, i) => { const e = (CHAPS[i + 1] || [CALLDUR])[0]; return `<span class="chap" style="left:${c[0] / CALLDUR * 100}%;width:calc(${(e - c[0]) / CALLDUR * 100}% - 3px)" data-i="${i}"><i class="fill"></i></span>`; }).join('')}<span class="head" id="phead"></span><div class="tip" id="tip"></div></div>
         <span class="time mute">${tc(CALLDUR)}</span></div>
       <div class="chaps">${CHAPS.map((c, i) => `<button onclick="seek(${c[0] + .01})" data-i="${i}"><span>${tc(c[0])}</span>${c[1]}</button>`).join('')}</div>
-      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper, en français. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
-      <button class="btn ghost sm" id="micBtn" onclick="micLive()">Ou faites l'appel vous-même : jouez la cliente au micro</button>
+      <div class="card"><div class="row sp"><b>Transcription</b><span class="sm mute">Whisper${typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANG === 'en' ? ', en anglais. Notes en français' : ', en français'}. Cliquez une phrase pour y aller.</span></div><div class="tr" id="tr"></div></div>
     </div>
     <div class="live">
       <div class="card"><div class="row sp"><b>Ce qu'Encore a compris</b><span class="sm mute">en direct</span></div><ul class="chk" id="facts">${FACTS.map(f => `<li data-k="${f[0]}"><i>✓</i>${f[1]}</li>`).join('')}</ul><div id="notes"></div></div>
@@ -353,10 +353,15 @@ async function micLive() {
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ce navigateur ne permet pas d'ouvrir le micro."); return; }
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { toast("Le micro n'est pas autorisé."); return; }
   if (audio) audio.pause();
-  const b = $('#micBtn'), tr = $('#tr'); tr.innerHTML = '<p class="cur" id="live">À l\'écoute. Donnez la durée, la date de sortie, l\'objet, le support et le budget.</p>';
+  const b = $('#micBtn'), tr = $('#tr'); tr.innerHTML = '<p class="cur" id="live">À l\'écoute. Présentez votre film : la date de sortie, la durée, l\'idée, le casting et le budget.</p>';
+  $('#demoBtn').classList.toggle('on', false); b.classList.add('on', 'rec'); $('#micT').textContent = "Terminer l'appel"; $('#micS').textContent = 'Parlez, Encore transcrit en direct.';
+  $$('.tile').forEach(t => t.classList.toggle('speak', false)); const t0 = $('.tile'); if (t0) { t0.classList.add('speak'); t0.querySelector('b').textContent = 'Vous, dans le rôle de la cliente'; }
   const chunks = [], rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start();
-  b.classList.add('rec'); b.textContent = "Terminer l'appel";
-  b.onclick = () => { b.disabled = true; b.textContent = 'Whisper transcrit votre appel'; rec.stop(); };
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let sr = null, fin = '';
+  if (SR) { sr = new SR(); sr.lang = (typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANG === 'en') ? 'en-US' : 'fr-FR'; sr.continuous = true; sr.interimResults = true;
+    sr.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else it += e.results[i][0].transcript; } const l = $('#live'); if (l) l.innerHTML = `<span class="ts">00:00</span><b>Vous</b>${esc(fin)}<i class="mute">${esc(it)}</i>`; };
+    try { sr.start(); } catch (e) {} }
+  b.onclick = () => { b.disabled = true; $('#micT').textContent = 'Whisper relit votre appel'; if (sr) try { sr.stop(); } catch (e) {} rec.stop(); };
   rec.onstop = async () => {
     stream.getTracks().forEach(t => t.stop());
     try {
@@ -364,8 +369,8 @@ async function micLive() {
       const r = await fetch(RELAIS + '/transcrire', {method: 'POST', body: f}); const d = await r.json();
       if (!r.ok || !d.texte) throw new Error(d.erreur || 'vide');
       tr.innerHTML = `<p><span class="ts">00:00</span><b>Vous</b>${esc(d.texte)}</p>`;
-    } catch (e) { toast("La transcription n'a pas abouti. Écoutez l'appel de démonstration."); }
-    b.classList.remove('rec'); b.disabled = false; b.textContent = 'Appel transcrit par Whisper'; b.onclick = null;
+    } catch (e) { if (!fin.trim()) toast("La transcription n'a pas abouti. Écoutez l'appel de démonstration."); }
+    b.classList.toggle('rec', false); b.disabled = false; $('#micT').textContent = 'Appel transcrit'; $('#micS').textContent = 'Storyboard, budget et notes sont prêts.'; b.onclick = () => micLive();
     endCall();
   };
 }

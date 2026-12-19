@@ -6,7 +6,7 @@ DATA.miroir.MAP = [];
 
 const L = (n, c) => [n, c];
 const A = {
-  CUR: '$', AUDIO_SRC: 'audio/appel-assort.mp3', V1IMG: 'as-7', V1DUR: 132, MARGE: 0, MARGIN: ht => 55000,
+  CUR: '$', V1IMG: 'as-7', V1DUR: 132, MARGE: 0, MARGIN: ht => 55000,
   PROMPT: 'in a modern American healthcare setting, natural light',
   MAILSUBJ: 'Healthcare that remembers, Facteur Humain : demande de devis matériel',
   TICKET: {n: 'Uber', who: 'Karim', d: '14 juillet, 6 h 40', cat: 'Régie, transports', m: 38},
@@ -54,25 +54,7 @@ const A = {
     {id: 'decl', n: 'Déclinaisons réseaux', src: 'Tarifs des prestataires habituels', l: [['Versions 30 s, 15 s et 6 s', 6, 1500], ['Sous-titres anglais et espagnol', 1, 2000], ['Masters et livrables', 1, 3000]]},
     {id: 'real', n: 'Réalisation et production', src: 'Contrat type et frais de structure', l: [['Réalisateur, Hugo, forfait', 1, 15000], ['Productrice exécutive, par jour', 8, 1000], ['Assurance production', 1, 4000]]}
   ],
-  CALL: [
-    ['Léa', 0.6, 10.25, "Bonjour Jordan, merci de prendre le temps. Hugo est avec moi, c'est lui qui réalisera le film. On enregistre l'appel pour nos notes, ça vous va ?"],
-    ['Jordan', 11.35, 2.38, "Oui, bien sûr, aucun problème."],
-    ['Jordan', 14.23, 8.74, "Alors, on lance notre campagne de marque le premier septembre. On voudrait un film manifeste de deux minutes, et des versions courtes pour les réseaux."],
-    ['Jordan', 23.47, 10.14, "L'idée est simple : une santé qui se souvient. Des patients en attente au téléphone, des accueils débordés, et notre agent IA qui répond enfin, et qui n'oublie jamais."],
-    ['Hugo', 34.11, 7.29, "Donc de vraies personnes, de vrais moments, pas une démo produit. Vous voyez des comédiens, ou de vrais soignants ?"],
-    ['Jordan', 41.9, 6.35, "De vrais soignants, si possible. Et on aimerait finir sur toute notre équipe, réunie devant nos bureaux."],
-    ['Léa', 48.74, 3.32, "Très bien. Vous avez un budget en tête ?"],
-    ['Jordan', 52.56, 2.9, "Environ trois cent mille dollars pour la production."],
-    ['Léa', 55.96, 4.78, "On vous envoie un budget détaillé, ligne par ligne, avec notre marge en plus."],
-    ['Jordan', 61.24, 3.43, "Parfait. On pourrait voir un storyboard cette semaine ?"],
-    ['Hugo', 65.17, 1.19, "Vous l'aurez demain."],
-    ['Jordan', 66.86, 2.14, "Super, merci à tous les deux."]
-  ],
-  CALLDUR: 69.85,
-  CHAPS: [[0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [14.2, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [23.5, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [34.1, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [48.7, 'Le budget', 'Environ 300 000 $ de production'], [61.2, 'La suite', 'Storyboard attendu dès demain']],
-  FACTS: [['sortie', 'Lancement le 1er septembre', 23.0], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 23.0], ['objet', 'Idée : « Healthcare that remembers »', 33.6], ['support', 'De vrais soignants, pas de comédiens', 48.3], ['budget', 'Budget : environ 300 000 $', 55.5]],
-  NOTES: [[33.6, 'Pas de démo produit : des moments vrais.'], [55.5, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
-  BUILD: [[23.0, [], []], [33.6, [1, 2, 5, 7], []], [41.4, [3, 8], ['casting']], [48.3, [12], ['lieux']], [55.5, [4, 6], ['equipe', 'materiel', 'regie']], [60.7, [9, 10], ['post', 'decl', 'real']], [66.3, [11], []]],
+  LANG: 'en',
   LIGHTS: [['recap', 'Récap', null], ['scenario', 'Scénario', ['Les lieux de tournage n’ont pas été évoqués pendant l’appel.', 'Encore propose San Francisco : un appartement, une clinique, un jardin et le parvis du siège.', 'Valider la proposition']], ['story', 'Storyboard', null], ['budget', 'Budget', ['Le nombre de jours de tournage n’a pas été donné.', 'Encore a compté trois jours de tournage, d’après les 12 plans et les lieux.', 'Valider trois jours']]],
   RECAP: ['Campagne de marque, lancement le 1er septembre.', 'Un film manifeste de 2 minutes, et des déclinaisons courtes pour les réseaux.', 'Idée : « Healthcare that remembers ». Les patients en attente, les accueils débordés, et l’agent d’Assort qui répond et n’oublie rien.', 'De vrais soignants plutôt que des comédiens. Fin sur toute l’équipe réunie devant le siège.', 'Budget de production d’environ 300 000 $, notre marge de 55 000 $ en plus.', 'Storyboard attendu dès demain.'],
   SCEN: 'Une jeune femme attend au téléphone, la même musique d’attente tourne en boucle. Un homme âgé raconte son genou pour la troisième fois. À la clinique, l’accueillante croule sous les papiers, les post-it couvrent les écrans, le fax ne s’arrête pas. Une mère n’a pas pu prendre rendez-vous chez le pédiatre depuis septembre. Puis une voix calme répond : l’agent d’Assort rappelle, se souvient de tout et propose jeudi. Un enfant rit dans un jardin, une médecin sourit à sa patiente. Dernier plan : toute l’équipe d’Assort réunie devant le siège. « Healthcare that remembers. »',
@@ -93,6 +75,52 @@ const A = {
   TAKES: {},
   mailTxt: l => `Bonjour ${l[1]},\n\nFacteur Humain produit « Healthcare that remembers », un film de marque de 2 minutes pour Assort Health, réalisé par Hugo Berthier.\nNous tournons du mardi 14 au jeudi 16 juillet à San Francisco. Enlèvement le 13 juillet au soir, retour le 17 juillet au matin.\n\nVoici notre liste de matériel. Pourriez-vous nous envoyer votre meilleur devis d'ici vendredi ?\n\n${MAT.l.map(x => `- ${x[0]}, ${x[1]} jour${x[1] > 1 ? 's' : ''}`).join('\n')}\n\nMerci beaucoup,\nLéa Marchand, productrice`
 };
+A.LANGS = {
+  en: {
+    CALL: [
+      ['Léa', 0.6, 7.85, "Hi Jordan, thanks for making the time. Hugo is with me, he'll direct the film. We're recording this call for our notes, is that okay?"],
+      ['Jordan', 8.9, 1.54, 'Sure, no problem at all.'],
+      ['Jordan', 10.89, 7.55, "So, we're launching our brand campaign on September first. We want a two minute manifesto film, plus short cutdowns for social."],
+      ['Jordan', 18.89, 10.03, 'The idea is simple: healthcare that remembers. Patients stuck on hold, front desks overwhelmed, and our AI agent that finally picks up, and never forgets.'],
+      ['Hugo', 29.37, 6.68, 'So real people, real moments, not a product demo. Do you see actors, or real clinic staff?'],
+      ['Jordan', 36.49, 5.93, "Real staff, if we can. And we'd love to end on our whole team, all together, outside the office."],
+      ['Léa', 42.87, 2.33, 'Love that. What budget do you have in mind?'],
+      ['Jordan', 45.65, 2.65, 'Around three hundred thousand dollars for production.'],
+      ['Léa', 48.74, 4.07, "We'll send a detailed budget, line by line, with our margin on top."],
+      ['Jordan', 53.27, 2.3, 'Perfect. Could we see a storyboard this week?'],
+      ['Hugo', 56.02, 1.45, "You'll have it tomorrow."],
+      ['Jordan', 57.92, 1.49, 'Amazing, thank you both.']
+    ],
+    CALLDUR: 60.5,
+    CHAPS: [[0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [10.9, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [18.9, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [29.4, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [42.9, 'Le budget', 'Environ 300 000 $ de production'], [53.3, 'La suite', 'Storyboard attendu dès demain']],
+    FACTS: [['sortie', 'Lancement le 1er septembre', 18.5], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 18.5], ['objet', 'Idée : « Healthcare that remembers »', 28.9], ['support', 'De vrais soignants, pas de comédiens', 42.4], ['budget', 'Budget : environ 300 000 $', 48.3]],
+    NOTES: [[28.9, 'Pas de démo produit : des moments vrais.'], [48.3, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
+    BUILD: [[18.5, [], []], [28.9, [1, 2, 5, 7], []], [36.0, [3, 8], ['casting']], [42.4, [12], ['lieux']], [48.3, [4, 6], ['equipe', 'materiel', 'regie']], [52.8, [9, 10], ['post', 'decl', 'real']], [56.8, [11], []]],
+  },
+  fr: {
+    CALL: [
+      ['Léa', 0.6, 10.25, "Bonjour Jordan, merci de prendre le temps. Hugo est avec moi, c'est lui qui réalisera le film. On enregistre l'appel pour nos notes, ça vous va ?"],
+      ['Jordan', 11.35, 2.38, "Oui, bien sûr, aucun problème."],
+      ['Jordan', 14.23, 8.74, "Alors, on lance notre campagne de marque le premier septembre. On voudrait un film manifeste de deux minutes, et des versions courtes pour les réseaux."],
+      ['Jordan', 23.47, 10.14, "L'idée est simple : une santé qui se souvient. Des patients en attente au téléphone, des accueils débordés, et notre agent IA qui répond enfin, et qui n'oublie jamais."],
+      ['Hugo', 34.11, 7.29, "Donc de vraies personnes, de vrais moments, pas une démo produit. Vous voyez des comédiens, ou de vrais soignants ?"],
+      ['Jordan', 41.9, 6.35, "De vrais soignants, si possible. Et on aimerait finir sur toute notre équipe, réunie devant nos bureaux."],
+      ['Léa', 48.74, 3.32, "Très bien. Vous avez un budget en tête ?"],
+      ['Jordan', 52.56, 2.9, "Environ trois cent mille dollars pour la production."],
+      ['Léa', 55.96, 4.78, "On vous envoie un budget détaillé, ligne par ligne, avec notre marge en plus."],
+      ['Jordan', 61.24, 3.43, "Parfait. On pourrait voir un storyboard cette semaine ?"],
+      ['Hugo', 65.17, 1.19, "Vous l'aurez demain."],
+      ['Jordan', 66.86, 2.14, "Super, merci à tous les deux."]
+    ],
+    CALLDUR: 69.85,
+    CHAPS: [[0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [14.2, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [23.5, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [34.1, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [48.7, 'Le budget', 'Environ 300 000 $ de production'], [61.2, 'La suite', 'Storyboard attendu dès demain']],
+    FACTS: [['sortie', 'Lancement le 1er septembre', 23.0], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 23.0], ['objet', 'Idée : « Healthcare that remembers »', 33.6], ['support', 'De vrais soignants, pas de comédiens', 48.3], ['budget', 'Budget : environ 300 000 $', 55.5]],
+    NOTES: [[33.6, 'Pas de démo produit : des moments vrais.'], [55.5, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
+    BUILD: [[23.0, [], []], [33.6, [1, 2, 5, 7], []], [41.4, [3, 8], ['casting']], [48.3, [12], ['lieux']], [55.5, [4, 6], ['equipe', 'materiel', 'regie']], [60.7, [9, 10], ['post', 'decl', 'real']], [66.3, [11], []]],
+  }
+};
+A.LANGS.en.AUDIO_SRC = 'audio/appel-assort-en.mp3'; A.LANGS.fr.AUDIO_SRC = 'audio/appel-assort-fr.mp3';
+Object.assign(A, A.LANGS.en);
 A.BUD.forEach(c => { c.base = c.l.reduce((a, x) => a + x[1] * x[2], 0); });
 A.MAP = [
   ['Un film publicitaire de 45 secondes autour d\'un miroir, sortie le 4 mars.', 'Un film manifeste de 2 minutes et ses déclinaisons, lancement le 1er septembre.'],
@@ -167,3 +195,12 @@ for (const s of A.SHOTS) { const v = localStorage.getItem('enc1-' + s[0]); if (v
 setTimeout(() => genStoryboard(), 2500);
 setSugg('crm'); route();
 setTimeout(() => { $('#intro').classList.add('gone'); say('Bonjour. Deux projets ont besoin de vous : Le Miroir pour Maison Valcourt, et Healthcare that remembers pour Assort Health. Le premier appel commence.', ['Ouvrir l’appel Assort Health', "go('#/assort/appel')"]); }, 1600);
+
+/* Langue de l'appel (Assort : anglais d'origine, version française) */
+function setLang(l) {
+  const d = DATA[S.film]; if (!d || !d.LANGS || d.LANG === l) return;
+  Object.assign(d, d.LANGS[l]); d.LANG = l;
+  ['CALL', 'CALLDUR', 'CHAPS', 'FACTS', 'NOTES', 'BUILD', 'AUDIO_SRC'].forEach(k => { const v = d[k]; eval(`${k} = v`); });
+  if (audio) audio.pause(); audio = null; AUD[S.film] = null;
+  rerender(); toast(l === 'en' ? 'Appel en anglais, la version d’origine.' : 'Appel en français.');
+}
