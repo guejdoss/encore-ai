@@ -165,6 +165,7 @@ function route() {
   $$('nav.top a').forEach(a => a.classList.toggle('on', a.dataset.n === (NAV[p[0]] || 'g')));
   Object.entries(FULL).forEach(([k, id]) => $('#' + id).classList.toggle('on', p[0] === k));
   if (window.speechSynthesis) speechSynthesis.cancel();
+  if (micOn && micEnd) { micEnd(); endCall(); }
   if (audio && !(DEMO.includes(p[0]) && p[1] === 'appel')) audio.pause();
   closeModal();
   const film = FILMS.find(f => f.id === p[0]);
@@ -172,7 +173,7 @@ function route() {
   $('#proj').classList.toggle('on', !!film);
   open = '';
   document.body.classList.toggle('cmode', p[0] === 'vue');
-  if (p[0] === 'outils') buildTools(); else if (p[0] === 'valider') buildQueue(); else if (p[0] === 'vue') { loadFilm(DEMO.includes(p[1]) ? p[1] : 'assort'); buildClient(); }
+  if (p[0] === 'outils') buildTools(); else if (p[0] === 'valider') buildQueue(); else if (p[0] === 'vue') { const of = FILMS.find(f => f.id === p[1]); window.cOther = of && !DEMO.includes(of.id) ? of.id : ''; if (window.cOther) { loadFilm(DEMO.find(d => FILMS.find(f => f.id === d).c === of.c) || 'miroir'); buildClientOther(of); } else { loadFilm(DEMO.includes(p[1]) ? p[1] : 'assort'); buildClient(); } }
   else if (film) { loadFilm(film.id); view = 'film'; buildProject(p[1]); }
   else { view = ''; buildCRM(p[0] === 'c' ? p[1] : ''); }
   if (!film) view = '';
@@ -257,7 +258,7 @@ function buildProject(sid) {
   if (PT) { $('#stage').innerHTML = crumbs + '<div id="ptab"></div>'; ({slack: buildAgent, espace: buildClient, historique: buildJournal})[PT](); const c = $('#stage .crumbs span:last-child'); if (c) c.insertAdjacentHTML('afterend', `<i>/</i><span>${PTABS.find(t => t[0] === PT)[1]}</span>`); return; }
   if (!open) { $('#stage').innerHTML = crumbs + overview(f); return; }
   const s = STAGES.find(x => x.id === open), i = STAGES.indexOf(s);
-  $('#stage').innerHTML = crumbs + `<div class="shead"><div class="kick">${ACTS[s.a]}, étape ${i + 1} sur 13</div><h2>${s.t}</h2><span class="mod">Module : ${s.mod}</span></div><div id="pb">${(SCENES[open] || (() => ''))()}</div><div class="pf" id="pf"></div>`;
+  $('#stage').innerHTML = crumbs + `<div class="shead step"><span class="snum">${String(i + 1).padStart(2, '0')}</span><div class="stx"><div class="kick">${ACTS[s.a]}, étape ${i + 1} sur 13</div><h2>${s.t}</h2></div><span class="mod">${s.mod}</span></div><div id="pb">${(SCENES[open] || (() => ''))()}</div><div class="pf" id="pf"></div>`;
   stageFooter();
   (AFTER[open] || (() => {}))();
 }
@@ -265,7 +266,7 @@ function navStages() {
   const el = $('#steps'); if (!el) return;
   const f = FILMS.find(x => x.id === S.film), n = filmDone(f), mir = DEMO.includes(f.id);
   const st = (s, i) => mir ? (S.done.has(s.id) ? 'done' : cur().id === s.id ? 'now' : 'todo') : (i < n ? 'done' : i === n ? 'now' : 'todo');
-  el.innerHTML = `<a class="ptitle" href="#/${f.id}"><span class="thumb" style="background-image:url(${COVER(f, 600)})"></span><span><b>${f.t}</b><small>${CLIENTS[f.c].n}</small></span></a><div class="prog"><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><small>${n} étapes sur 13</small></div>${mir ? `<div class="ptabs">${PTABS.map(t => `<a class="${PT === t[0] ? 'on' : ''}" href="#/${f.id}${t[0] ? '/' + t[0] : ''}">${t[1]}</a>`).join('')}</div>` : ''}` +
+  el.innerHTML = `<a class="ptitle" href="#/${f.id}"><span class="thumb" style="background-image:url(${COVER(f, 600)})"></span><span><b>${f.t}</b><small>${CLIENTS[f.c].n}</small></span></a><div class="prog"><span class="bar"><i style="width:${n / 13 * 100}%"></i></span><small>${n} étape${n > 1 ? 's' : ''} sur 13</small></div>${mir ? `<div class="ptabs">${PTABS.map(t => `<a class="${PT === t[0] ? 'on' : ''}" href="#/${f.id}${t[0] ? '/' + t[0] : ''}">${t[1]}</a>`).join('')}</div>` : ''}` +
     ACTS.map((a, k) => `<div class="act">${a}</div>` + STAGES.filter(s => s.a === k).map(s => { const i = STAGES.indexOf(s), t = st(s, i); return `<a class="si ${t} ${open === s.id ? 'sel' : ''}" href="#/${f.id}/${s.id}"><span class="sd">${t === 'done' ? '✓' : i + 1}</span><span>${s.t}</span></a>`; }).join('')).join('');
   const sel = el.querySelector('.sel'); if (sel && innerWidth < 900) el.scrollLeft = sel.offsetLeft - 20;
 }
@@ -288,7 +289,7 @@ function stageFooter() {
   pf.innerHTML = `${pv ? `<button class="btn ghost" onclick="go(fp('${pv.id}'))">← ${pv.t}</button>` : '<span></span>'}${nx ? `<button class="btn ${S.done.has(open) ? 'red' : ''}" onclick="go(fp('${nx.id}'))">Étape suivante : ${nx.t} →</button>` : `<button class="btn" onclick="go('#/')">Tous les clients</button>`}`;
 }
 const rerender = () => { if (open && $('#pb')) { const y = scrollY; $('#pb').innerHTML = SCENES[open](); (AFTER[open] || (() => {}))(); scrollTo(0, y); } };
-const lock = (msg, id) => `<div class="lock">${msg} <a href="#/${S.film}/${id}">Y aller</a></div>`;
+const lock = (msg, id) => { const s = STAGES.find(x => x.id === id), k = STAGES.indexOf(s); return `<div class="lock2"><span class="lk-n">${String(k + 1).padStart(2, '0')}</span><div><b>Cette étape attend : ${s.t.toLowerCase()}</b><p>${msg}</p></div><button class="btn red" onclick="go(fp('${id}'))">Ouvrir ${s.t.toLowerCase()} →</button></div>`; };
 
 /* ================= Les scènes ================= */
 const SCENES = {}, AFTER = {};
@@ -298,7 +299,7 @@ let AV = {Claire: ['CD', '#c99a4b'], Hugo: ['HB', '#4f78c4'], 'Léa': ['LM', '#a
 /* ---------- 1. Appel ---------- */
 let audio = null, raf = 0;
 SCENES.appel = () => `<p class="lede">Claire Dumont, de Maison Valcourt, appelle pour un nouveau film, avec Hugo à la réalisation et Léa à la production. Pendant qu'ils parlent, Encore transcrit, note ce qui compte et commence le storyboard et le budget.</p>
-  <div class="modes2"><button class="mode2 on" id="demoBtn" onclick="if(!audio||audio.paused)togglePlay()"><span class="mi">▶</span><span><b>Écouter l'appel de démonstration</b><small>Un appel enregistré entre l'équipe et la cliente, qu'Encore transcrit en prenant ses notes.</small></span></button><button class="mode2" id="micBtn" onclick="micLive()"><span class="mi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b id="micT">Simuler l'appel vous-même</b><small id="micS">Vous jouez la cliente au micro et Encore remplit le récap, le storyboard et le budget pendant que vous parlez.</small></span></button>${(typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANGS) ? `<div class="lang"><span class="sm mute">Langue de l'appel</span><div class="seg">${[['en', 'English'], ['fr', 'Français']].map(l => `<button class="${DATA[S.film].LANG === l[0] ? 'on' : ''}" onclick="setLang('${l[0]}')">${l[1]}</button>`).join('')}</div></div>` : ''}</div>
+  <div class="modes2"><button class="mode2 on" id="demoBtn" onclick="demoMode()"><span class="mi">▶</span><span><b>Écouter l'appel de démonstration</b><small>Un appel enregistré entre l'équipe et la cliente, qu'Encore transcrit en prenant ses notes.</small></span></button><button class="mode2" id="micBtn" onclick="micLive()"><span class="mi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b id="micT">Simuler l'appel vous-même</b><small id="micS">Vous jouez la cliente au micro et Encore remplit le récap, le storyboard et le budget pendant que vous parlez.</small></span></button>${(typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANGS) ? `<div class="lang"><span class="sm mute">Langue de l'appel</span><div class="seg">${[['en', 'English'], ['fr', 'Français']].map(l => `<button class="${DATA[S.film].LANG === l[0] ? 'on' : ''}" onclick="setLang('${l[0]}')">${l[1]}</button>`).join('')}</div></div>` : ''}</div>
   <div class="callgrid">
     <div>
       <div class="visio" id="visio"><div class="tiles">${Object.keys(AV).filter(n => n !== 'Vous').map(n => `<div class="tile" data-v="${n}"><span class="av" style="background:${AV[n][1]}">${AV[n][0]}</span><b>${FULLN[n] || n}</b><small>${n === 'Hugo' ? 'Réalisateur' : n === 'Léa' ? 'Productrice' : 'Maison Valcourt'}</small></div>`).join('')}</div><span class="rec"><i></i>Enregistré, annoncé à tous</span><span class="enc">Encore écoute</span></div>
@@ -323,8 +324,10 @@ AFTER.appel = () => {
   tl.addEventListener('click', e => seek(tAt(e)));
   tick(true);
 };
-function togglePlay() { if (!audio) return; if (audio.paused) { if (audio.ended || audio.currentTime >= CALLDUR - .2) audio.currentTime = 0; audio.play().catch(() => toast("Le navigateur bloque le son. Cliquez à nouveau sur lecture.")); $('#play').textContent = '❚❚'; if (!S.started) { S.started = 1; log('Encore', "Début de l'appel avec Claire Dumont, transcription en cours", 'Whisper'); } } else audio.pause(); }
-function seek(t) { if (!audio) return; audio.currentTime = t; S.reach = Math.max(S.reach, t); tick(); if (audio.paused) togglePlay(); }
+let micOn = 0, micStop = null, micEnd = null;
+function demoMode() { if (micOn && micStop) micStop(); if (!audio || audio.paused) togglePlay(); }
+function togglePlay() { if (!audio) return; if (micOn) { toast("Vous êtes en train de simuler l'appel. Cliquez sur Terminer l'appel, ou sur Écouter l'appel de démonstration pour revenir à la démo."); return; } if (audio.paused) { if (audio.ended || audio.currentTime >= CALLDUR - .2) audio.currentTime = 0; audio.play().catch(() => toast("Le navigateur bloque le son. Cliquez à nouveau sur lecture.")); $('#play').textContent = '❚❚'; if (!S.started) { S.started = 1; log('Encore', "Début de l'appel avec Claire Dumont, transcription en cours", 'Whisper'); } } else audio.pause(); }
+function seek(t) { if (!audio || micOn) return; audio.currentTime = t; S.reach = Math.max(S.reach, t); tick(); if (audio.paused) togglePlay(); }
 function loop() { tick(); raf = requestAnimationFrame(loop); }
 let lastLine = -2;
 function tick(full) {
@@ -362,28 +365,57 @@ function endCall() {
   say("L'appel est terminé. Le récap, le storyboard et le budget sont prêts. Il manque deux informations : je vous les signale à l'étape suivante.", ['Voir le storyboard et le budget', "go(fp('paquet'))"]);
 }
 const RELAIS = 'https://encore-relais.einat-guedj.workers.dev';
+/* Simulation au micro : trois personnes, une seule voix réelle. On clique sur la personne qui parle (ou touches 1, 2, 3) */
+let micWho = 0;
+function micSpeak(i) {
+  if (!micOn) return; const tiles = $$('.tile'); if (!tiles[i]) return; micWho = i;
+  tiles.forEach((t, k) => t.classList.toggle('speak', k === i));
+  const l = $('#live'); if (l) l.querySelector('b').textContent = tiles[i].dataset.v;
+}
 async function micLive() {
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ce navigateur ne permet pas d'ouvrir le micro."); return; }
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { toast("Le micro n'est pas autorisé."); return; }
-  if (audio) audio.pause();
-  const b = $('#micBtn'), tr = $('#tr'); tr.innerHTML = '<p class="cur" id="live">À l\'écoute. Présentez votre film : la date de sortie, la durée, l\'idée, le casting et le budget.</p>';
-  $('#demoBtn').classList.toggle('on', false); b.classList.add('on', 'rec'); $('#micT').textContent = "Terminer l'appel"; $('#micS').textContent = 'Parlez normalement, la transcription s\'affiche au fur et à mesure.';
-  $$('.tile').forEach(t => t.classList.toggle('speak', false)); const t0 = $('.tile'); if (t0) { t0.classList.add('speak'); t0.querySelector('b').textContent = 'Vous, dans le rôle de la cliente'; }
+  if (audio) audio.pause(); micOn = 1; micWho = 0; const cg = $('.callgrid'); if (cg) cg.classList.add('sim');
+  const b = $('#micBtn'), mT = $('#micT'), mS = $('#micS'), dB = $('#demoBtn'), tr = $('#tr'), t0 = Date.now(), names = $$('.tile').map(t => t.dataset.v);
+  const now = () => tc((Date.now() - t0) / 1000);
+  const lineHTML = (who, txt, cls) => `<p class="${cls || ''}"><span class="ts">${now()}</span><b>${esc(who)}</b><span>${txt}</span></p>`;
+  tr.innerHTML = `<p class="ph">Vous jouez les trois personnes. Cliquez sur celle qui parle, ou appuyez sur 1, 2 ou 3. Chaque phrase s'écrit à son nom.</p>` + lineHTML(names[0], '<i class="mute">À l\'écoute…</i>', 'cur2" id="live');
+  dB.classList.toggle('on', false); b.classList.add('on', 'rec'); mT.textContent = "Terminer l'appel"; mS.textContent = 'Parlez normalement. Changez de personne en cliquant sur sa vignette.';
+  $$('.tile').forEach((t, k) => { t.classList.toggle('speak', k === 0); t.onclick = () => micSpeak(k); });
+  const pl = $('.player2'); if (pl) pl.insertAdjacentHTML('beforebegin', `<div class="simbar" id="simbar"><button class="stopb" onclick="$('#micBtn').click()"><i></i>Terminer l'appel</button><span class="simt" id="simt">00:00</span><span class="sm mute">Qui parle : cliquez sur sa vignette, ou appuyez sur 1, 2 ou 3</span><button class="btn ghost sm" onclick="demoMode()">Revenir à la démo</button></div>`);
+  const simT = setInterval(() => { const e = $('#simt'); if (!e || !micOn) return clearInterval(simT); e.textContent = now(); }, 500);
+  const keys = e => { if (/^[123]$/.test(e.key) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) micSpeak(+e.key - 1); };
+  document.addEventListener('keydown', keys);
   const chunks = [], rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start();
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let sr = null, fin = '';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let sr = null, lines = 0;
   if (SR) { sr = new SR(); sr.lang = (typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANG === 'en') ? 'en-US' : 'fr-FR'; sr.continuous = true; sr.interimResults = true;
-    sr.onresult = e => { let it = ''; for (let i = e.resultIndex; i < e.results.length; i++) { if (e.results[i].isFinal) fin += e.results[i][0].transcript + ' '; else it += e.results[i][0].transcript; } const l = $('#live'); if (l) l.innerHTML = `<span class="ts">00:00</span><b>Vous</b>${esc(fin)}<i class="mute">${esc(it)}</i>`; };
+    sr.onresult = e => { let it = ''; const l = $('#live'); if (!l) return;
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) { const txt = e.results[i][0].transcript.trim(); if (!txt) continue; lines++;
+          l.insertAdjacentHTML('beforebegin', lineHTML(names[micWho], esc(txt.charAt(0).toUpperCase() + txt.slice(1)))); }
+        else it += e.results[i][0].transcript; }
+      l.querySelector('span:last-child').innerHTML = `<i class="mute">${esc(it) || 'À l\'écoute…'}</i>`; };
+    sr.onend = () => { if (micOn) try { sr.start(); } catch (e) {} };
     try { sr.start(); } catch (e) {} }
-  b.onclick = () => { b.disabled = true; $('#micT').textContent = 'Whisper relit votre appel'; if (sr) try { sr.stop(); } catch (e) {} rec.stop(); };
+  let cancel = 0;
+  const off = () => { micOn = 0; micStop = null; micEnd = null; document.removeEventListener('keydown', keys); $$('.tile').forEach(t => { t.onclick = null; t.classList.toggle('speak', false); }); if (sr) try { sr.stop(); } catch (e) {} };
+  micStop = () => { cancel = 1; off(); try { rec.stop(); } catch (e) {} };
+  micEnd = () => { off(); try { rec.stop(); } catch (e) {} };
+  b.onclick = () => { b.disabled = true; mT.textContent = 'Whisper relit votre appel'; off(); rec.stop(); };
   rec.onstop = async () => {
-    stream.getTracks().forEach(t => t.stop());
-    try {
-      const f = new FormData(); f.append('file', new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), 'appel.webm');
-      const r = await fetch(RELAIS + '/transcrire', {method: 'POST', body: f}); const d = await r.json();
-      if (!r.ok || !d.texte) throw new Error(d.erreur || 'vide');
-      tr.innerHTML = `<p><span class="ts">00:00</span><b>Vous</b>${esc(d.texte)}</p>`;
-    } catch (e) { if (!fin.trim()) toast("La transcription n'a pas abouti. Écoutez l'appel de démonstration."); }
-    b.classList.toggle('rec', false); b.disabled = false; $('#micT').textContent = 'Appel transcrit'; $('#micS').textContent = 'Storyboard, budget et notes sont prêts.'; b.onclick = () => micLive();
+    stream.getTracks().forEach(t => t.stop()); const sb = $('#simbar'); if (sb) sb.remove(); const cg = $('.callgrid'); if (cg) cg.classList.toggle('sim', false);
+    const l = $('#live'); if (l) l.remove();
+    if (cancel) { b.classList.toggle('rec', false); b.classList.toggle('on', false); dB.classList.add('on'); mT.textContent = "Simuler l'appel vous-même"; mS.textContent = 'Vous jouez la cliente au micro et Encore remplit le récap, le storyboard et le budget pendant que vous parlez.'; b.onclick = () => micLive(); tr.innerHTML = ''; tick(); return; }
+    const ph = tr.querySelector('.ph'); if (ph) ph.remove();
+    if (!lines) {
+      try {
+        const f = new FormData(); f.append('file', new Blob(chunks, {type: rec.mimeType || 'audio/webm'}), 'appel.webm');
+        const r = await fetch(RELAIS + '/transcrire', {method: 'POST', body: f}); const d = await r.json();
+        if (!r.ok || !d.texte) throw new Error(d.erreur || 'vide');
+        tr.innerHTML = `<p><span class="ts">00:00</span><b>${esc(names[0])}</b><span>${esc(d.texte)}</span></p>`;
+      } catch (e) { toast("La transcription n'a pas abouti. Écoutez l'appel de démonstration."); }
+    }
+    b.classList.toggle('rec', false); b.disabled = false; mT.textContent = 'Appel transcrit'; mS.textContent = 'Storyboard, budget et notes sont prêts.'; b.onclick = () => micLive();
     endCall();
   };
 }
@@ -702,18 +734,49 @@ function buildQueue() {
 }
 
 /* ================= Espace client ================= */
+const cNb = () => S.cplan ? Object.values(S.cplan).filter(Boolean).length : 0;
+function cPlan(i) {
+  const s = SHOTS[i], ok = S.cplan && S.cplan[i];
+  modal(`<div class="shotm cpm"><div class="zimg"><div class="zi" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></div>${ok ? '<span class="okb big">✓ Validé</span>' : ''}</div>
+    <div><div class="kick">Plan ${i + 1} sur 12</div><h3 class="serif">${s[1]}</h3><p class="mute">${esc(S.sbTxt[i] || s[2])}</p>
+    <div class="row mt2"><button class="btn ${ok ? 'ghost' : 'ok'}" onclick="cOk(${i})">${ok ? 'Retirer ma validation' : '✓ Valider ce plan'}</button><button class="btn ghost" onclick="cDl(${i})">Télécharger</button></div>
+    <label class="sm mute mt">Une question sur ce plan ? Elle part dans le canal Slack du film, avec le plan joint.</label><textarea id="cq" rows="3" placeholder="Par exemple : peut-on voir ce plan de plus près ?"></textarea>
+    <div class="row sp mt2"><button class="btn dark" onclick="cAsk(${i})">Envoyer dans Slack</button><span>${i > 0 ? `<button class="btn ghost" onclick="cPlan(${i - 1})">←</button>` : ''}${i < 11 ? `<button class="btn ghost" onclick="cPlan(${i + 1})">→</button>` : ''}</span></div></div></div>`, 'wide');
+}
+function cOk(i) { S.cplan = S.cplan || {}; S.cplan[i] = !S.cplan[i]; if (S.cplan[i]) log('Claire Dumont', `Plan ${i + 1} validé`, 'Espace client'); buildClient(); if (S.cplan[i] && i < 11) cPlan(i + 1); else closeModal(); toast(S.cplan[i] ? `Plan ${i + 1} validé.` : `Validation du plan ${i + 1} retirée.`); }
+async function cDl(i) { const s = SHOTS[i], u = IMG(s[0]); try { const b = await (await fetch(u)).blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `le-miroir-plan-${i + 1}.${(b.type.split('/')[1] || 'jpg').replace('svg+xml', 'svg').replace('jpeg', 'jpg')}`; a.click(); } catch (e) { window.open(u, '_blank'); } }
+let agPend = [];
+function cAsk(i) {
+  const q = ($('#cq').value || '').trim(); if (!q) { toast('Écrivez votre question avant de l’envoyer.'); return; }
+  const s = SHOTS[i], m = [['Claire', `Question sur le plan ${i + 1}, ${s[1].toLowerCase()} : ${q}`, null, 'À l’instant', IMG(s[0])], ['enc', `Bien reçu, Claire. Hugo voit le plan ${i + 1} avec votre question et vous répond ici. Le plan reste en attente de votre validation d'ici là.`, null, 'À l’instant']];
+  if (agLog) agLog.push(...m); else agPend.push(...m);
+  log('Claire Dumont', `Question sur le plan ${i + 1} envoyée dans Slack`, 'Espace client'); closeModal();
+  toast('Votre question est partie dans le canal Slack du film.');
+}
 let cTab = 'valider';
 function buildClient() {
   const tabs = [['valider', 'À valider'], ['post', 'Revue du montage'], ['livraisons', 'Livraisons']];
   const body = {
-    valider: () => `<div class="cgrid"><div><b>Storyboard, 12 plans</b><div class="sb mt2">${SHOTS.map((s, i) => `<button class="sbi ${S.cplan && S.cplan[i] ? 'ok' : ''}" onclick="S.cplan=S.cplan||{};S.cplan[${i}]=1;log('Claire Dumont','Plan ${i + 1} validé','Espace client');buildClient()"><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}"></span><span class="cap"><b>${i + 1}</b>${s[1]}${S.cplan && S.cplan[i] ? ' ✓' : ''}</span></button>`).join('')}</div><p class="sm mute mt2">Cliquez sur un plan pour le valider.</p></div>
+    valider: () => `<div class="cgrid"><div><div class="row sp"><b>Storyboard, 12 plans</b><span class="chip ${cNb() === 12 ? 'ok' : ''}">${cNb()} validé${cNb() > 1 ? 's' : ''} sur 12</span></div><p class="chint mt2"><b>Cliquez sur un plan</b> pour l'agrandir, le valider, le télécharger ou poser une question à l'équipe.</p><div class="sb mt2">${SHOTS.map((s, i) => `<button class="sbi ${S.cplan && S.cplan[i] ? 'ok' : ''}" onclick="cPlan(${i})"><span class="im" style="background-image:url(${IMG(s[0])});${s[3] || ''}">${S.cplan && S.cplan[i] ? '<span class="okb">✓ Validé</span>' : ''}</span><span class="cap"><b>${i + 1}</b>${s[1]}</span></button>`).join('')}</div>${cNb() < 12 ? `<button class="btn ghost sm mt2" onclick="S.cplan={};SHOTS.forEach((x,i)=>S.cplan[i]=1);log('Claire Dumont','Les 12 plans validés','Espace client');buildClient()">Valider les 12 plans</button>` : ''}</div>
       <div><div class="card"><b>Budget</b><table class="bt mt2">${BUD.map(c => `<tr onclick="budDetail('${c.id}')"><td>${c.n}</td><td class="n">${eur(budAmt(c))}</td><td class="go">›</td></tr>`).join('')}<tr class="tot"><td>Total HT, marge incluse</td><td class="n">${eur(budTot())}</td><td></td></tr></table></div>
       <div class="card"><b>Votre décision</b>${S.claire ? '<p class="mt2"><span class="chip ok">✓ Film validé</span></p>' : `<button class="btn dark mt" style="width:100%" onclick="S.claire=1;log('Claire Dumont','Film validé','Espace client');finish('claire');confetti();buildClient()">Valider le film</button><div class="row mt2"><button class="btn" style="flex:1" onclick="toast('Votre question est partie chez Léa.')">Poser une question</button><button class="btn" style="flex:1" onclick="toast('Léa vous rappelle dans l’heure.')">Parler à quelqu’un</button></div>`}</div></div></div>`,
     post: () => `${S.cm.length ? '' : '<button class="btn sm mb" onclick="demoCm(\'client\')">Exemple : deux retours de Claire</button>'}${review('client')}`,
     livraisons: () => `<div class="fmts">${FMTS.map(f => { const [w, h] = f[0].split(':'); return `<div class="fmt on"><span class="fi" style="aspect-ratio:${w}/${h};background-image:url(${IMG(f[2])})"></span><b>${f[0]}</b><small>${f[1]}</small></div>`; }).join('')}</div>`
   };
-  host('cspace').innerHTML = `<div class="page"><div class="prevbar row sp"><span>Espace client pour Maison Valcourt, tel que Claire le voit, sans compte, par un lien</span>${location.hash.startsWith('#/vue') ? `<a class="back" href="#/${S.film}/claire">Retour au projet</a>` : `<a class="back" href="#/vue/${S.film}" target="_blank">Ouvrir comme la cliente ↗</a>`}</div>${location.hash.startsWith('#/vue') ? `<div class="cproj"><span class="sm mute">Vos projets avec Facteur Humain</span>${FILMS.filter(x => x.c === FILMS.find(y => y.id === S.film).c).map(x => DEMO.includes(x.id) ? `<a class="${x.id === S.film ? 'on' : ''}" href="#/vue/${x.id}">${x.t}</a>` : `<span>${x.t}<small>${x.st === 'done' ? 'livré' : x.step.toLowerCase()}</small></span>`).join('')}</div>` : ''}<h1 class="mt">Le Miroir, votre film</h1>
+  host('cspace').innerHTML = `<div class="page"><div class="prevbar row sp"><span>Espace client pour Maison Valcourt, tel que Claire le voit, sans compte, par un lien</span>${location.hash.startsWith('#/vue') ? `<a class="back" href="#/${S.film}/claire">Retour au projet</a>` : `<a class="back" href="#/vue/${S.film}" target="_blank">Ouvrir comme la cliente ↗</a>`}</div>${location.hash.startsWith('#/vue') ? `<div class="cproj"><span class="sm mute">Vos projets avec Facteur Humain</span>${FILMS.filter(x => x.c === FILMS.find(y => y.id === S.film).c).map(x => `<a class="${x.id === (window.cOther || S.film) ? 'on' : ''}" href="#/vue/${x.id}">${x.t}${DEMO.includes(x.id) ? '' : `<small>${x.st === 'done' ? 'livré' : x.step.toLowerCase()}</small>`}</a>`).join('')}</div>` : ''}<h1 class="mt">${FILMS.find(y => y.id === S.film).t}, votre film</h1>
     <div class="ctabs">${tabs.map(t => `<button class="${cTab === t[0] ? 'on' : ''}" onclick="cTab='${t[0]}';buildClient()">${t[1]}</button>`).join('')}</div><div class="cbody">${body[cTab]()}</div></div>`;
+}
+
+function buildClientOther(f) {
+  buildClient();
+  const pg = $('#cspace .page'); if (!pg) return;
+  const h = pg.querySelector('h1'); let n = h.nextSibling; while (n) { const x = n.nextSibling; n.remove(); n = x; }
+  h.textContent = f.t + ', votre film';
+  const done = f.st === 'done';
+  h.insertAdjacentHTML('afterend', `<p class="lede">${f.k}. ${done ? 'Le film est livré et le projet est clôturé. Vos fichiers restent disponibles ici.' : "Le projet démarre. La première étape est l'appel de lancement avec Léa et Hugo."}</p>
+  <div class="props mt">${[['Étape', f.step], ['Budget', f.bt || eur(f.b) + ' HT'], ['Livraison', f.due], ['Votre contact', 'Léa Marchand']].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
+  ${done ? `<div class="card mt"><b>Fichiers livrés</b><table class="bt mt2">${[['Version finale, 16:9, 4K', 'ProRes, 2,1 Go'], ['Version réseaux, 9:16', 'MP4, 180 Mo'], ['Version réseaux, 1:1', 'MP4, 160 Mo'], ['Sous-titres français et anglais', 'SRT']].map(x => `<tr onclick="toast('Téléchargement lancé : ${x[0]}.')"><td>${x[0]}</td><td class="n mute">${x[1]}</td><td class="go">Télécharger</td></tr>`).join('')}</table></div>`
+  : `<div class="card mt next"><div><div class="kick">Prochaine étape</div><b class="serif">Appel de lancement</b><p class="mute sm">Trente minutes pour parler du film. Encore prend les notes et prépare un premier storyboard.</p></div><button class="btn red" onclick="toast('Léa vous propose trois créneaux par e-mail.')">Choisir un créneau</button></div>`}`);
 }
 
 /* ================= Agent dans Slack ou Teams ================= */
@@ -728,6 +791,7 @@ function buildAgent() {
     ['Léa', 'Je vous envoie le contrat signé ce soir.', null, 'Mar. 09:31'],
     ['enc', `Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts : ${eur(budTot())} HT, 12 plans.`, [['Voir le storyboard', 'agStory'], ['Pourquoi ce montant ?', 'agBud']]]
   ];
+  if (agPend.length) { agLog.push(...agPend); agPend = []; }
   host('agentv').innerHTML = `<div class="page"><h1>L'agent dans Slack</h1><p class="mute">Le client n'a pas à ouvrir un nouvel outil. Encore est ajouté au Slack ou au Teams qu'il utilise déjà, dans le canal du film, et répond à ses questions avec les informations du projet : planning, budget, droits, storyboard. Quand une réponse engage la production, il passe la main à Léa. Cliquez sur les boutons sous ses messages ou écrivez-lui en bas.</p><div class="slk mt"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
     <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"></div></main></div></div>`;
   const l = $('#slog'); l.scrollTop = l.scrollHeight;
