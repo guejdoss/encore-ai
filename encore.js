@@ -176,6 +176,7 @@ function route() {
   scrollTo(0, 0);
 }
 const go = h => { location.hash = h; };
+{ const d = new URLSearchParams(location.search).get('da'); if (d) localStorage.setItem('enc-da', d === 'x' ? '' : d); const v = localStorage.getItem('enc-da'); if (v) document.body.classList.add('da-' + v); }
 addEventListener('hashchange', route);
 addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#modal').classList.contains('on')) closeModal(); else if ($('#chat').classList.contains('on')) toggleChat(); } });
 

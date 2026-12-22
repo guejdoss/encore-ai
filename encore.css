@@ -599,3 +599,53 @@ table.q td.go{color:var(--red);text-align:right}
 .cproj a,.cproj span:not(.sm){font-size:14px;color:var(--ink);text-decoration:none}
 .cproj a.on{border-bottom:2px solid var(--red)}
 .cproj small{margin-left:6px;color:var(--mute);font-size:12px}
+
+/* ================= Pistes de DA à comparer (?da=a, b ou c) ================= */
+/* A. Salle de montage : sombre, dense, comme un logiciel de montage */
+body.da-a{--bg:#121212;--paper:#1b1b1b;--line:#2b2b2b;--line2:#232323;--text:#e9e5dc;--mute:#8d877d;--cream:#e9e5dc;--ink:#0a0a0a;--red:#e0262f;--red2:#ff3b44;--okbg:#16261c;--warnbg:#2b2112}
+body.da-a header{border-bottom:1px solid #262626;box-shadow:none}
+body.da-a .snav{background:#161616}
+body.da-a .si{color:#a8a297}.body.da-a .si.sel{background:#232323}
+body.da-a .si.sel{background:#232323;box-shadow:none;color:#fff}
+body.da-a .si .sd{border-color:#3a3a3a}
+body.da-a .si.done .sd{background:#e9e5dc;color:#111}
+body.da-a .lede,body.da-a p{color:#bdb7ac}
+body.da-a h1,body.da-a h2{font-family:var(--sans);font-weight:500;letter-spacing:-.02em}
+body.da-a .btn{background:#1f1f1f;border-color:#353535;color:#e9e5dc}
+body.da-a .db th{font-family:var(--mono);text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+body.da-a .db tr.brk td{background:#181818}
+body.da-a .ptabs{background:#2b2b2b;border-color:#2b2b2b}.body.da-a .ptabs a{background:#161616}
+body.da-a .ptabs a{background:#161616}body.da-a .ptabs a.on{background:#e9e5dc;color:#111}
+body.da-a #eBtn{background:#1f1f1f;border:1px solid #333}
+/* B. Feuille de service : papier, encre, filets noirs, comme un document de plateau */
+body.da-b{--bg:#f3eee3;--paper:#f8f5ee;--line:#1a1a1a;--line2:#d8d1c2;--text:#141414;--mute:#6f685c;--ink:#141414;--cream:#f3eee3}
+body.da-b header{background:#f3eee3;color:#141414;border-bottom:2px solid #141414;box-shadow:none}
+body.da-b header .logo{color:#141414}
+body.da-b nav.top a{color:#5c564b}body.da-b nav.top a.on,body.da-b nav.top a:hover{color:#141414}
+body.da-b .snav{background:#efe9dc;border-right:2px solid #141414}
+body.da-b .si.sel{background:transparent;box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+body.da-b .card{background:transparent;border:0;border-top:2px solid #141414;padding:14px 0}
+body.da-b h1{font-size:56px;font-style:italic}body.da-b h2{font-size:46px;font-style:italic}
+body.da-b .db{border-top:2px solid #141414}
+body.da-b .db th{font-family:var(--mono);text-transform:uppercase;font-size:10.5px;letter-spacing:.08em;color:#141414;border-bottom:1px solid #141414}
+body.da-b .db td{border-bottom:1px solid #d8d1c2}
+body.da-b .btn{background:transparent;border:1px solid #141414;border-radius:0}
+body.da-b .btn.red{background:#a3121e;border-color:#a3121e}
+body.da-b .ptabs{background:#141414;border-color:#141414}body.da-b .ptabs a{background:#f3eee3}body.da-b .ptabs a.on{background:#141414;color:#f3eee3}
+body.da-b .props div,body.da-b .pdth{border-radius:0}
+/* C. Studio suisse : blanc, Helvetica grasse, grille stricte, rouge seul */
+body.da-c{--bg:#fff;--paper:#fff;--line:#e6e6e6;--line2:#f0f0f0;--text:#0d0d0d;--mute:#7a7a7a;--ink:#0d0d0d;--red:#e3120b;--red2:#ff2a1f;--cream:#fff}
+body.da-c header{background:#fff;color:#0d0d0d;border-bottom:1px solid #0d0d0d;box-shadow:none}
+body.da-c header .logo{color:#0d0d0d}
+body.da-c nav.top a{color:#7a7a7a;font-weight:600}body.da-c nav.top a.on,body.da-c nav.top a:hover{color:#0d0d0d}
+body.da-c h1,body.da-c h2,body.da-c .serif,body.da-c .ptitle b{font-family:var(--sans)!important;font-weight:700;letter-spacing:-.035em}
+body.da-c h1{font-size:60px;line-height:1}body.da-c h2{font-size:52px;line-height:1}
+body.da-c .snav{background:#fff}
+body.da-c .si{font-weight:500}.body.da-c .si.sel{}
+body.da-c .si.sel{background:#0d0d0d;color:#fff;box-shadow:none;border-radius:0}
+body.da-c .si .sd{border-radius:0}
+body.da-c .card{background:#f4f4f4;border:0;border-radius:0}
+body.da-c .db th{color:#0d0d0d;font-weight:700;border-bottom:2px solid #0d0d0d}
+body.da-c .btn{border-radius:0;font-weight:600;border-color:#0d0d0d}
+body.da-c .ptabs{background:#0d0d0d;border-color:#0d0d0d}body.da-c .ptabs a{background:#fff;font-weight:600}body.da-c .ptabs a.on{background:#e3120b;color:#fff}
+body.da-c .kick{color:#e3120b}
