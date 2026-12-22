@@ -649,3 +649,9 @@ body.da-c .db th{color:#0d0d0d;font-weight:700;border-bottom:2px solid #0d0d0d}
 body.da-c .btn{border-radius:0;font-weight:600;border-color:#0d0d0d}
 body.da-c .ptabs{background:#0d0d0d;border-color:#0d0d0d}body.da-c .ptabs a{background:#fff;font-weight:600}body.da-c .ptabs a.on{background:#e3120b;color:#fff}
 body.da-c .kick{color:#e3120b}
+/* Grands écrans : la page occupe toute la largeur */
+.stage{max-width:none}
+.page{max-width:min(94vw,2200px);padding-left:clamp(20px,3vw,64px);padding-right:clamp(20px,3vw,64px)}
+@media (min-width:1800px){body{font-size:16px}.pgrid{grid-template-columns:300px 1fr}.stage{padding:36px 56px 120px}}
+@media (min-width:2300px){body{font-size:17px}.pgrid{grid-template-columns:330px 1fr}}
+@media (min-width:1500px){.upc a{flex:1 0 230px}.gal{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
