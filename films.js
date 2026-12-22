@@ -161,7 +161,7 @@ Object.keys(SCENES).forEach(k => { const f = SCENES[k]; SCENES[k] = () => T(f())
   else window[n] = (...a) => { f(...a); const el = host(n === 'buildClient' ? 'cspace' : 'agentv'); el.innerHTML = T(el.innerHTML); };
 });
 { const f = log; window.log = (w, a, s) => f(T(w), T(a), s); }
-{ const f = say; window.say = (t, b) => f(view === 'film' || /client|agent/.test(location.hash) ? T(t) : t, b && (view === 'film' ? [T(b[0]), T(b[1])] : b)); }
+{ const f = say; window.sayRaw = f; window.say = (t, b) => f(view === 'film' || /client|agent/.test(location.hash) ? T(t) : t, b && (view === 'film' ? [T(b[0]), T(b[1])] : b)); }
 { const f = buildProject; window.buildProject = sid => { f(sid); const c = $('#stage .crumbs'); if (c) c.innerHTML = T(c.innerHTML); }; }
 
 /* Storyboard Assort : images générées par l'IA, gardées dans le navigateur */
@@ -194,7 +194,7 @@ S.film = 'miroir';
 for (const s of A.SHOTS) { const v = localStorage.getItem('enc1-' + s[0]); if (v) GEN[s[0]] = v; }
 setTimeout(() => genStoryboard(), 2500);
 setSugg('crm'); route();
-setTimeout(() => { $('#intro').classList.add('gone'); say('Bonjour. Deux projets ont besoin de vous : Le Miroir pour Maison Valcourt, et Healthcare that remembers pour Assort Health. Le premier appel commence.', ['Ouvrir l’appel Assort Health', "go('#/assort/appel')"]); }, 1600);
+setTimeout(() => { $('#intro').classList.add('gone'); const v = view; view = 'x'; sayRaw('Bonjour. Deux projets ont besoin de vous : Le Miroir pour Maison Valcourt, et Healthcare that remembers pour Assort Health. Le premier appel commence.', ['Ouvrir l’appel Assort Health', "go('#/assort/appel')"]); view = v; }, 1600);
 
 /* Langue de l'appel (Assort : anglais d'origine, version française) */
 function setLang(l) {

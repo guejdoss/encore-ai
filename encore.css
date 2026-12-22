@@ -655,3 +655,66 @@ body.da-c .kick{color:#e3120b}
 @media (min-width:1800px){body{font-size:16px}.pgrid{grid-template-columns:300px 1fr}.stage{padding:36px 56px 120px}}
 @media (min-width:2300px){body{font-size:17px}.pgrid{grid-template-columns:330px 1fr}}
 @media (min-width:1500px){.upc a{flex:1 0 230px}.gal{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+
+/* ================= DA « Maison » : la version actuelle, travaillée comme un intérieur =================
+   Lin, papier, encre douce, bordeaux profond. Beaucoup d'air, des matières, des photos. */
+body.da-m{--bg:#f2ede5;--paper:#fbf8f3;--cream:#f2ede5;--line:#e3dbcf;--line2:#ece5da;--ink:#1f1b17;--text:#24201b;--mute:#8a8076;--red:#8c1c22;--red2:#a5252c;--okbg:#e9efe6;--ok:#4c6b45;--warnbg:#f6ebd9;--warn:#a26a1f;
+  --soft:0 1px 2px rgba(31,27,23,.04),0 12px 32px -16px rgba(31,27,23,.18);--r:12px}
+body.da-m{font-size:15.5px;letter-spacing:.005em}
+/* En-tête clair, filet fin */
+body.da-m header{background:rgba(242,237,229,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);color:var(--ink);box-shadow:none;border-bottom:1px solid var(--line)}
+body.da-m header .logo{color:var(--ink)}body.da-m header .logo span{color:var(--red)}
+body.da-m nav.top a{color:#7d746a;font-weight:400;border-bottom-width:1px}body.da-m nav.top a:hover{color:var(--ink)}
+body.da-m nav.top a.on{color:var(--ink);border-bottom-color:var(--ink)}
+/* Titres : Garamond, plus grands et plus aérés */
+body.da-m h1{font-size:clamp(40px,4.2vw,64px);font-weight:400;letter-spacing:-.02em;line-height:1.05}
+body.da-m h2{font-size:clamp(34px,3.4vw,52px);font-weight:400;letter-spacing:-.015em;line-height:1.08}
+body.da-m .kick,body.da-m .shead .mod{font:500 11px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+body.da-m .lede{font-size:17px;line-height:1.6;color:#4e463e;max-width:72ch}
+/* Surfaces : papier posé sur du lin, sans contour, ombre douce */
+body.da-m .card,body.da-m .dbw,body.da-m .gcard,body.da-m .upc a{border:0;border-radius:var(--r);box-shadow:var(--soft);background:var(--paper)}
+body.da-m .card{padding:22px 24px}
+body.da-m .db th{font:500 11px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+body.da-m .db td{border-bottom:1px solid var(--line2)}
+/* Boutons fins et arrondis, comme une étiquette de boutique */
+body.da-m .btn{border-radius:40px;border:1px solid #cfc5b7;background:transparent;font-weight:500;padding:11px 22px}
+body.da-m .btn:hover{background:var(--paper);transform:none}
+body.da-m .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+body.da-m .btn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.da-m .pill{border-radius:40px;padding:3px 11px;font-size:11.5px}
+/* Colonne du projet */
+body.da-m .snav{background:#ebe5db;border-right:1px solid var(--line)}
+body.da-m .si{border-radius:10px;padding:8px 10px}
+body.da-m .si.sel{background:var(--paper);box-shadow:var(--soft);font-weight:500}
+body.da-m .si .sd{border-color:#cdbfae;background:transparent}
+body.da-m .si.done .sd{background:var(--ink);border-color:var(--ink)}
+body.da-m .si.now .sd{background:var(--red);border-color:var(--red)}
+body.da-m .ptabs{gap:6px;background:none;border:0;grid-template-columns:1fr 1fr}
+body.da-m .ptabs a{border-radius:40px;text-align:center;border:1px solid #d6ccbe;background:transparent;font-size:12.5px;padding:7px 8px}
+body.da-m .ptabs a.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+body.da-m .ptitle .thumb{border-radius:8px;width:52px;height:52px}
+/* Accueil : bandeau chiffres en clair, grandes photos */
+body.da-m .crm .studio{background:var(--paper);color:var(--ink);border-radius:var(--r);box-shadow:var(--soft);padding:28px 32px}
+body.da-m .stiles div{border-left-color:var(--line)}body.da-m .stiles b{font-size:clamp(40px,3.6vw,58px)}
+body.da-m .stiles div>span{color:var(--mute)}
+body.da-m .tick{border-top-color:var(--line);color:#4e463e}
+body.da-m .hero2{gap:20px}
+body.da-m .hcard{height:clamp(260px,26vw,420px);border-radius:var(--r)}
+body.da-m .hcard .hbg{filter:saturate(.85)}
+body.da-m .gcard{overflow:hidden}
+body.da-m .gimgs span{filter:saturate(.9)}
+body.da-m .views button.on{border-color:var(--ink)}
+body.da-m .search{border-radius:40px;border:1px solid var(--line);background:var(--paper);padding:9px 16px}
+/* Appel et lecteur */
+body.da-m .tile{border-radius:10px}
+body.da-m .prevbar{background:var(--ink);border-radius:var(--r)}
+/* L'agent : on voit tout de suite que c'est un assistant IA */
+body.da-m #eBtn{border-radius:40px;background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(31,27,23,.06),0 18px 40px -14px rgba(31,27,23,.35);padding:8px 22px 8px 8px;border:1px solid var(--line)}
+body.da-m #eBtn .ic{background:radial-gradient(circle at 35% 30%,#c4474d,#8c1c22 60%,#5e1015);font-size:0;position:relative}
+body.da-m #eBtn .ic::before{content:'';width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.9);animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.35);opacity:.55}}
+body.da-m #eBtn .tx b{font-weight:600}
+body.da-m #eBtn .tx b::after{content:'IA';margin-left:8px;font:600 9.5px var(--sans);letter-spacing:.12em;padding:2px 7px;border-radius:20px;background:#efe7dc;color:var(--red);vertical-align:2px}
+body.da-m #eBtn .tx small{color:var(--mute)}
+body.da-m #chat{border-radius:16px}
+@media (max-width:600px){body.da-m .stiles b{font-size:34px;white-space:nowrap}body.da-m .crm .studio{padding:20px}body.da-m #eBtn{padding:6px 14px 6px 6px}}
