@@ -767,3 +767,10 @@ html{scrollbar-gutter:stable}
 body .btn.ok,body.da-m .btn.ok{background:#2f8a57;color:#fff;border-color:#2f8a57}
 body .btn.ok:hover,body.da-m .btn.ok:hover{background:#246d45;color:#fff}
 .callgrid.sim .tr p{color:var(--text)}
+/* Onglets du projet : même cadre et même titre que les étapes, rien ne bouge d'une page à l'autre */
+#ptab>.page{max-width:none;margin:0;padding:0}
+#ptab>.page>h1,.stage>.shead:not(.step)>h2{font-size:clamp(34px,3.4vw,52px);font-weight:400;letter-spacing:-.015em;line-height:1.08;margin:0;padding-bottom:22px;border-bottom:1px solid var(--line)}
+#ptab>.page>h1+p,#ptab>.page>h1+.mute{margin-top:18px}
+#ptab>.page>.prevbar{margin-top:0}
+.stage>.shead:not(.step){margin-bottom:26px}
+.stage>.shead:not(.step)>p{margin-top:14px}
