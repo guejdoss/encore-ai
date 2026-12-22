@@ -1,0 +1,55 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Concept A, salle de cinéma</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#efe9df;font:15px/1.5 'Helvetica Neue',Helvetica,Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+.top{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;z-index:5;background:linear-gradient(#080808cc,transparent)}
+.top b{font-size:20px;letter-spacing:-.02em}.top b i{font-style:normal;color:#ff3b30}
+.top nav{display:flex;gap:28px;font-size:13px;opacity:.85}
+.hero{position:relative;height:78vh;min-height:560px;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background:url(../img/sb-miroir.jpg) center/cover;filter:grayscale(1) contrast(1.1) brightness(.55);transform:scale(1.06)}
+.hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,8,8,0) 40%,#080808 100%)}
+.hero .tx{position:absolute;left:4vw;bottom:9vh;z-index:2;max-width:70vw}
+.kick{font:11px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:#ff3b30}
+h1{font:400 clamp(60px,8.5vw,160px)/.9 'EB Garamond',serif;letter-spacing:-.03em;margin:14px 0 28px}
+h1 em{font-style:italic;color:#bdb5a8}
+.meta{display:flex;gap:40px;font-size:13px;color:#a69f93}.meta b{display:block;color:#efe9df;font-weight:500;font-size:15px}
+.live{position:absolute;right:4vw;bottom:9vh;z-index:2;width:min(420px,32vw)}
+.wave{display:flex;align-items:center;gap:3px;height:54px}
+.wave span{flex:1;background:#ff3b30;border-radius:2px;animation:w 1.1s ease-in-out infinite}
+@keyframes w{0%,100%{height:12%}50%{height:100%}}
+.sub{font:italic 26px/1.3 'EB Garamond',serif;margin-top:16px}
+.sub small{display:block;font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8b8478;margin-bottom:6px;font-style:normal}
+.strip{display:flex;gap:6px;padding:0 4vw;margin-top:-40px;position:relative;z-index:3;overflow:hidden}
+.strip div{flex:1;aspect-ratio:16/10;background-size:cover;background-position:center;filter:grayscale(1);position:relative;border-top:14px solid #111;border-bottom:14px solid #111;
+  background-color:#222;outline:1px solid #1d1d1d}
+.strip div::before,.strip div::after{content:'';position:absolute;left:6px;right:6px;height:6px;background:repeating-linear-gradient(90deg,#444 0 8px,transparent 8px 16px)}
+.strip div::before{top:-10px}.strip div::after{bottom:-10px}
+.strip div i{position:absolute;left:8px;top:8px;font:10px ui-monospace,Menlo,monospace;color:#fff;font-style:normal}
+.strip div.new{filter:none;outline:2px solid #ff3b30}
+.rail{margin:56px 4vw 0;position:relative;padding-bottom:120px}
+.rail .lab{display:flex;justify-content:space-between;font:11px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#8b8478;text-transform:uppercase}
+.tl{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:12px}
+.tl a{height:64px;background:#151515;padding:10px;font-size:12px;color:#8b8478;text-decoration:none;position:relative}
+.tl a b{display:block;font:11px ui-monospace,Menlo,monospace;color:#5d574e}
+.tl a.done{background:#26231f;color:#efe9df}.tl a.now{background:#ff3b30;color:#fff}.tl a.now b{color:#fff}
+.agent{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:rgba(20,20,20,.86);backdrop-filter:blur(14px);border:1px solid #2a2a2a;padding:10px 12px 10px 14px;border-radius:40px;z-index:9;width:min(620px,90vw)}
+.agent .orb{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7a70,#ff3b30 55%,#7a0d08);box-shadow:0 0 0 6px rgba(255,59,48,.15);animation:o 2.4s infinite}
+@keyframes o{50%{box-shadow:0 0 0 12px rgba(255,59,48,.05)}}
+.agent .t{flex:1}.agent .t b{font-size:13px}.agent .t span{display:block;font-size:12px;color:#8b8478}
+.agent .tag{font:10px ui-monospace,Menlo,monospace;letter-spacing:.1em;border:1px solid #3a3a3a;padding:4px 8px;border-radius:20px;color:#bdb5a8}
+.agent input{background:#0e0e0e;border:1px solid #2d2d2d;border-radius:20px;color:#efe9df;padding:9px 14px;width:42%;font:inherit;font-size:13px}
+.note{position:fixed;top:70px;right:4vw;font:11px ui-monospace,monospace;color:#5d574e;z-index:6}
+</style></head><body>
+<div class="top"><b>encore<i>.ai</i></b><nav><span>Projets</span><span>À valider (3)</span><span>Outils</span></nav></div>
+<section class="hero"><div class="bg"></div>
+<div class="tx"><div class="kick">● Appel en cours, Maison Valcourt, 00:41</div><h1>Le Miroir, <em>premier appel</em></h1>
+<div class="meta"><div><b>45 s</b>film publicitaire</div><div><b>4 mars</b>sortie</div><div><b>16 mm</b>pellicule</div><div><b>~200 k€</b>enveloppe</div></div></div>
+<div class="live"><div class="kick">Encore écoute</div><div class="wave">${'<span></span>'.repeat(0)}</div><div class="sub"><small>CLAIRE DUMONT, 00:41</small>« Quelque chose de très tactile, très lumineux… »</div></div>
+</section>
+<div class="strip"><div style="background-image:url(../img/sb-salon.jpg)"><i>01</i></div><div style="background-image:url(../img/sb-miroir.jpg)"><i>02</i></div><div style="background-image:url(../img/sb-escalier.jpg)"><i>03</i></div><div class="new" style="background-image:url(../img/sb-profil.jpg)"><i>04, nouveau</i></div><div><i>05</i></div><div><i>06</i></div></div>
+<div class="rail"><div class="lab"><span>Le film, du premier appel à la clôture</span><span>étape 1 sur 13</span></div>
+<div class="tl"><a class="now"><b>01</b>Appel</a><a><b>02</b>Storyboard</a><a><b>03</b>Accord</a><a><b>04</b>Client</a><a><b>05</b>Plan</a><a><b>06</b>Équipes</a><a><b>07</b>Loueurs</a><a><b>08</b>Tournage</a><a><b>09</b>Frais</a><a><b>10</b>Rushes</a><a><b>11</b>Retours</a><a><b>12</b>Livraison</a><a><b>13</b>Clôture</a></div></div>
+<div class="agent"><div class="orb"></div><div class="t"><b>Encore</b><span>assistant de production, il prépare et vous validez</span></div><span class="tag">ASSISTANT IA</span><input placeholder="Demander à Encore…"></div>
+<script>document.querySelector('.wave').innerHTML=Array.from({length:42},(_,i)=>`<span style="animation-delay:${(i*53)%900}ms"></span>`).join('')</script>
+</body></html>

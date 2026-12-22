@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Concept C, table de travail</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#d9d4cb;color:#141414;font:14px/1.45 'Helvetica Neue',Helvetica,Arial,sans-serif;overflow:hidden;height:100vh}
+.canvas{position:absolute;inset:0;background-image:radial-gradient(#b9b2a6 1px,transparent 1px);background-size:22px 22px}
+.bar{position:fixed;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:#141414;color:#e9e4da;padding:6px;border-radius:14px;z-index:10;font-size:13px}
+.bar span{padding:8px 14px;border-radius:9px}.bar span.on{background:#e9e4da;color:#141414}
+.bar b{padding:8px 14px;letter-spacing:-.02em}.bar b i{font-style:normal;color:#ff4b3e}
+.title{position:absolute;left:4vw;top:90px}
+.title small{font:11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#6d665b}
+.title h1{font:italic 400 clamp(54px,6.5vw,120px)/.9 'EB Garamond',serif;letter-spacing:-.03em;margin-top:6px}
+.card{position:absolute;background:#fbf9f5;border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 18px 40px -18px rgba(0,0,0,.35);padding:16px 18px}
+.card h3{font:600 12px 'Helvetica Neue';letter-spacing:.06em;text-transform:uppercase;color:#6d665b;margin-bottom:10px;display:flex;justify-content:space-between}
+.call{left:4vw;top:300px;width:min(520px,34vw);transform:rotate(-1deg)}
+.call p{padding:8px 0;border-top:1px solid #eee}.call p b{margin-right:6px}.call p span{font:11px ui-monospace,monospace;color:#999;margin-right:8px}
+.call mark{background:#ffd9d4;padding:0 3px;border-radius:4px}
+.sb{left:44vw;top:150px;width:min(560px,36vw);transform:rotate(1.2deg)}
+.sb .g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sb .g div{aspect-ratio:16/10;border-radius:10px;background:#ddd center/cover;filter:grayscale(1)}
+.sb .g div.n{outline:3px solid #ff4b3e;outline-offset:2px;filter:none}
+.bud{left:47vw;top:560px;width:300px;transform:rotate(-2deg)}
+.bud .t{font:400 44px/1 'EB Garamond',serif}.bud li{list-style:none;display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #eee;font-size:13px}
+.post{left:79vw;top:170px;width:230px;background:#ffe86b;border-radius:4px;transform:rotate(3deg);font:italic 20px/1.25 'EB Garamond',serif}
+.post small{display:block;font:10px ui-monospace,monospace;font-style:normal;margin-top:10px;color:#6f6420}
+.ok{left:78vw;top:430px;width:260px;transform:rotate(-1.5deg)}
+.ok .who{display:flex;gap:10px;align-items:center;padding:7px 0}.ok .who i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:11px;font-weight:700}
+svg.links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cursor{position:absolute;left:41vw;top:420px;z-index:8;animation:mv 6s ease-in-out infinite}
+@keyframes mv{0%,100%{transform:translate(0,0)}40%{transform:translate(120px,-150px)}70%{transform:translate(60px,120px)}}
+.cursor svg{display:block}
+.cursor .lab{margin:2px 0 0 16px;background:#ff4b3e;color:#fff;padding:6px 10px 6px 8px;border-radius:4px 12px 12px 12px;font-size:12px;white-space:nowrap;display:flex;gap:8px;align-items:center}
+.cursor .lab b{font-weight:700}.cursor .lab em{font-style:normal;background:rgba(255,255,255,.22);padding:1px 6px;border-radius:8px;font-size:10px;letter-spacing:.06em}
+.cursor .bub{margin:6px 0 0 16px;background:#141414;color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;max-width:250px}
+.cur2{position:absolute;left:62vw;top:610px;z-index:7}
+.cur2 .lab{margin-left:14px;background:#3d6ad6;color:#fff;padding:4px 9px;border-radius:4px 10px 10px 10px;font-size:12px}
+</style></head><body><div class="canvas"></div>
+<div class="bar"><b>encore<i>.ai</i></b><span class="on">Le Miroir</span><span>Projets</span><span>À valider (3)</span><span>Espace client</span></div>
+<div class="title"><small>Maison Valcourt, étape 1 sur 13, appel en cours</small><h1>Le Miroir</h1></div>
+<div class="card call"><h3><span>Appel avec Claire</span><span>● 00:41</span></h3>
+<p><span>00:12</span><b>Claire</b>Ça sort le <mark>4 mars</mark>, un film de <mark>45 secondes</mark>.</p>
+<p><span>00:24</span><b>Hugo</b>Le miroir comme un personnage.</p>
+<p><span>00:41</span><b>Claire</b>Très tactile, très lumineux. J'avais pensé à de la <mark>pellicule</mark>…</p></div>
+<div class="card sb"><h3><span>Storyboard</span><span>4 plans sur 12</span></h3><div class="g"><div style="background-image:url(../img/sb-salon.jpg)"></div><div style="background-image:url(../img/sb-miroir.jpg)"></div><div style="background-image:url(../img/sb-escalier.jpg)"></div><div class="n" style="background-image:url(../img/sb-profil.jpg)"></div><div></div><div></div></div></div>
+<div class="card bud"><h3><span>Budget</span><span>en cours</span></h3><div class="t">184 300 €</div><ul><li><span>Équipe technique</span><b>62 400 €</b></li><li><span>Matériel, 16 mm</span><b>31 200 €</b></li><li><span>Décors</span><b>18 900 €</b></li></ul></div>
+<div class="card post">Penser aux essais caméra pour la pellicule.<small>NOTE PRIVÉE D'ENCORE</small></div>
+<div class="card ok"><h3><span>Qui valide</span></h3><div class="who"><i style="background:#3d6ad6">HB</i>Hugo, réalisateur<span style="margin-left:auto;color:#999">en attente</span></div><div class="who"><i style="background:#a3121e">LM</i>Léa, productrice<span style="margin-left:auto;color:#999">en attente</span></div></div>
+<div class="cursor"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M1 1l16 9-7 2-3 8z" fill="#ff4b3e" stroke="#fff" stroke-width="1.5"/></svg><div class="lab"><b>Encore</b><em>ASSISTANT IA</em></div><div class="bub">J'ajoute le plan 4 et la ligne pellicule au budget. Hugo et Léa valideront.</div></div>
+<div class="cur2"><svg width="16" height="20" viewBox="0 0 18 22"><path d="M1 1l16 9-7 2-3 8z" fill="#3d6ad6" stroke="#fff" stroke-width="1.5"/></svg><div class="lab">Léa</div></div>
+</body></html>

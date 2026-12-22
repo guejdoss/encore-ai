@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Concept B, plateau</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ece6da;color:#111;font:15px/1.45 'Helvetica Neue',Helvetica,Arial,sans-serif;overflow-x:hidden}
+.mono{font-family:ui-monospace,Menlo,monospace}
+header{display:grid;grid-template-columns:auto 1fr auto;align-items:stretch;border-bottom:3px solid #111}
+header .logo{background:#111;color:#ece6da;padding:18px 28px;font:700 22px/1 'Helvetica Neue';letter-spacing:-.04em}
+header .logo i{font-style:normal;color:#e8261b}
+header nav{display:flex}header nav a{padding:0 26px;display:flex;align-items:center;border-right:1px solid #111;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+header nav a.on{background:#e8261b;color:#fff}
+header .clock{padding:0 28px;display:flex;align-items:center;font:700 22px ui-monospace,Menlo,monospace;border-left:3px solid #111}
+.wrap{display:grid;grid-template-columns:minmax(120px,9vw) 1fr;min-height:calc(100vh - 61px)}
+.steps{border-right:3px solid #111;display:flex;flex-direction:column}
+.steps a{flex:1;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #111;font:700 clamp(18px,1.6vw,28px) ui-monospace,Menlo,monospace;color:#9b9384;position:relative}
+.steps a.on{background:#111;color:#ece6da}.steps a.on::after{content:'APPEL';position:absolute;left:100%;margin-left:3px;background:#e8261b;color:#fff;font:700 11px 'Helvetica Neue';padding:6px 9px;letter-spacing:.08em;z-index:2}
+.steps a.dn{color:#111;text-decoration:line-through}
+main{padding:3vw 4vw 140px;position:relative}
+.giant{position:absolute;right:2vw;top:-1vw;font:700 clamp(200px,28vw,520px)/1 'Helvetica Neue';letter-spacing:-.08em;color:transparent;-webkit-text-stroke:2px #111;opacity:.12;pointer-events:none}
+.slate{display:inline-grid;grid-template-columns:repeat(4,auto);border:3px solid #111;background:#fff;margin-bottom:28px}
+.slate div{padding:10px 18px;border-right:1px solid #111}.slate div:last-child{border:0}
+.slate span{display:block;font:10px ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#777;text-transform:uppercase}.slate b{font-size:18px}
+h1{font:700 clamp(56px,7.5vw,140px)/.9 'Helvetica Neue';letter-spacing:-.055em;max-width:12ch}
+h1 em{font:italic 400 1em 'EB Garamond',serif;letter-spacing:-.02em;color:#e8261b}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:0;margin-top:40px;border:3px solid #111;background:#fff}
+.grid>div{padding:22px 24px}.grid>div+div{border-left:3px solid #111}
+.lab{font:700 11px ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px;display:flex;justify-content:space-between}
+.tr p{padding:10px 0;border-top:1px solid #ddd;display:grid;grid-template-columns:62px 90px 1fr;gap:10px}
+.tr p .mono{color:#999;font-size:12px}.tr p b{font-size:13px}.tr p.on{background:#ffe9e5;margin:0 -24px;padding:10px 24px;border-left:6px solid #e8261b}
+.facts div{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid #ddd;font-size:15px}
+.facts div i{font-style:normal;width:22px;height:22px;flex:none;border:2px solid #111;display:grid;place-items:center;font-size:12px;font-weight:700}
+.facts div.ok i{background:#111;color:#fff}.facts div.wip i{border-style:dashed}
+.sb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:18px}
+.sb div{aspect-ratio:4/3;background:#ddd center/cover;filter:grayscale(1) contrast(1.15);border:2px solid #111;position:relative}
+.sb div b{position:absolute;left:0;top:0;background:#111;color:#fff;font:700 11px ui-monospace,monospace;padding:3px 6px}
+.talk{position:fixed;left:0;right:0;bottom:0;background:#111;color:#ece6da;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;gap:22px;padding:14px 4vw;z-index:9;border-top:3px solid #e8261b}
+.talk .led{width:14px;height:14px;background:#e8261b;border-radius:50%;box-shadow:0 0 14px #e8261b;animation:b 1s steps(2) infinite}@keyframes b{50%{opacity:.25}}
+.talk b{font:700 14px 'Helvetica Neue';text-transform:uppercase;letter-spacing:.06em}.talk small{display:block;font:11px ui-monospace,monospace;color:#8f887c;text-transform:none;letter-spacing:0;font-weight:400}
+.talk .say{font:italic 22px 'EB Garamond',serif;color:#fff}
+.talk button{background:#e8261b;color:#fff;border:0;padding:12px 20px;font:700 12px 'Helvetica Neue';text-transform:uppercase;letter-spacing:.08em}
+</style></head><body>
+<header><div class="logo">encore<i>.ai</i></div><nav><a class="on">Projets</a><a>À valider (3)</a><a>Outils</a></nav><div class="clock">00:41:12</div></header>
+<div class="wrap"><aside class="steps"><a class="on">01</a><a>02</a><a>03</a><a>04</a><a>05</a><a>06</a><a>07</a><a>08</a><a>09</a><a>10</a><a>11</a><a>12</a><a>13</a></aside>
+<main><div class="giant">01</div>
+<div class="slate"><div><span>Production</span><b>Le Miroir</b></div><div><span>Client</span><b>Maison Valcourt</b></div><div><span>Réal.</span><b>Hugo Berthier</b></div><div><span>Prod.</span><b>Léa Marchand</b></div></div>
+<h1>Premier appel <em>avec Claire</em></h1>
+<div class="grid"><div class="tr"><div class="lab"><span>Transcription en direct</span><span>Whisper</span></div>
+<p><span class="mono">00:12</span><b>Claire</b>On prépare la sortie de notre collection, ça sort le 4 mars.</p>
+<p><span class="mono">00:24</span><b>Hugo</b>Le miroir comme un personnage, d'accord. Vous avez une idée du ton ?</p>
+<p class="on"><span class="mono">00:41</span><b>Claire</b>Quelque chose de très tactile, très lumineux. J'avais pensé à de la pellicule…</p></div>
+<div><div class="lab"><span>Ce qu'Encore a noté</span><span>4 / 5</span></div>
+<div class="facts"><div class="ok"><i>✓</i>Film de 45 secondes</div><div class="ok"><i>✓</i>Sortie le 4 mars</div><div class="ok"><i>✓</i>Un objet, le miroir</div><div class="wip"><i>…</i>Pellicule 16 mm, à confirmer</div><div><i></i>Budget</div></div>
+<div class="sb"><div style="background-image:url(../img/sb-salon.jpg)"><b>1</b></div><div style="background-image:url(../img/sb-miroir.jpg)"><b>2</b></div><div style="background-image:url(../img/sb-escalier.jpg)"><b>3</b></div><div><b>4</b></div></div></div></div>
+</main></div>
+<div class="talk"><span class="led"></span><b>Encore<small>assistant IA de la prod, en écoute</small></b><span class="say">« Je note la pellicule, je prépare l'essai caméra pour Léa. »</span><button>Parler à Encore</button></div>
+</body></html>
