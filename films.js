@@ -158,7 +158,7 @@ Object.keys(SCENES).forEach(k => { const f = SCENES[k]; SCENES[k] = () => T(f())
   if (n === 'overview') window.overview = (...a) => T(f(...a));
   else if (n === 'modal') window.modal = (h, c) => f(T(h), c);
   else if (n === 'toast') window.toast = t => f(T(t));
-  else window[n] = (...a) => { f(...a); const el = $(n === 'buildClient' ? '#cspace' : '#agentv'); el.innerHTML = T(el.innerHTML); };
+  else window[n] = (...a) => { f(...a); const el = host(n === 'buildClient' ? 'cspace' : 'agentv'); el.innerHTML = T(el.innerHTML); };
 });
 { const f = log; window.log = (w, a, s) => f(T(w), T(a), s); }
 { const f = say; window.say = (t, b) => f(view === 'film' || /client|agent/.test(location.hash) ? T(t) : t, b && (view === 'film' ? [T(b[0]), T(b[1])] : b)); }
