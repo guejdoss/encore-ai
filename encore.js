@@ -7,7 +7,7 @@ const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g
 const now = () => new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
 const GEN = {};
 /* Photos de couverture des projets (Unsplash, libres de droits) */
-const PH = {miroir: '1790994607770-57c4e0e4363f', peau: '1619043518800-7f14be467dca', matieres: '1637759292654-a12cb2be085e', nuit: '1547041491-e37577a4b0c0', hiver: '1612099452850-ed8efe7d58ff', vitrail: '1703145219029-82a04a714469', origines: '1681270496598-13c5365730c8', atelier: '1497219055242-93359eeed651', ligne: '1775742386675-abef58a31750', salon: '1738168246881-40f35f8aba0a', chaleur: '1669725807131-a518ee3ec1cc', assort: '1581056771107-24ca5f033842', assort2: '1765222385397-6c2ea556086f', assort3: '1550792404-f62d4ce3bb3e'};
+const PH = {miroir: '1790994607770-57c4e0e4363f', peau: '1619043518800-7f14be467dca', matieres: '1637759292654-a12cb2be085e', nuit: '1547041491-e37577a4b0c0', hiver: '1612099452850-ed8efe7d58ff', vitrail: '1703145219029-82a04a714469', origines: '1681270496598-13c5365730c8', atelier: '1497219055242-93359eeed651', ligne: '1775742386675-abef58a31750', salon: '1738168246881-40f35f8aba0a', chaleur: '1669725807131-a518ee3ec1cc', assort: '1765222385397-6c2ea556086f', assort2: '1581056771107-24ca5f033842', assort3: '1550792404-f62d4ce3bb3e'};
 const UNS = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w || 1200}&q=72&auto=format&fit=crop`;
 const COVER = (f, w) => PH[f.id] ? UNS(PH[f.id], w) : IMG(f.img);
 const IMG = n => n.startsWith('as-') ? (GEN[n] || `img/${n}.svg`) : `img/${n}.jpg`;
