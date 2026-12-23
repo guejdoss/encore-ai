@@ -1110,3 +1110,9 @@ body.da-m table.sheet .pill{padding:3px 10px;font-size:12px}
 .hkgo{margin-top:6px}
 .hkpi{grid-template-columns:repeat(3,minmax(190px,270px)) !important}
 .nb{position:static !important;display:inline-block;vertical-align:1px;margin-left:6px;top:auto;right:auto}
+
+.fmg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:12px;font-size:13px}
+.fmg b{font-weight:600}
+.fmi{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:rgba(47,138,87,.12);color:#2f8a57}
+.fmg em.ok{font-style:normal;font-size:12px;font-weight:600;color:#2f8a57;flex-basis:100%;padding-left:36px;margin-top:-4px}
+.fk1 .fmg b{display:inline;font:600 13px/1.3 var(--sans,inherit);margin:0}
