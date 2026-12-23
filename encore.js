@@ -745,6 +745,22 @@ function finRow(f) {
   const stat = f.st === 'done' ? ['Clôturé', 'k-valid'] : fac > eng ? ['En avance de trésorerie', 'k-valid'] : eng - fac > b * .25 ? ['Facture à émettre', 'k-dec'] : ['À jour', 'k-action'];
   return {f, n, b, eng, fac, mg, m, stat, cur};
 }
+function finChart() {
+  const M = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], IN = [92, 118, 76, 140, 165, 128], OUT = [81, 96, 88, 112, 131, 104];
+  let cash = 210; const T = IN.map((v, i) => (cash += v - OUT[i]));
+  const W = 590, H = 220, pl = 40, pb = 28, pt = 16, max = 180, tmax = 340;
+  const x = i => pl + 20 + i * ((W - pl - 80) / 5), y = v => pt + (H - pt - pb) * (1 - v / max), yt = v => pt + (H - pt - pb) * (1 - v / tmax);
+  const grid = [0, 60, 120, 180].map(v => `<line x1="${pl}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  const bars = M.map((m, i) => `<rect x="${x(i) - 15}" y="${y(IN[i])}" width="13" height="${y(0) - y(IN[i])}" rx="3" class="bi"><title>${m} : ${IN[i]} k€ encaissés</title></rect><rect x="${x(i) + 2}" y="${y(OUT[i])}" width="13" height="${y(0) - y(OUT[i])}" rx="3" class="bo"><title>${m} : ${OUT[i]} k€ dépensés</title></rect><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`).join('');
+  const rax = [0, 100, 200, 300].map(v => `<text x="${W - 4}" y="${yt(v) + 4}" text-anchor="end" class="ra">${v}</text>`).join('');
+  const line = T.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${yt(v)}`).join(' ');
+  const dots = T.map((v, i) => `<circle cx="${x(i)}" cy="${yt(v)}" r="${i === 5 ? 5 : 3}" class="td"><title>${M[i]} : trésorerie ${v} k€</title></circle>`).join('');
+  const mIn = IN.reduce((a, b) => a + b), mOut = OUT.reduce((a, b) => a + b);
+  return `<div class="fchart"><div class="row sp"><div><span class="hkl">État de santé financière</span><b class="serif fh">Bonne santé</b></div><span class="qk k-valid">Trésorerie ${T[5]} k€</span></div>
+  <p class="sm mute">Sur six mois, ${mIn} k€ encaissés pour ${mOut} k€ dépensés. La trésorerie couvre ${String(Math.round(T[5] / (mOut / 6) * 10) / 10).replace('.', ',')} mois de dépenses.</p>
+  <svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Encaissements, dépenses et trésorerie sur six mois">${grid}${rax}${bars}<path d="${line}" class="tl"/>${dots}</svg>
+  <div class="fleg"><span><i class="bi"></i>Encaissé</span><span><i class="bo"></i>Dépensé</span><span><i class="tl"></i>Trésorerie</span><span class="mute">en milliers d'euros, trésorerie à droite</span></div></div>`;
+}
 function buildFinance() {
   const rows = FILMS.map(finRow), eu = rows.filter(r => r.cur === '€'), sum = (a, k) => a.reduce((x, r) => x + r[k], 0);
   const run = eu.filter(r => r.f.st !== 'done');
@@ -752,7 +768,7 @@ function buildFinance() {
   const EXP = [['Aujourd’hui 08:12', 'Taxi G7, retour de plateau', 'Nuit blanche', 'Régie', 38.4], ['Hier 19:40', 'Location caméra Alexa Mini, 2 jours', 'Le Vitrail', 'Matériel', 2680], ['Hier 13:05', 'Repas équipe, 14 couverts', 'Nuit blanche', 'Régie', 312], ['Lun. 10:22', 'Pellicule Kodak 16 mm, 12 bobines', 'Le Miroir', 'Pellicule', 1940], ['Lun. 09:10', 'Accessoiriste, acompte', 'Le Salon', 'Décors', 900]];
   const INV = [['FH-2026-118', 'Brasserie Coste', 'Origines, solde', 32000, 'Payée', 'k-valid'], ['FH-2026-121', 'Atelier Sorel', 'Nuit blanche, acompte 2', 46500, 'En attente', 'k-action'], ['FH-2026-109', 'Agence Tandem', 'Ligne 9, acompte 1', 23400, 'En retard de 12 jours', 'k-dec'], ['FH-2026-124', 'Maison Valcourt', 'Le Miroir, acompte 1', 66378, 'À émettre après accord', 'k-action']];
   $('#finance').innerHTML = `<div class="page"><div class="ph1"><div><h1>Comptabilité</h1><p class="mute">Le budget de chaque film, ce qui est dépensé et ce qui est facturé, au même endroit. Encore range chaque dépense dans la bonne ligne et prépare les factures. Vos chiffres partent ensuite dans l'outil de votre expert-comptable.</p></div><div class="row"><span class="demo-chip">Mode démo, relié à Qonto et Pennylane</span><button class="btn" onclick="finCsv()">Exporter pour l'expert-comptable</button></div></div>
-  <div class="fkpi">${kp.map(k => `<div><span class="hkl">${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('')}</div>
+  <div class="fhero"><div class="fkpi g2">${kp.map(k => `<div><span class="hkl">${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('')}</div>${finChart()}</div>
   <h3 class="h3 mt">Budgets par film</h3>
   <div class="qlist ftab"><div class="fhead"><span>Film</span><span>Budget</span><span>Engagé</span><span>Facturé</span><span>Marge prévue</span><span>Statut</span></div>
   ${rows.map(r => `<a class="frow" href="javascript:void 0" onclick="finFilm('${r.f.id}')"><span class="qp"><span class="thumb" style="background-image:url(${COVER(r.f, 300)})"></span><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span></span><span class="n">${r.m(r.b)}</span><span class="fbar"><span><i style="width:${Math.min(100, r.eng / r.b * 100)}%"></i></span><small>${r.m(r.eng)}</small></span><span class="fbar g"><span><i style="width:${r.fac / r.b * 100}%"></i></span><small>${r.m(r.fac)}</small></span><span class="n">${r.m(r.mg)}</span><span><span class="qk ${r.stat[1]}">${r.stat[0]}</span></span></a>`).join('')}</div>
