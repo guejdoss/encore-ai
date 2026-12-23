@@ -2,7 +2,8 @@
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const eur = (n, c) => Math.round(n).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0') + ' ' + (c || CUR);
+const FX = 0.86, EUR = n => eur(n, '€');
+const eur = (n, c) => (((c || CUR) === '$') ? Math.round(n * FX / 10) * 10 : Math.round(n)).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0') + ' €';
 const num = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0');
 const now = () => new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
 const GEN = {};
@@ -225,7 +226,7 @@ const TICKS = [['Encore a rattaché un ticket de taxi à la ligne « Régie » d
 function budModal() {
   const run = FILMS.filter(f => stOf(f) !== 'done');
   modal(`<div class="kick">Budgets en production</div><h3 class="serif">${run.length} films en cours</h3><p class="mute sm">Montants hors taxes, marge incluse. Les dépenses arrivent de Qonto et sont rangées par Encore dans la ligne de budget de chaque film.</p>
-  <table class="bt mt2">${run.map(f => `<tr onclick="closeModal();go('#/${f.id}')"><td><b>${f.t}</b><small class="mute" style="display:block">${CLIENTS[f.c].n}</small></td><td class="n">${f.c === 'assort' ? num(fb(f)) + ' $' : eur(fb(f))}</td><td class="go">›</td></tr>`).join('')}</table>
+  <table class="bt mt2">${run.map(f => `<tr onclick="closeModal();go('#/${f.id}')"><td><b>${f.t}</b><small class="mute" style="display:block">${CLIENTS[f.c].n}</small></td><td class="n">${eur(fb(f), f.c === 'assort' ? '$' : '€')}</td><td class="go">›</td></tr>`).join('')}</table>
   <div class="row mt"><button class="btn red" onclick="closeModal();go('#/miroir/compta')">Ouvrir la clôture comptable</button><button class="btn ghost" onclick="closeModal();go('#/compta')">Ouvrir la comptabilité</button></div>`);
 }
 let tickI = 0, tickT = null;
@@ -273,7 +274,7 @@ function clientPage(k) {
     <div class="chead"><span class="cdot xl" style="background:${c.col}">${c.n[0]}</span><div><h1>${c.n}</h1><p class="mute">${c.k}</p></div></div>
     <div class="props"><div class="pct" onclick="ctCard('${k}')"><span>Contact</span><b>${c.who}</b><span class="ctb">${CTA.map(a => `<button title="${a[1]}" onclick="event.stopPropagation();ctDo('${k}','${a[0]}')">${a[2]}</button>`).join('')}</span></div>${[['Fonction', c.role], ['Client depuis', c.since], ['Projets', fs.length]].map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
     <div class="row sp h3"><h3>Projets</h3><button class="btn sm" onclick="newProject('${k}')">+ Nouveau projet</button></div>${fs.length ? projTable(fs, false) : '<p class="mute">Aucun projet pour l\'instant.</p>'}
-    ${k === 'assort' ? '<p class="sm mute mt">Budget de production 300 000 $, plus 55 000 $ de marge.</p>' : ''}</div>`;
+    ${k === 'assort' ? '<p class="sm mute mt">Budget signé en dollars, affiché en euros : 300 000 $ de production, soit environ 258 000 €, plus 55 000 $ de marge (47 300 €).</p>' : ''}</div>`;
 }
 
 /* ================= Vue projet : étapes à gauche, module à droite ================= */
@@ -712,7 +713,7 @@ SCENES.tickets = () => {
   const regie = BUD.find(c => c.id === 'regie'), spentR = 3412 + S.tickets.reduce((a, t) => a + t.m, 0);
   return `<p class="lede">Chaque personne qui paie avec la carte de la production reçoit un lien de dépôt. Elle y glisse la photo de son ticket, Encore le lit et le range dans la bonne ligne du budget.</p>
   <div class="cols2"><div><div class="drop" id="drop" onclick="document.getElementById('tf').click()"><input type="file" id="tf" accept="image/*,application/pdf" hidden onchange="ticketFile(this.files[0])"><b>Déposez votre note de frais ici</b><span class="sm mute">Glissez une photo ou un PDF, Encore lit le montant, la date et le type de dépense.</span><span class="drow"><button class="btn sm dark" onclick="event.stopPropagation();document.getElementById('tf').click()">Choisir un fichier</button><button class="btn sm" onclick="event.stopPropagation();ticketDemo()">Essayer avec un ticket d'exemple</button></span></div>
-    <div class="card mt" id="tkl"><b>Tickets reçus</b><table class="bt mt2 tkt">${S.tickets.length ? S.tickets.map((t, i) => `<tr class="${i === S.tickets.length - 1 && window.tkNew ? 'new' : ''}"><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${t.m.toFixed(2).replace('.', ',')} ${CUR}</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
+    <div class="card mt" id="tkl"><b>Tickets reçus</b><table class="bt mt2 tkt">${S.tickets.length ? S.tickets.map((t, i) => `<tr class="${i === S.tickets.length - 1 && window.tkNew ? 'new' : ''}"><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${(t.m * (CUR === '$' ? FX : 1)).toFixed(2).replace('.', ',')} €</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
   <div class="tkr"><div class="card"><b>Lien de dépôt</b><p class="sm mute">Envoyé aux porteurs de la carte de la production.</p><ul class="todo mt2">${['Léa Marchand', 'Karim, régisseur', 'Inès Kader'].map(n => `<li class="on"><i>✓</i><span>${n}</span><small>lien envoyé</small></li>`).join('')}</ul><button class="btn sm mt2" onclick="copyLink()">Copier le lien de dépôt</button></div>
     <div class="card"><b>Suivi du budget, régie</b><div class="row sp mt2 sm"><span>Prévu</span><b>${eur(regie.base)}</b></div><div class="row sp sm"><span>Dépensé</span><b>${eur(spentR)}</b></div><span class="bar wide"><i style="width:${spentR / regie.base * 100}%"></i></span><div class="row sp sm"><span>Restant</span><b>${eur(regie.base - spentR)}</b></div></div></div></div>`;
 };
@@ -724,7 +725,7 @@ async function ticketFile(f) {
   await sleep(1800); addTicket({n: f.name.replace(/\.[^.]+$/, '').slice(0, 28) || 'Ticket', who: 'Vous', d: 'aujourd’hui', cat: 'Régie', m: 24.5});
 }
 async function ticketDemo() { const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket'; await sleep(1600); addTicket({...TICKET}); }
-function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} ${CUR} rattaché à la ligne Régie`, 'Pièce jointe'); finish('tickets'); window.tkNew = 1; rerender(); setTimeout(() => { const r = document.querySelector('#tkl tr.new'); if (r) r.scrollIntoView({behavior: 'smooth', block: 'center'}); window.tkNew = 0; }, 80); toast('Ticket lu et rangé dans la ligne Régie, il apparaît dans les tickets reçus.'); }
+function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${(t.m * (CUR === '$' ? FX : 1)).toFixed(2).replace('.', ',')} € rattaché à la ligne Régie`, 'Pièce jointe'); finish('tickets'); window.tkNew = 1; rerender(); setTimeout(() => { const r = document.querySelector('#tkl tr.new'); if (r) r.scrollIntoView({behavior: 'smooth', block: 'center'}); window.tkNew = 0; }, 80); toast('Ticket lu et rangé dans la ligne Régie, il apparaît dans les tickets reçus.'); }
 
 /* ---------- 10. Tri des rushes ---------- */
 let RUSH = [[1, 'Le miroir', 'rush-miroir', 15, 11], [3, "L'escalier", 'rush-escalier', 10, 7], [4, 'Le sac', 'rush-sac', 8, 6]];
@@ -844,20 +845,20 @@ function addTask(t) {
   toast(`${t.toast} Tâche attribuée à @${t.who[0]}, visible dans À valider.`);
 }
 function doneTask(id) { XT = XT.filter(t => t.id !== id); try { sessionStorage.setItem('enc-xt', JSON.stringify(XT)); } catch (e) {} navBadge(); buildQueue(); toast('Tâche terminée.'); }
-function navBadge() { const a = document.querySelector('nav.top a[data-n="v"]'); if (!a) return; let b = a.querySelector('.nb'); if (!XT.length) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'nb'; a.appendChild(b); } b.textContent = XT.length; }
+function navBadge() { const put = (n, v) => { const a = document.querySelector(`nav.top a[data-n="${n}"]`); if (!a) return; let b = a.querySelector('.nb'); if (!v) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'nb'; a.appendChild(b); } b.textContent = v; }; put('v', FILMS.filter(f => f.st !== 'done').length + XT.length); put('f', 2); }
 setTimeout(navBadge, 0);
 
 /* Comptabilité, en mode démo : ce que l'outil compta du studio afficherait */
 function finRow(f) {
   const st = DEMO.includes(f.id) && ST[f.id] ? ST[f.id] : null, n = st ? st.done.size : (f.st === 'done' ? 13 : (f.n || 0));
-  const b = fb(f), eng = Math.round(b * Math.min(1, n / 13 * 1.04) / 10) * 10, fac = Math.round(b * (n >= 12 ? 1 : n >= 4 ? .5 : n >= 1 ? .3 : 0)), mg = Math.round(b * .16);
-  const cur = f.c === 'assort' ? '$' : '€', m = v => cur === '$' ? num(v) + ' $' : eur(v);
+  const b = Math.round(fb(f) * (f.c === 'assort' ? FX : 1)), eng = Math.round(b * Math.min(1, n / 13 * 1.04) / 10) * 10, fac = Math.round(b * (n >= 12 ? 1 : n >= 4 ? .5 : n >= 1 ? .3 : 0)), mg = Math.round(b * .16);
+  const cur = '€', m = v => eur(v, '€');
   const stat = f.st === 'done' ? ['Clôturé', 'k-done'] : fac > eng ? ['En avance de trésorerie', 'k-valid'] : eng - fac > b * .25 ? ['Facture à émettre', 'k-dec'] : ['À jour', 'k-action'];
   return {f, n, b, eng, fac, mg, m, stat, cur};
 }
 let finP = 6, finHide = {};
 const FIN = {M: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], IN: [70, 84, 102, 66, 95, 110, 92, 118, 76, 140, 165, 128], OUT: [78, 72, 90, 81, 88, 97, 81, 96, 88, 112, 131, 104]};
-function finChart() {
+function finChart() { const eur = v => EUR(v);
   const n = finP, o = 12 - n, M = FIN.M.slice(o), IN = FIN.IN.slice(o), OUT = FIN.OUT.slice(o);
   let cash = 150 + FIN.IN.slice(0, o).reduce((a, b) => a + b, 0) - FIN.OUT.slice(0, o).reduce((a, b) => a + b, 0) + (o ? 0 : 0);
   const T = IN.map((v, i) => (cash += v - OUT[i]));
@@ -870,14 +871,14 @@ function finChart() {
   const line = finHide.t ? '' : `<path d="${T.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${yt(v)}`).join(' ')}" class="tl"/>` + T.map((v, i) => `<circle cx="${x(i)}" cy="${yt(v)}" r="${i === n - 1 ? 4.5 : 2.5}" class="td"/>`).join('');
   const mIn = IN.reduce((a, b) => a + b), mOut = OUT.reduce((a, b) => a + b), last = T[n - 1];
   window.finData = {M, IN, OUT, T, x, step};
-  return `<div class="fchart"><div class="row sp"><div><span class="hkl">État de santé financière</span><b class="serif fh">Bonne santé, ${String(Math.round(last / (mOut / n) * 10) / 10).replace('.', ',')} mois de trésorerie</b></div>
+  return `<div class="fchart"><div class="row sp"><div><span class="hkl">État de santé financière</span><b class="serif fh">Bonne santé, ${String(Math.round(last / (mOut / n) * 10) / 10).replace('.', ',')} mois de trésorerie</b>${(() => { const mo = last / (mOut / n), pc = Math.min(100, mo / 4 * 100); return `<span class="fhealth" title="Moins d'un mois : danger. Entre 1 et 2 mois : vigilance. Plus de 2 mois : bonne santé."><span class="fhb"><i class="r"></i><i class="o"></i><i class="g"></i><b style="left:${pc}%"></b></span><span class="fhl"><em>Danger</em><em>Vigilance</em><em class="on">Bonne santé</em></span></span>`; })()}</div>
   <div class="fper">${[3, 6, 12].map(k => `<button class="${k === n ? 'on' : ''}" onclick="finP=${k};finRedraw()">${k} mois</button>`).join('')}</div></div>
   <p class="sm mute">Sur ${n} mois, ${mIn} k€ encaissés pour ${mOut} k€ dépensés. Survolez un mois pour le détail, cliquez sur la légende pour masquer une courbe.</p>
   <div class="fwrap"><svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Encaissements, dépenses et trésorerie">${grid}${rax}${bars}${line}<line class="fcross" y1="${pt}" y2="${H - pb}" x1="-9" x2="-9"/></svg><div class="ftip"></div></div>
   <div class="fleg">${[['i', 'bi', 'Encaissé'], ['o', 'bo', 'Dépensé'], ['t', 'tl', 'Trésorerie']].map(l => `<button class="${finHide[l[0]] ? 'off' : ''}" onclick="finHide.${l[0]}=!finHide.${l[0]};finRedraw()"><i class="${l[1]}"></i>${l[2]}</button>`).join('')}<span class="mute">en milliers d'euros, trésorerie à droite</span></div></div>`;
 }
 const FCHK = {e: [0, 0, 0, 0, 'SIRET du fournisseur absent de la facture'], i: [0, 0, 0, 0]};
-function finDoc(t, i) {
+function finDoc(t, i) { const eur = v => EUR(v);
   const isE = t === 'e', d = isE ? FEXP[i] : FINV[i], amt = isE ? d[4] : d[3], ht = Math.round(amt / 1.2 * 100) / 100, tva = Math.round((amt - ht) * 100) / 100, bad = FCHK[t][i];
   const sup = isE ? ({0: 'G7 Taxis', 1: 'Loca Images Paris', 2: 'Le Comptoir du Plateau', 3: 'Kodak Cinéma France', 4: 'Atelier Brun, accessoiriste'})[i] : 'Facteur Humain', to = isE ? 'Facteur Humain' : d[1];
   const ref = isE ? 'F-' + (2400 + i * 37) : d[0], e2 = v => v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €';
@@ -891,7 +892,7 @@ function finDoc(t, i) {
     ${bad ? `<p class="sm ko2">${bad}. Encore a préparé un mail au fournisseur pour demander une facture corrigée.</p><button class="btn sm dark" onclick="closeModal();addTask({who:['Léa','prod'],kind:'valid',what:'Envoyer la demande de facture corrigée à ${sup}',film:'${d[2] || ''}',client:'Fournisseur',href:'#/compta',toast:'Demande de facture corrigée préparée pour Léa.'})">Demander une facture corrigée</button>` : `<p class="sm ok2">Pièce conforme, prête pour l'expert-comptable.</p>`}
     <button class="btn sm mt2" onclick="toast('Pièce jointe téléchargée : ${ref}.pdf')">Télécharger le PDF</button></div></div>`, 'wide');
 }
-function finZoom() {
+function finZoom() { const eur = v => EUR(v);
   const rows = FILMS.map(finRow).filter(r => r.cur === '€' && r.f.st !== 'done');
   modal(`<div class="kick">Encaissement des budgets</div><h3 class="serif">Où en est l'argent, film par film</h3><p class="mute sm">Ce qui est encaissé, ce qui est facturé et attend son paiement, et ce qui reste à facturer.</p>
   <div class="fzl mt2">${rows.map(r => { const paid = Math.round(r.fac * .72), wait = r.fac - paid, todo = r.b - r.fac; return `<div class="fzr" onclick="finFilm('${r.f.id}')"><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span><span class="fsplit sm">${[[paid, 's-ok'], [wait, 's-wait'], [todo, 's-todo']].map(g => `<i class="${g[1]}" style="flex:${g[0] || .0001}"></i>`).join('')}</span><span class="n">${eur(paid)}</span><span class="n wait">${eur(wait)}</span><span class="n todo">${eur(todo)}</span></div>`; }).join('')}</div>
@@ -909,17 +910,17 @@ function finWire() {
   });
   sv.onmouseleave = () => { tip.classList.remove('on'); sv.querySelectorAll('.fcol').forEach(o => o.classList.remove('dim')); const cr = sv.querySelector('.fcross'); cr.setAttribute('x1', -9); cr.setAttribute('x2', -9); };
 }
-function buildFinance() {
+function buildFinance() { const eur = v => EUR(v);
   const rows = FILMS.map(finRow), eu = rows.filter(r => r.cur === '€'), sum = (a, k) => a.reduce((x, r) => x + r[k], 0);
   const run = eu.filter(r => r.f.st !== 'done');
-  const kp = [['Budgets signés', eur(sum(run, 'b')), `${run.length} films en cours, hors Assort`], ['Dépenses engagées', eur(sum(run, 'eng')), `${Math.round(sum(run, 'eng') / sum(run, 'b') * 100)} % des budgets`], ['Facturé aux clients', eur(sum(run, 'fac')), `Reste ${eur(sum(run, 'b') - sum(run, 'fac'))} à facturer`], ['Marge prévue', eur(sum(run, 'mg')), '16 % en moyenne']];
+  const kp = [['Budgets signés', eur(sum(run, 'b')), `${run.length} films en cours, Assort converti en euros`], ['Dépenses engagées', eur(sum(run, 'eng')), `${Math.round(sum(run, 'eng') / sum(run, 'b') * 100)} % des budgets`], ['Facturé aux clients', eur(sum(run, 'fac')), `Reste ${eur(sum(run, 'b') - sum(run, 'fac'))} à facturer`], ['Marge prévue', eur(sum(run, 'mg')), '16 % en moyenne']];
   const EXP = window.FEXP = [['Aujourd’hui 08:12', 'Taxi G7, retour de plateau', 'Nuit blanche', 'Régie', 38.4], ['Hier 19:40', 'Location caméra Alexa Mini, 2 jours', 'Le Vitrail', 'Matériel', 2680], ['Hier 13:05', 'Repas équipe, 14 couverts', 'Nuit blanche', 'Régie', 312], ['Lun. 10:22', 'Pellicule Kodak 16 mm, 12 bobines', 'Le Miroir', 'Pellicule', 1940], ['Lun. 09:10', 'Accessoiriste, acompte', 'Le Salon', 'Décors', 900]];
   const INV = window.FINV = [['FH-2026-118', 'Brasserie Coste', 'Origines, solde', 32000, 'Payée', 'k-valid'], ['FH-2026-121', 'Atelier Sorel', 'Nuit blanche, acompte 2', 46500, 'En attente', 'k-action'], ['FH-2026-109', 'Agence Tandem', 'Ligne 9, acompte 1', 23400, 'En retard de 12 jours', 'k-dec'], ['FH-2026-124', 'Maison Valcourt', 'Le Miroir, acompte 1', 66378, 'À émettre après accord', 'k-action']];
   const SB = sum(run, 'b'), SF = sum(run, 'fac'), PAID = Math.round(SF * .72);
   const SEG = [['encaissé', PAID, 's-ok'], ['facturé, pas encore payé', SF - PAID, 's-wait'], ['reste à facturer', SB - SF, 's-todo']];
   $('#finance').innerHTML = `<div class="page"><div class="ph1"><div><h1>Comptabilité</h1><p class="mute">Le budget de chaque film, ce qui est dépensé et ce qui est facturé, au même endroit. Encore range chaque dépense dans la bonne ligne et prépare les factures. Vos chiffres partent ensuite dans l'outil de votre expert-comptable.</p></div><div class="row"><span class="demo-chip">Mode démo, relié à Qonto et Pennylane</span><button class="btn" onclick="finCsv()">Exporter pour l'expert-comptable</button></div></div>
   <div class="fhero"><div class="fklist">
-  <div class="fk1"><span class="hkl">Budgets signés</span><b>${eur(SB)}</b><small>${run.length} films en cours, hors Assort.</small><div class="fmg"><span class="fmi"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M3 14l5-5 3 3 6-6M12 6h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Marge prévue <b>${eur(sum(run, 'mg'))}</b></span><em class="ok" title="La règle de la maison fixe une marge d'au moins 15 %">16 %, règle des 15 % respectée</em></div></div>
+  <div class="fk1"><span class="hkl">Budgets signés</span><b>${eur(SB)}</b><small>${run.length} films en cours, Assort converti en euros.</small><div class="fmg"><span class="fmi"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M3 14l5-5 3 3 6-6M12 6h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Marge prévue <b>${eur(sum(run, 'mg'))}</b></span><em class="ok" title="La règle de la maison fixe une marge d'au moins 15 %">16 %, règle des 15 % respectée</em></div></div>
   <div class="fk2" onclick="finZoom()"><div class="row sp"><b class="fk2t">Encaissement des budgets</b><span class="fk2go">Détail par film →</span></div>
   <div class="fsplit">${SEG.map(g => `<i class="${g[2]}" style="flex:${g[1]}"></i>`).join('')}</div>
   <div class="fsl">${SEG.map(g => `<span class="${g[2]}"><b></b><small>${g[0]}</small><em>${eur(g[1])}</em></span>`).join('')}</div>
@@ -927,13 +928,13 @@ function buildFinance() {
   </div>${finChart()}</div>
   <h3 class="h3 mt">Budgets par film</h3>
   <div class="qlist ftab"><div class="fhead"><span>Film</span><span>Budget</span><span>Engagé</span><span>Facturé</span><span>Marge prévue</span><span>Statut</span></div>
-  ${rows.map(r => `<a class="frow" href="javascript:void 0" onclick="finFilm('${r.f.id}')"><span class="qp"><span class="thumb" style="background-image:url(${COVER(r.f, 300)})"></span><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span></span><span class="n">${r.m(r.b)}</span><span class="fbar"><span><i style="width:${Math.min(100, r.eng / r.b * 100)}%"></i></span><small>${r.m(r.eng)}</small></span><span class="fbar g"><span><i style="width:${r.fac / r.b * 100}%"></i></span><small>${r.m(r.fac)}</small></span><span class="n">${r.m(r.mg)}</span><span><span class="qk ${r.stat[1]}">${r.stat[0]}</span></span></a>`).join('')}</div>
+  ${rows.map(r => `<a class="frow" href="javascript:void 0" onclick="finFilm('${r.f.id}')"><span class="qp"><span class="thumb" style="background-image:url(${COVER(r.f, 300)})"></span><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span></span><span class="fc"><b>${r.m(r.b)}</b><small>signé</small></span><span class="fc fbar2"><b>${r.m(r.eng)}</b><span class="fb2"><i style="width:${Math.min(100, r.eng / r.b * 100)}%"></i></span><small>${Math.round(r.eng / r.b * 100)} % du budget</small></span><span class="fc fbar2 g"><b>${r.m(r.fac)}</b><span class="fb2"><i style="width:${r.fac / r.b * 100}%"></i></span><small>${Math.round(r.fac / r.b * 100)} % facturé${r.b - r.fac > 0 ? `, <em>reste ${r.m(r.b - r.fac)}</em>` : ''}</small></span><span class="fc"><b>${r.m(r.mg)}</b><small>16 % du budget</small></span><span><span class="qk ${r.stat[1]}">${r.stat[0]}</span></span></a>`).join('')}</div>
   <div class="fconf mt"><div class="fci"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><b>Contrôle des factures et des pièces</b><p class="sm mute">Encore vérifie chaque pièce avant qu'elle parte chez l'expert-comptable : mentions obligatoires, numéro de TVA et SIRET du fournisseur, calcul de la TVA, montant comparé au devis, doublons.</p></div><div class="fcs"><span><b>${EXP.length + INV.length - 1}</b>conformes</span><span class="bad" onclick="finDoc('e',4)"><b>1</b>à vérifier</span></div></div>
   <div class="fcols mt"><div><h3 class="h3">Dernières dépenses, rangées par Encore</h3><div class="qlist">${EXP.map((e, i) => `<div class="fexp" onclick="finDoc('e',${i})"><span><b>${e[1]}</b><small>${e[0]}, ${e[2]}, ligne « ${e[3]} »</small></span><span class="n">${eur(e[4])}</span><span class="fst">${FCHK.e[i] ? `<span class="qk k-dec">À vérifier</span>` : `<span class="qk k-valid">Conforme</span>`}<span class="fpj" title="Voir la pièce jointe">📎</span></span></div>`).join('')}</div></div>
   <div><h3 class="h3">Factures clients</h3><div class="qlist finv">${INV.map((i, k) => `<div class="fexp" onclick="finDoc('i',${k})"><span><b>${i[1]}</b><small><span class="mono">${i[0]}</span>, ${i[2]}</small></span><span class="n">${eur(i[3])}</span><span class="fst"><span class="qk ${i[5]}">${i[4]}</span>${/retard/.test(i[4]) ? `<button class="btn sm" onclick="event.stopPropagation();addTask({who:['Léa','prod'],kind:'valid',what:'Relire la relance de la facture ${i[0]}',film:'Ligne 9',client:'${i[1]}',href:'#/compta',toast:'Encore a préparé une relance polie pour ${i[1]}.'})">Relancer</button>` : ''}</span></div>`).join('')}</div></div></div></div>`;
   finWire();
 }
-function finFilm(id) {
+function finFilm(id) { const eur = v => EUR(v);
   const f = FILMS.find(x => x.id === id), r = finRow(f), m = r.m;
   const L = [['Équipe technique', .2], ['Matériel caméra, machinerie, lumière', .15], ['Décors et accessoires', .08], ['Casting et comédiens', .1], ['Régie, transports, repas', .05], ['Post-production', .14], ['Réalisation et production', .12], ['Marge', .16]];
   const ratio = r.eng / r.b;
@@ -947,7 +948,7 @@ function finFilm(id) {
   ${exp.length ? `<h4 class="h3 mt">Dernières dépenses</h4><table class="bt">${exp.map(e => `<tr><td>${e[0]}</td><td class="mute">Ligne « ${e[1]} »</td><td class="n">${m(e[2])}</td></tr>`).join('')}</table>` : '<p class="mute sm mt">Aucune dépense engagée pour le moment.</p>'}
   <div class="row mt"><button class="btn red" onclick="closeModal();go('${DEMO.includes(f.id) ? `#/${f.id}/compta` : `#/${f.id}`}')">Ouvrir le projet</button>${inv.find(i => i[3][0] === 'À émettre') ? `<button class="btn ghost" onclick="closeModal();addTask({who:['Léa','prod'],kind:'valid',what:'Relire et envoyer la facture ${inv.find(i => i[3][0] === 'À émettre')[0]}, ${inv.find(i => i[3][0] === 'À émettre')[1].toLowerCase()}',film:'${f.t.replace(/'/g, "\\'")}',client:'${CLIENTS[f.c].n}',href:'#/compta',toast:'Facture préparée par Encore.'})">Préparer la prochaine facture</button>` : '<span class="chip ok">Toutes les factures sont émises</span>'}</div>`, 'wide');
 }
-function finCsv() {
+function finCsv() { const eur = v => EUR(v);
   const rows = FILMS.map(finRow), csv = ['Film;Client;Devise;Budget;Engagé;Facturé;Marge prévue;Statut', ...rows.map(r => [r.f.t, CLIENTS[r.f.c].n, r.cur === '$' ? 'USD' : 'EUR', r.b, r.eng, r.fac, r.mg, r.stat[0]].join(';'))].join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv'})); a.download = 'encore-comptabilite-demo.csv'; a.click();
   toast('Export prêt : un fichier CSV que votre expert-comptable ouvre dans son outil.');
@@ -969,15 +970,18 @@ function buildQueue() {
   }).sort((a, b) => DEMO.includes(b.f.id) - DEMO.includes(a.f.id));
   const cnt = r => items.filter(x => x.people.some(p => p[1] === r)).length + XT.filter(t => t.who[1] === r).length;
   const shown = qRole ? items.filter(x => x.people.some(p => p[1] === qRole)) : items;
-  const gauge = n => `<span class="gline" title="${n} étapes validées sur 13"><span class="gt"><i style="width:${n / 13 * 100}%"></i>${[7, 9].map(k => `<u style="left:${k / 13 * 100}%"></u>`).join('')}<b style="left:${n / 13 * 100}%"></b></span><span class="gph">${n >= 13 ? "Terminé" : n >= 9 ? "Après le tournage" : n >= 7 ? "Pendant le tournage" : "Avant le tournage"}</span></span><span class="gn">${n}<small>/13</small></span>`;
+  const gauge = (n, late) => `<span class="gseg" title="${n} étapes validées sur 13">${STAGES.map((x, i) => `<i class="${i < n ? 'd' : i === n ? (late ? 'l' : 'c') : ''}${i === 7 || i === 9 ? ' gap' : ''}"></i>`).join('')}</span><span class="gtx"><b>${n}/13</b>${n >= 13 ? 'Terminé' : n >= 9 ? 'Après le tournage' : n >= 7 ? 'Pendant le tournage' : 'Avant le tournage'}</span>`;
+  const LATE = {vitrail: [3, 'Les devis des loueurs attendent une décision depuis 3 jours. Le matériel risque de ne plus être disponible.'], ligne: [5, 'La cliente n\'a pas validé le film. Le tournage glisse de 5 jours si rien ne bouge cette semaine.']};
+  const late = items.filter(x => LATE[x.f.id]);
   $('#queue').innerHTML = `<div class="page"><h1>À valider</h1><p class="mute">Ce que chaque projet attend, de qui, et où il en est. Chaque tâche est attribuée à une personne, comme une mention dans le CRM.</p>
   <div class="qroles"><button class="${qRole ? '' : 'on'}" onclick="qRole='';buildQueue()">Tout <b>${items.length + XT.length}</b></button>${Object.entries(ROLES).filter(([k]) => cnt(k)).map(([k, r]) => `<button class="${qRole === k ? 'on' : ''}" style="--rc:${r[1]}" onclick="qRole='${k}';buildQueue()"><i></i>${r[0]} <b>${cnt(k)}</b></button>`).join('')}</div>
   ${XT.filter(t => !qRole || t.who[1] === qRole).length ? `<h3 class="h3">Nouvelles tâches, créées à l'instant</h3><div class="qlist xt mb">${XT.filter(t => !qRole || t.who[1] === qRole).map(t => `<div class="qrow xrow"><span class="qp"><span class="nw">Nouveau</span><span><b>${t.film}</b><small>${t.client}</small></span></span><span class="qw"><span class="qk k-${t.kind}">${KIND[t.kind]}</span><b>${t.what}</b><small>Créée à ${t.at} par Encore</small></span><span class="qa"><span class="at" style="--rc:${ROLES[t.who[1]][1]}">@${t.who[0]}<small>${ROLES[t.who[1]][0]}</small></span></span><span class="row" style="gap:8px"><button class="btn sm" onclick="go('${t.href}')">Voir</button><button class="btn sm ok" onclick="doneTask(${t.id})">✓ Fait</button></span><span></span></div>`).join('')}</div><h3 class="h3 mt">Étapes des projets</h3>` : ''}
+  ${late.length ? `<div class="qalert"><span class="qad"></span><div><b>${late.length} projet${late.length > 1 ? 's' : ''} en retard</b>${late.map(x => `<a href="${x.href}"><strong>${x.f.t}</strong> : ${LATE[x.f.id][1]}</a>`).join('')}</div><button class="btn sm dark" onclick="addTask({who:['Léa','prod'],kind:'dec',what:'Débloquer les projets en retard',film:'${late.map(x => x.f.t).join(' et ')}',client:'Plusieurs clients',href:'#/valider',toast:'Encore a prévenu Léa et préparé les relances.'})">Prévenir Léa et relancer</button></div>` : ''}
   <div class="qlist"><div class="qhead"><span>Projet</span><span>En attente de</span><span>Attribué à</span><span>Avancement</span><span></span></div>
   ${shown.map(x => `<a class="qrow" href="${x.href}"><span class="qp"><span class="thumb" style="background-image:url(${COVER(x.f, 300)})"></span><span><b>${x.f.t}</b><small>${CLIENTS[x.f.c].n}</small></span></span>
-    <span class="qw"><span class="qk k-${x.w[0]}">${KIND[x.w[0]]}</span><b>${x.w[1]}</b><small>Étape : ${x.step}</small></span>
+    <span class="qw"><span class="row" style="gap:6px"><span class="qk k-${x.w[0]}">${KIND[x.w[0]]}</span>${LATE[x.f.id] ? `<span class="qlate"><i></i>En retard de ${LATE[x.f.id][0]} jours</span>` : ''}</span><b>${x.w[1]}</b><small>Étape : ${x.step}</small></span>
     <span class="qa">${x.people.map(p => `<span class="at" style="--rc:${ROLES[p[1]][1]}" title="${ROLES[p[1]][0]}">@${p[0]}<small>${ROLES[p[1]][0]}</small></span>`).join('')}</span>
-    <span class="qg">${gauge(x.n)}</span><span class="qo">Ouvrir →</span></a>`).join('')}</div></div>`;
+    <span class="qg">${gauge(x.n, LATE[x.f.id])}</span><span class="qo">Ouvrir →</span></a>`).join('')}</div></div>`;
 }
 
 /* ================= Espace client ================= */

@@ -56,9 +56,9 @@ const A = {
   ],
   LANG: 'en',
   LIGHTS: [['recap', 'Récap', null], ['scenario', 'Scénario', ['Les lieux de tournage n’ont pas été évoqués pendant l’appel.', 'Encore propose San Francisco : un appartement, une clinique, un jardin et le parvis du siège.', 'Valider la proposition']], ['story', 'Storyboard', null], ['budget', 'Budget', ['Le nombre de jours de tournage n’a pas été donné.', 'Encore a compté trois jours de tournage, d’après les 12 plans et les lieux.', 'Valider trois jours']]],
-  RECAP: ['Campagne de marque, lancement le 1er septembre.', 'Un film manifeste de 2 minutes, et des déclinaisons courtes pour les réseaux.', 'Idée : « Healthcare that remembers ». Les patients en attente, les accueils débordés, et l’agent d’Assort qui répond et n’oublie rien.', 'De vrais soignants plutôt que des comédiens. Fin sur toute l’équipe réunie devant le siège.', 'Budget de production d’environ 300 000 $, notre marge de 55 000 $ en plus.', 'Storyboard attendu dès demain.'],
+  RECAP: ['Campagne de marque, lancement le 1er septembre.', 'Un film manifeste de 2 minutes, et des déclinaisons courtes pour les réseaux.', 'Idée : « Healthcare that remembers ». Les patients en attente, les accueils débordés, et l’agent d’Assort qui répond et n’oublie rien.', 'De vrais soignants plutôt que des comédiens. Fin sur toute l’équipe réunie devant le siège.', 'Budget de production d’environ 300 000 $ (258 000 €), notre marge de 55 000 $ (47 300 €) en plus.', 'Storyboard attendu dès demain.'],
   SCEN: 'Une jeune femme attend au téléphone, la même musique d’attente tourne en boucle. Un homme âgé raconte son genou pour la troisième fois. À la clinique, l’accueillante croule sous les papiers, les post-it couvrent les écrans, le fax ne s’arrête pas. Une mère n’a pas pu prendre rendez-vous chez le pédiatre depuis septembre. Puis une voix calme répond : l’agent d’Assort rappelle, se souvient de tout et propose jeudi. Un enfant rit dans un jardin, une médecin sourit à sa patiente. Dernier plan : toute l’équipe d’Assort réunie devant le siège. « Healthcare that remembers. »',
-  BUDNOTE: () => 'Budget de production annoncé par Jordan : 300 000 $. Notre marge de 55 000 $ s’ajoute, comme convenu.',
+  BUDNOTE: () => 'Budget de production annoncé par Jordan : 300 000 $, soit environ 258 000 €. Notre marge de 55 000 $ (environ 47 300 €) s’ajoute, comme convenu.',
   CREW: [
     ['ines', 'Inès Kader', 'Cheffe opératrice', '#4f78c4', [['7 h 00', 'Appartement', 'Alexa Mini LF, optiques 35, 50 et 85 mm'], ['7 h 30', 'Clinique', 'Steadicam pour l’accueil, moniteur client'], ['15 h 00', 'Siège', 'Drone et 24 mm pour le plan d’équipe']], 1],
     ['tom', 'Tom Leroy', 'Chef machiniste', '#4f9a72', [['6 h 30', 'Appartement', 'Stores occultants, cubes'], ['7 h 30', 'Clinique', 'Steadicam, gilet et bras'], ['15 h 00', 'Siège', 'Praticable pour la hauteur']], 0],
@@ -92,9 +92,9 @@ A.LANGS = {
       ['Jordan', 59.61, 1.58, 'Amazing, thank you both.']
     ],
     CALLDUR: 61.98,
-    CHAPS: [[0.0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [10.8, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [19.4, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [30.6, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [43.9, 'Le budget', 'Environ 300 000 $ de production'], [55.0, 'La suite', 'Storyboard attendu dès demain']],
+    CHAPS: [[0.0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [10.8, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [19.4, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [30.6, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [43.9, 'Le budget', 'Environ 300 000 $ de production, soit 258 000 €'], [55.0, 'La suite', 'Storyboard attendu dès demain']],
     FACTS: [['sortie', 'Lancement le 1er septembre', 19.3], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 19.3], ['objet', 'Idée : « Healthcare that remembers »', 30.2], ['support', 'De vrais soignants, pas de comédiens', 43.4], ['budget', 'Budget : environ 300 000 $', 49.7]],
-    NOTES: [[30.2, 'Pas de démo produit : des moments vrais.'], [49.7, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
+    NOTES: [[30.2, 'Pas de démo produit : des moments vrais.'], [49.7, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $ (environ 47 300 € et 258 000 €).']],
     BUILD: [[19.3, [], []], [30.2, [1, 2, 5, 7], []], [37.0, [3, 8], ['casting']], [43.4, [12], ['lieux']], [49.7, [4, 6], ['equipe', 'materiel', 'regie']], [54.4, [9, 10], ['post', 'decl', 'real']], [58.4, [11], []]],
   },
   fr: {
@@ -113,9 +113,9 @@ A.LANGS = {
       ['Jordan', 58.11, 1.58, "Super, merci à tous les deux."]
     ],
     CALLDUR: 60.49,
-    CHAPS: [[0.0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [11.2, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [19.8, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [29.5, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [42.9, 'Le budget', 'Environ 300 000 $ de production'], [53.3, 'La suite', 'Storyboard attendu dès demain']],
+    CHAPS: [[0.0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [11.2, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [19.8, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [29.5, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [42.9, 'Le budget', 'Environ 300 000 $ de production, soit 258 000 €'], [53.3, 'La suite', 'Storyboard attendu dès demain']],
     FACTS: [['sortie', 'Lancement le 1er septembre', 19.6], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 19.6], ['objet', 'Idée : « Healthcare that remembers »', 29.1], ['support', 'De vrais soignants, pas de comédiens', 42.5], ['budget', 'Budget : environ 300 000 $', 48.2]],
-    NOTES: [[29.1, 'Pas de démo produit : des moments vrais.'], [48.2, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $.']],
+    NOTES: [[29.1, 'Pas de démo produit : des moments vrais.'], [48.2, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $ (environ 47 300 € et 258 000 €).']],
     BUILD: [[19.6, [], []], [29.1, [1, 2, 5, 7], []], [36.7, [3, 8], ['casting']], [42.5, [12], ['lieux']], [48.2, [4, 6], ['equipe', 'materiel', 'regie']], [52.8, [9, 10], ['post', 'decl', 'real']], [57.4, [11], []]],
   }
 };
