@@ -993,3 +993,4 @@ nav.top a{position:relative}
 .gph span:nth-child(2){padding-left:2px}
 @media (max-width:640px){.gline{width:100%;flex:1}}
 .gph{display:block;font-size:11.5px}.gline{width:190px}
+.fbar>span,.ftl td.fbar>span{height:3px !important}.fbar i{background:var(--ink) !important}.fbar.g i{background:#2f8a57 !important}
