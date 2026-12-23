@@ -773,7 +773,7 @@ function finRow(f) {
   const st = DEMO.includes(f.id) && ST[f.id] ? ST[f.id] : null, n = st ? st.done.size : (f.st === 'done' ? 13 : (f.n || 0));
   const b = fb(f), eng = Math.round(b * Math.min(1, n / 13 * 1.04) / 10) * 10, fac = Math.round(b * (n >= 12 ? 1 : n >= 4 ? .5 : n >= 1 ? .3 : 0)), mg = Math.round(b * .16);
   const cur = f.c === 'assort' ? '$' : '€', m = v => cur === '$' ? num(v) + ' $' : eur(v);
-  const stat = f.st === 'done' ? ['Clôturé', 'k-valid'] : fac > eng ? ['En avance de trésorerie', 'k-valid'] : eng - fac > b * .25 ? ['Facture à émettre', 'k-dec'] : ['À jour', 'k-action'];
+  const stat = f.st === 'done' ? ['Clôturé', 'k-done'] : fac > eng ? ['En avance de trésorerie', 'k-valid'] : eng - fac > b * .25 ? ['Facture à émettre', 'k-dec'] : ['À jour', 'k-action'];
   return {f, n, b, eng, fac, mg, m, stat, cur};
 }
 let finP = 6, finHide = {};
