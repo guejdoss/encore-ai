@@ -782,9 +782,9 @@ function finChart() {
   const n = finP, o = 12 - n, M = FIN.M.slice(o), IN = FIN.IN.slice(o), OUT = FIN.OUT.slice(o);
   let cash = 150 + FIN.IN.slice(0, o).reduce((a, b) => a + b, 0) - FIN.OUT.slice(0, o).reduce((a, b) => a + b, 0) + (o ? 0 : 0);
   const T = IN.map((v, i) => (cash += v - OUT[i]));
-  const W = 640, H = 210, pl = 34, pr = 40, pb = 26, pt = 14, max = 180, tmax = Math.max(340, Math.ceil(Math.max(...T) / 100) * 100);
+  const W = 640, H = 190, pl = 34, pr = 40, pb = 26, pt = 14, max = 180, tmax = Math.max(340, Math.ceil(Math.max(...T) / 100) * 100);
   const step = (W - pl - pr) / n, x = i => pl + step * (i + .5), y = v => pt + (H - pt - pb) * (1 - v / max), yt = v => pt + (H - pt - pb) * (1 - v / tmax);
-  const bw = Math.min(14, step / 3.2);
+  const bw = Math.min(8, step / 5);
   const grid = [0, 60, 120, 180].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
   const rax = [0, tmax / 3, tmax * 2 / 3, tmax].map(v => `<text x="${W - pr + 8}" y="${yt(v) + 4}" class="ra">${Math.round(v)}</text>`).join('');
   const bars = M.map((m, i) => `<g class="fcol" data-i="${i}"><rect class="hit" x="${x(i) - step / 2}" y="${pt}" width="${step}" height="${H - pt - pb}"/>${finHide.i ? '' : `<rect x="${x(i) - bw - 1}" y="${y(IN[i])}" width="${bw}" height="${y(0) - y(IN[i])}" rx="2" class="bi"/>`}${finHide.o ? '' : `<rect x="${x(i) + 1}" y="${y(OUT[i])}" width="${bw}" height="${y(0) - y(OUT[i])}" rx="2" class="bo"/>`}<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${m}</text></g>`).join('');
