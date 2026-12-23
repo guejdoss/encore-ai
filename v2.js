@@ -6,7 +6,7 @@ const SPACES = [
   {id: 'concept', t: 'Concept', d: "L'appel, les notes et les vocaux deviennent les textes du film."},
   {id: 'storyboard', t: 'Storyboard', d: 'Les plans du film, à retravailler puis à faire valider.'},
   {id: 'budget', t: 'Budget', d: 'Budget client, budget réel et marge, avec ses versions.'},
-  {id: 'production', t: 'Production', d: 'Avant le tournage : plan de travail, équipe, loueurs. Après : rushes, retours et livraison.'}
+  {id: 'production', t: 'Production', d: 'Avant le tournage : plan de travail, équipe, loueurs. Pendant : le suivi du plateau. Après : rushes, retours et livraison.'}
 ];
 const SUBS = {
   concept: [['textes', 'Les textes du film'], ['entrees', 'Ce qui les nourrit']],
@@ -14,7 +14,7 @@ const SUBS = {
   production: [['plan', 'Plan de travail'], ['chefs', 'Équipe'], ['loueurs', 'Loueurs'], ['rushes', 'Rushes'], ['retours', 'Versions et retours'], ['livraison', 'Livraison']]
 };
 /* Les anciennes adresses d'étapes mènent au bon espace */
-const OLD = {post: ['production', 'rushes'], appel: ['concept', 'appel'], paquet: ['storyboard'], accord: ['storyboard'], claire: ['storyboard'], plan: ['production', 'plan'], chefs: ['production', 'chefs'], loueurs: ['production', 'loueurs'], plateau: ['production', 'plan'], tickets: ['budget', 'frais'], rushes: ['production', 'rushes'], retours: ['production', 'retours'], livraison: ['production', 'livraison'], compta: ['budget', 'cloture']};
+const OLD = {post: ['production', 'rushes'], appel: ['concept', 'appel'], paquet: ['storyboard'], accord: ['storyboard'], claire: ['storyboard'], plan: ['production', 'plan'], chefs: ['production', 'chefs'], loueurs: ['production', 'loueurs'], plateau: ['production', 'plateau'], tickets: ['budget', 'frais'], rushes: ['production', 'rushes'], retours: ['production', 'retours'], livraison: ['production', 'livraison'], compta: ['budget', 'cloture']};
 const MODE = f => f.mode || (f.id === 'peau' ? 'gen' : 'real');
 const spacesOf = f => SPACES;
 const subsOf = k => k === 'production' && MODE(FL()) === 'gen' ? SUBS.production.filter(x => ['retours', 'livraison'].includes(x[0])) : SUBS[k];
@@ -173,7 +173,7 @@ function spHead() {
   const sub = curSub();
   return `<div class="sphead"><div><div class="kick">${MODES[MODE(f)][0]}</div><h2 class="serif">${s.t}</h2><p class="mute">${s.id === 'production' && MODE(f) === 'gen' ? 'Versions du film, retours du client et livraison.' : s.d}</p></div></div>
   ${['concept', 'storyboard', 'budget'].includes(SP) ? valBar(SP) : ''}
-  ${subs ? `<div class="subt">${subs.map((x, i) => `${SP === 'production' && x[0] === (subs.find(y => ['rushes', 'retours'].includes(y[0])) || [])[0] ? `<span class="subg">${MODE(f) === 'gen' ? '' : 'Après le tournage'}</span>` : SP === 'production' && i === 0 && MODE(f) === 'real' ? '<span class="subg">Avant le tournage</span>' : ''}<a class="${x[0] === sub ? 'on' : ''}" href="#/${f.id}/${SP}/${x[0]}">${x[1]}</a>`).join('')}</div>` : ''}`;
+  ${subs ? `<div class="subt">${subs.map((x, i) => `${SP === 'production' && MODE(f) === 'real' && ({plan: 'Avant le tournage', plateau: 'Pendant', rushes: 'Après le tournage'})[x[0]] ? `<span class="subg">${({plan: 'Avant le tournage', plateau: 'Pendant', rushes: 'Après le tournage'})[x[0]]}</span>` : ''}<a class="${x[0] === sub ? 'on' : ''}" href="#/${f.id}/${SP}/${x[0]}">${x[1]}</a>`).join('')}</div>` : ''}`;
 }
 const curSub = () => { const subs = subsOf(SP); if (!subs) return ''; if (subs.some(x => x[0] === SUB)) return SUB; return SP === 'concept' && SUB ? 'entrees' : subs[0][0]; };
 
@@ -195,9 +195,9 @@ function v2Overview() {
   const f = FL(), c = CLIENTS[f.c], sp = spacesOf(f);
   const props = isDemo() ? [['Client', c.who], ['Réalisateur', 'Hugo Berthier'], ['Productrice', 'Léa Marchand'], ['Budget', eur(budTot()) + ' HT'], ['Livraison', f.due]] : [['Client', c.who], ['Type', f.k], ['Livraison', f.due]];
   const next = sp.find(s => spState(s.id)[0] !== 'ok') || sp[sp.length - 1];
-  return `<div class="shead"><h2>${f.t}</h2><p class="mute">${c.n}. ${f.k}. ${MODES[MODE(f)][1]}</p></div>
+  return `<div class="ovhero" style="background-image:url(${COVER(f, 1400)})"></div><div class="shead"><h2>${f.t}</h2><p class="mute">${c.n}. ${f.k}. ${MODES[MODE(f)][1]}</p></div>
   <div class="props">${props.map(p => `<div><span>${p[0]}</span><b>${p[1]}</b></div>`).join('')}</div>
-  <div class="card next"><div><div class="kick">Là où on en est</div><b class="serif">${next.t}</b><p class="mute sm">${spState(next.id)[1]}. ${next.d}</p></div><button class="btn red" onclick="go('#/${f.id}/${next.id}')">Ouvrir →</button></div>
+  ${sp.every(s => spState(s.id)[0] === 'ok') ? `<div class="card next"><div><div class="kick">Film livré</div><b class="serif">Tout est rempli, rien n'a été effacé</b><p class="mute sm">Chaque espace garde ce qui a été fait : l'appel, les textes, les plans, le budget et ses versions, les retours et les livraisons.</p></div><button class="btn red" onclick="go('#/${f.id}/production/livraison')">Voir la livraison →</button></div>` : `<div class="card next"><div><div class="kick">Là où on en est</div><b class="serif">${next.t}</b><p class="mute sm">${spState(next.id)[1]}. ${next.d}</p></div><button class="btn red" onclick="go('#/${f.id}/${next.id}')">Ouvrir →</button></div>`}
   <div class="spgrid">${sp.map(s => { const st = spState(s.id); return `<a href="#/${f.id}/${s.id}" class="spc"><span class="sd2 ${st[0]}"></span><b>${s.t}</b><small>${st[1]}</small><p class="sm mute">${s.d}</p></a>`; }).join('')}</div>
   <p class="sm mute mt">Les espaces se nourrissent dans les deux sens : modifier le déroulé met à jour le storyboard, et un budget validé garde sa version même si le concept change.</p>`;
 }
@@ -291,29 +291,14 @@ window.buildCRM = function (ck) {
     : `<div class="hlist">${(homeTab === 'livres' ? done : run).map(row).join('')}</div>`}</div>`;
 };
 
-/* ---------- Nouveau projet, à partir d'un modèle ---------- */
 let npMode = 'real';
-function newProj2(c) {
-  modal(`<div class="kick">Nouveau projet</div><h3 class="serif">Quel type de projet ?</h3>
-  <div class="tpl mt2">${Object.entries(MODES).map(([k, m]) => `<button class="${npMode === k ? 'on' : ''}" onclick="npMode='${k}';newProj2('${c || ''}')"><span class="tplv ${k}">${(k === 'real' ? ['Concept', 'Storyboard', 'Budget', 'Production'] : ['Concept', 'Storyboard', 'Budget', 'Livraison']).map(x => `<i>${x}</i>`).join('')}</span><b>${m[0]}</b><small>${m[1]}</small></button>`).join('')}</div>
-  <label class="sm mute mt">Titre du projet</label><input id="np2t" placeholder="Par exemple : Lumière d'hiver">
-  <label class="sm mute mt2">Client</label><select id="np2c">${Object.entries(CLIENTS).map(([k, x]) => `<option value="${k}" ${k === c ? 'selected' : ''}>${x.n}</option>`).join('')}</select>
-  <p class="err sm" id="np2e"></p><div class="row mt"><button class="btn dark" onclick="saveProj2()">Créer le projet</button><button class="btn" onclick="closeModal()">Annuler</button></div>`, 'form');
-}
-function saveProj2() {
-  const t = ($('#np2t').value || '').trim(), c = $('#np2c').value; if (!t) { $('#np2e').textContent = 'Donnez un titre au projet.'; return; }
-  const id = 'p' + Date.now().toString(36);
-  FILMS.push({id, t, c, k: npMode === 'gen' ? 'Film génératif' : 'Film publicitaire', img: GENIMG[FILMS.length % GENIMG.length], b: 0, due: 'À définir', st: 'run', n: 0, step: 'Concept à écrire', mode: npMode});
-  closeModal(); toast(`Projet « ${t} » créé. Commencez par le concept.`); go(`#/${id}/concept/entrees`);
-}
-window.newProject = c => newProj2(c);
 
 /* Le menu et les textes d'accueil */
 /* Trois projets seulement : un livré complet, un en cours depuis l'appel, un génératif */
-{ const keep = FILMS.filter(f => ['assort', 'miroir', 'peau'].includes(f.id)); FILMS.length = 0; FILMS.push(...keep);
+{
   Object.assign(FILMS.find(f => f.id === 'miroir'), {st: 'done', n: 13, due: 'Livré le 4 mars', step: 'Livré'});
   const m = ST.miroir; STAGES.forEach(x => m.done.add(x.id)); Object.assign(m, {sent: '10:12', claire: 1, plan: 1, monteur: 1, mails: 1, loueur: 'B', v1: 'mar. 18 févr., 10:40', liv: 1, compta: 1, cm: DEMO_CM.map(c => ({...c, who: 'Claire'})), fmt: {'16:9': 1, '9:16': 1, '1:1': 1, '4:5': 1}});
   CREW.forEach(x => { m.crewOk[x[0]] = 1; m.crewSent[x[0]] = 1; });
   m.journal.push(['Mar. 4 mars', 'Léa Marchand', 'Film livré à Claire Dumont en 16:9, 9:16, 1:1 et 4:5', 'Frame.io'], ['Mar. 4 mars', 'Encore', 'Projet clôturé, dossier envoyé à la comptabilité', 'Encore']); }
 { const a = $('nav.top a[data-n="g"]'); if (a) a.firstChild.textContent = 'Projets'; }
-route();
+
