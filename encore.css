@@ -1100,3 +1100,13 @@ body.da-m table.sheet .pill{padding:3px 10px;font-size:12px}
 @media (max-width:640px){.jatt{grid-template-columns:1fr}}
 .jmb p{margin:10px 0}
 .jread .btn{align-self:flex-start}
+
+/* Cartes accueil : mêmes lignes dans les trois cartes */
+.hk1{display:grid !important;grid-template-rows:auto auto 40px 22px auto;row-gap:4px !important;align-content:start}
+.hkvis{display:flex !important;align-items:center;margin:0 !important;height:40px}
+.hkvis .hkbar{flex:1;margin:0 !important}
+.hkleg,.hkleg1{margin:0 !important;align-self:center;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hkring{gap:10px}.hkring b{font-size:14px;font-weight:600}
+.hkgo{margin-top:6px}
+.hkpi{grid-template-columns:repeat(3,minmax(190px,270px)) !important}
+.nb{position:static !important;display:inline-block;vertical-align:1px;margin-left:6px;top:auto;right:auto}
