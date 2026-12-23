@@ -237,7 +237,7 @@ function heroKpis() {
   const R = 26, C = 2 * Math.PI * R, pct = run / FILMS.length;
   return `<div class="hkpi">
     <div class="hk1 hkc" onclick="if(!event.target.closest('a'))crmJump('clients')"><span class="hkn">${cl.length}</span><span class="hkl">clients</span><span class="hkav">${cl.map(([k, c]) => `<a href="#/c/${k}" style="background:${c.col}" data-n="${c.n}">${c.n.split(' ').map(w => w[0]).join('').slice(0, 2)}</a>`).join('')}</span></div>
-    <div class="hk1" onclick="crmJump('projets')"><span class="hkn">${FILMS.length}</span><span class="hkl">projets</span><span class="hkbar">${[...FILMS].sort((a, b) => "rld".indexOf(stOf(a) === "done" ? "d" : stOf(a) === "live" ? "l" : "r") - "rld".indexOf(stOf(b) === "done" ? "d" : stOf(b) === "live" ? "l" : "r")).map(f => `<i class="${stOf(f) === "done" ? "d" : stOf(f) === "live" ? "l" : "r"}" title="${f.t}"></i>`).join("")}</span><span class="hkleg"><b class="r"></b>${run - live} en préparation <b class="l"></b>${live} en tournage <b class="d"></b>${done} livrés</span><span class="hkgo">Voir tous les projets ↓</span></div>
+    <div class="hk1" onclick="crmJump('projets')"><span class="hkn">${FILMS.length}</span><span class="hkl">projets</span><span class="hkbar">${[...FILMS].sort((a, b) => "rld".indexOf(stOf(a) === "done" ? "d" : stOf(a) === "live" ? "l" : "r") - "rld".indexOf(stOf(b) === "done" ? "d" : stOf(b) === "live" ? "l" : "r")).map(f => `<i class="${stOf(f) === "done" ? "d" : stOf(f) === "live" ? "l" : "r"}" title="${f.t}"></i>`).join("")}</span><span class="hkleg"><span><b class="r"></b><em>${run - live}</em> en prépa</span><span><b class="l"></b><em>${live}</em> en tournage</span><span><b class="d"></b><em>${done}</em> livrés</span></span><span class="hkgo">Voir tous les projets ↓</span></div>
     <a class="hk1 hk3" href="javascript:void 0" onclick="crmJump('tableau')"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(31,27,23,.1)" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}" transform="rotate(-90 32 32)"/></svg><span><span class="hkn">${run}</span><span class="hkl">en cours, sur ${FILMS.length}</span><span class="hkgo">Voir par étape ↓</span></span></a>
   </div>`;
 }
@@ -758,21 +758,38 @@ function finRow(f) {
   const stat = f.st === 'done' ? ['Clôturé', 'k-valid'] : fac > eng ? ['En avance de trésorerie', 'k-valid'] : eng - fac > b * .25 ? ['Facture à émettre', 'k-dec'] : ['À jour', 'k-action'];
   return {f, n, b, eng, fac, mg, m, stat, cur};
 }
+let finP = 6, finHide = {};
+const FIN = {M: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], IN: [70, 84, 102, 66, 95, 110, 92, 118, 76, 140, 165, 128], OUT: [78, 72, 90, 81, 88, 97, 81, 96, 88, 112, 131, 104]};
 function finChart() {
-  const M = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], IN = [92, 118, 76, 140, 165, 128], OUT = [81, 96, 88, 112, 131, 104];
-  let cash = 210; const T = IN.map((v, i) => (cash += v - OUT[i]));
-  const W = 640, H = 200, pl = 40, pb = 28, pt = 16, max = 180, tmax = 340;
-  const x = i => pl + 20 + i * ((W - pl - 80) / 5), y = v => pt + (H - pt - pb) * (1 - v / max), yt = v => pt + (H - pt - pb) * (1 - v / tmax);
-  const grid = [0, 60, 120, 180].map(v => `<line x1="${pl}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
-  const bars = M.map((m, i) => `<rect x="${x(i) - 15}" y="${y(IN[i])}" width="13" height="${y(0) - y(IN[i])}" rx="3" class="bi"><title>${m} : ${IN[i]} k€ encaissés</title></rect><rect x="${x(i) + 2}" y="${y(OUT[i])}" width="13" height="${y(0) - y(OUT[i])}" rx="3" class="bo"><title>${m} : ${OUT[i]} k€ dépensés</title></rect><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`).join('');
-  const rax = [0, 100, 200, 300].map(v => `<text x="${W - 4}" y="${yt(v) + 4}" text-anchor="end" class="ra">${v}</text>`).join('');
-  const line = T.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${yt(v)}`).join(' ');
-  const dots = T.map((v, i) => `<circle cx="${x(i)}" cy="${yt(v)}" r="${i === 5 ? 5 : 3}" class="td"><title>${M[i]} : trésorerie ${v} k€</title></circle>`).join('');
-  const mIn = IN.reduce((a, b) => a + b), mOut = OUT.reduce((a, b) => a + b);
-  return `<div class="fchart"><div class="row sp"><div><span class="hkl">État de santé financière</span><b class="serif fh">Bonne santé</b></div><span class="qk k-valid">Trésorerie ${T[5]} k€</span></div>
-  <p class="sm mute">Sur six mois, ${mIn} k€ encaissés pour ${mOut} k€ dépensés. La trésorerie couvre ${String(Math.round(T[5] / (mOut / 6) * 10) / 10).replace('.', ',')} mois de dépenses.</p>
-  <svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Encaissements, dépenses et trésorerie sur six mois">${grid}${rax}${bars}<path d="${line}" class="tl"/>${dots}</svg>
-  <div class="fleg"><span><i class="bi"></i>Encaissé</span><span><i class="bo"></i>Dépensé</span><span><i class="tl"></i>Trésorerie</span><span class="mute">en milliers d'euros, trésorerie à droite</span></div></div>`;
+  const n = finP, o = 12 - n, M = FIN.M.slice(o), IN = FIN.IN.slice(o), OUT = FIN.OUT.slice(o);
+  let cash = 150 + FIN.IN.slice(0, o).reduce((a, b) => a + b, 0) - FIN.OUT.slice(0, o).reduce((a, b) => a + b, 0) + (o ? 0 : 0);
+  const T = IN.map((v, i) => (cash += v - OUT[i]));
+  const W = 640, H = 210, pl = 34, pr = 40, pb = 26, pt = 14, max = 180, tmax = Math.max(340, Math.ceil(Math.max(...T) / 100) * 100);
+  const step = (W - pl - pr) / n, x = i => pl + step * (i + .5), y = v => pt + (H - pt - pb) * (1 - v / max), yt = v => pt + (H - pt - pb) * (1 - v / tmax);
+  const bw = Math.min(14, step / 3.2);
+  const grid = [0, 60, 120, 180].map(v => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  const rax = [0, tmax / 3, tmax * 2 / 3, tmax].map(v => `<text x="${W - pr + 8}" y="${yt(v) + 4}" class="ra">${Math.round(v)}</text>`).join('');
+  const bars = M.map((m, i) => `<g class="fcol" data-i="${i}"><rect class="hit" x="${x(i) - step / 2}" y="${pt}" width="${step}" height="${H - pt - pb}"/>${finHide.i ? '' : `<rect x="${x(i) - bw - 1}" y="${y(IN[i])}" width="${bw}" height="${y(0) - y(IN[i])}" rx="2" class="bi"/>`}${finHide.o ? '' : `<rect x="${x(i) + 1}" y="${y(OUT[i])}" width="${bw}" height="${y(0) - y(OUT[i])}" rx="2" class="bo"/>`}<text x="${x(i)}" y="${H - 7}" text-anchor="middle">${m}</text></g>`).join('');
+  const line = finHide.t ? '' : `<path d="${T.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${yt(v)}`).join(' ')}" class="tl"/>` + T.map((v, i) => `<circle cx="${x(i)}" cy="${yt(v)}" r="${i === n - 1 ? 4.5 : 2.5}" class="td"/>`).join('');
+  const mIn = IN.reduce((a, b) => a + b), mOut = OUT.reduce((a, b) => a + b), last = T[n - 1];
+  window.finData = {M, IN, OUT, T, x, step};
+  return `<div class="fchart"><div class="row sp"><div><span class="hkl">État de santé financière</span><b class="serif fh">Bonne santé, ${String(Math.round(last / (mOut / n) * 10) / 10).replace('.', ',')} mois de trésorerie</b></div>
+  <div class="fper">${[3, 6, 12].map(k => `<button class="${k === n ? 'on' : ''}" onclick="finP=${k};finRedraw()">${k} mois</button>`).join('')}</div></div>
+  <p class="sm mute">Sur ${n} mois, ${mIn} k€ encaissés pour ${mOut} k€ dépensés. Survolez un mois pour le détail, cliquez sur la légende pour masquer une courbe.</p>
+  <div class="fwrap"><svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Encaissements, dépenses et trésorerie">${grid}${rax}${bars}${line}<line class="fcross" y1="${pt}" y2="${H - pb}" x1="-9" x2="-9"/></svg><div class="ftip"></div></div>
+  <div class="fleg">${[['i', 'bi', 'Encaissé'], ['o', 'bo', 'Dépensé'], ['t', 'tl', 'Trésorerie']].map(l => `<button class="${finHide[l[0]] ? 'off' : ''}" onclick="finHide.${l[0]}=!finHide.${l[0]};finRedraw()"><i class="${l[1]}"></i>${l[2]}</button>`).join('')}<span class="mute">en milliers d'euros, trésorerie à droite</span></div></div>`;
+}
+function finRedraw() { const c = $('#finance .fchart'); if (!c) return; c.outerHTML = finChart(); finWire(); }
+function finWire() {
+  const sv = $('#finance .fsvg'), tip = $('#finance .ftip'); if (!sv) return;
+  sv.querySelectorAll('.fcol').forEach(g => {
+    g.onmouseenter = () => { const i = +g.dataset.i, d = finData, r = sv.getBoundingClientRect(), k = r.width / 640;
+      sv.querySelectorAll('.fcol').forEach(o => o.classList.toggle('dim', o !== g));
+      const cr = sv.querySelector('.fcross'); cr.setAttribute('x1', d.x(i)); cr.setAttribute('x2', d.x(i));
+      tip.innerHTML = `<b>${d.M[i]}</b><span><i class="bi"></i>Encaissé<em>${d.IN[i]} k€</em></span><span><i class="bo"></i>Dépensé<em>${d.OUT[i]} k€</em></span><span><i class="tl"></i>Trésorerie<em>${d.T[i]} k€</em></span><small>${d.IN[i] >= d.OUT[i] ? 'Mois positif, +' + (d.IN[i] - d.OUT[i]) : 'Mois négatif, ' + (d.IN[i] - d.OUT[i])} k€</small>`;
+      const left = d.x(i) * k; tip.style.left = (left > r.width * .6 ? left - 172 : left + 14) + 'px'; tip.classList.add('on'); };
+  });
+  sv.onmouseleave = () => { tip.classList.remove('on'); sv.querySelectorAll('.fcol').forEach(o => o.classList.remove('dim')); const cr = sv.querySelector('.fcross'); cr.setAttribute('x1', -9); cr.setAttribute('x2', -9); };
 }
 function buildFinance() {
   const rows = FILMS.map(finRow), eu = rows.filter(r => r.cur === '€'), sum = (a, k) => a.reduce((x, r) => x + r[k], 0);
@@ -780,13 +797,22 @@ function buildFinance() {
   const kp = [['Budgets signés', eur(sum(run, 'b')), `${run.length} films en cours, hors Assort`], ['Dépenses engagées', eur(sum(run, 'eng')), `${Math.round(sum(run, 'eng') / sum(run, 'b') * 100)} % des budgets`], ['Facturé aux clients', eur(sum(run, 'fac')), `Reste ${eur(sum(run, 'b') - sum(run, 'fac'))} à facturer`], ['Marge prévue', eur(sum(run, 'mg')), '16 % en moyenne']];
   const EXP = [['Aujourd’hui 08:12', 'Taxi G7, retour de plateau', 'Nuit blanche', 'Régie', 38.4], ['Hier 19:40', 'Location caméra Alexa Mini, 2 jours', 'Le Vitrail', 'Matériel', 2680], ['Hier 13:05', 'Repas équipe, 14 couverts', 'Nuit blanche', 'Régie', 312], ['Lun. 10:22', 'Pellicule Kodak 16 mm, 12 bobines', 'Le Miroir', 'Pellicule', 1940], ['Lun. 09:10', 'Accessoiriste, acompte', 'Le Salon', 'Décors', 900]];
   const INV = [['FH-2026-118', 'Brasserie Coste', 'Origines, solde', 32000, 'Payée', 'k-valid'], ['FH-2026-121', 'Atelier Sorel', 'Nuit blanche, acompte 2', 46500, 'En attente', 'k-action'], ['FH-2026-109', 'Agence Tandem', 'Ligne 9, acompte 1', 23400, 'En retard de 12 jours', 'k-dec'], ['FH-2026-124', 'Maison Valcourt', 'Le Miroir, acompte 1', 66378, 'À émettre après accord', 'k-action']];
+  const SB = sum(run, 'b'), SF = sum(run, 'fac'), PAID = Math.round(SF * .72);
+  const SEG = [['encaissé', PAID, 's-ok'], ['facturé, pas encore payé', SF - PAID, 's-wait'], ['reste à facturer', SB - SF, 's-todo']];
   $('#finance').innerHTML = `<div class="page"><div class="ph1"><div><h1>Comptabilité</h1><p class="mute">Le budget de chaque film, ce qui est dépensé et ce qui est facturé, au même endroit. Encore range chaque dépense dans la bonne ligne et prépare les factures. Vos chiffres partent ensuite dans l'outil de votre expert-comptable.</p></div><div class="row"><span class="demo-chip">Mode démo, relié à Qonto et Pennylane</span><button class="btn" onclick="finCsv()">Exporter pour l'expert-comptable</button></div></div>
-  <div class="fhero"><div class="fklist">${kp.map((k, i) => `<div class="fk"><span><strong>${k[0]}</strong><small>${k[2]}</small></span><b>${k[1]}</b>${i ? `<span class="fkb"><i style="width:${[0, sum(run, 'eng') / sum(run, 'b'), sum(run, 'fac') / sum(run, 'b'), .16][i] * 100}%;background:${['', 'var(--red)', '#2f8a57', '#1f1b17'][i]}"></i></span>` : ''}</div>`).join('')}</div>${finChart()}</div>
+  <div class="fhero"><div class="fklist">
+  <div class="fk1"><span class="hkl">Budgets signés</span><b>${eur(SB)}</b><small>${run.length} films en cours, hors Assort. Marge prévue ${eur(sum(run, 'mg'))}, soit 16 %.</small></div>
+  <div class="fk2"><div class="row sp"><span class="hkl">Où en est l'argent des budgets</span></div>
+  <div class="fsplit" title="Sur ${eur(SB)} de budgets">${SEG.map(g => `<i class="${g[2]}" style="flex:${g[1]}"></i>`).join('')}</div>
+  <div class="fsl">${SEG.map(g => `<span class="${g[2]}"><b></b><em>${eur(g[1])}</em><small>${g[0]}</small></span>`).join('')}</div></div>
+  <div class="fk3" onclick="document.querySelector('.finv').scrollIntoView({behavior:'smooth',block:'center'})"><span class="fdot"></span><span><strong>${eur(SB - SF)} restent à facturer</strong><small>dont ${eur(23400)} en retard de paiement chez Agence Tandem</small></span><em>Voir les factures ↓</em></div>
+  </div>${finChart()}</div>
   <h3 class="h3 mt">Budgets par film</h3>
   <div class="qlist ftab"><div class="fhead"><span>Film</span><span>Budget</span><span>Engagé</span><span>Facturé</span><span>Marge prévue</span><span>Statut</span></div>
   ${rows.map(r => `<a class="frow" href="javascript:void 0" onclick="finFilm('${r.f.id}')"><span class="qp"><span class="thumb" style="background-image:url(${COVER(r.f, 300)})"></span><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span></span><span class="n">${r.m(r.b)}</span><span class="fbar"><span><i style="width:${Math.min(100, r.eng / r.b * 100)}%"></i></span><small>${r.m(r.eng)}</small></span><span class="fbar g"><span><i style="width:${r.fac / r.b * 100}%"></i></span><small>${r.m(r.fac)}</small></span><span class="n">${r.m(r.mg)}</span><span><span class="qk ${r.stat[1]}">${r.stat[0]}</span></span></a>`).join('')}</div>
   <div class="fcols mt"><div><h3 class="h3">Dernières dépenses, rangées par Encore</h3><div class="qlist">${EXP.map(e => `<div class="fexp"><span class="mute sm">${e[0]}</span><span><b>${e[1]}</b><small>${e[2]}, ligne « ${e[3]} »</small></span><span class="n">${eur(e[4])}</span><span class="fst"><span class="chip ia">Rangé par Encore</span></span></div>`).join('')}</div></div>
   <div><h3 class="h3">Factures clients</h3><div class="qlist finv">${INV.map(i => `<div class="fexp"><span class="mono sm">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span><span class="n">${eur(i[3])}</span><span class="fst"><span class="qk ${i[5]}">${i[4]}</span>${/retard/.test(i[4]) ? `<button class="btn sm" onclick="addTask({who:['Léa','prod'],kind:'valid',what:'Relire la relance de la facture ${i[0]}',film:'Ligne 9',client:'${i[1]}',href:'#/compta',toast:'Encore a préparé une relance polie pour ${i[1]}.'})">Relancer</button>` : ''}</span></div>`).join('')}</div></div></div></div>`;
+  finWire();
 }
 function finFilm(id) {
   const f = FILMS.find(x => x.id === id), r = finRow(f), m = r.m;
