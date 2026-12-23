@@ -737,6 +737,17 @@ function buildJournal() { host('journal').innerHTML = `<div class="page"><h1>His
 
 /* ================= À valider : tout ce qui attend une personne ================= */
 const WHO = {appel: 'Léa, avec la cliente', paquet: 'Léa', accord: 'Hugo et Léa', claire: 'La cliente', plan: 'Léa', chefs: 'Chefs de poste', loueurs: 'Léa', plateau: 'Régie', tickets: 'Équipe', rushes: 'Hugo', retours: 'La cliente', livraison: 'Hugo et Léa', compta: 'Léa'};
+/* Tâches créées pendant la démo : gardées le temps de l'onglet (sessionStorage), jamais enregistrées en dur */
+let XT = []; try { XT = JSON.parse(sessionStorage.getItem('enc-xt') || '[]'); } catch (e) {}
+function addTask(t) {
+  t.id = Date.now(); t.at = now(); XT.unshift(t); try { sessionStorage.setItem('enc-xt', JSON.stringify(XT)); } catch (e) {}
+  log('Encore', `Tâche attribuée à ${t.who[0]} : ${t.what}`, 'À valider'); navBadge();
+  toast(`${t.toast} Tâche attribuée à @${t.who[0]}, visible dans À valider.`);
+}
+function doneTask(id) { XT = XT.filter(t => t.id !== id); try { sessionStorage.setItem('enc-xt', JSON.stringify(XT)); } catch (e) {} navBadge(); buildQueue(); toast('Tâche terminée.'); }
+function navBadge() { const a = document.querySelector('nav.top a[data-n="v"]'); if (!a) return; let b = a.querySelector('.nb'); if (!XT.length) { if (b) b.remove(); return; } if (!b) { b = document.createElement('span'); b.className = 'nb'; a.appendChild(b); } b.textContent = XT.length; }
+setTimeout(navBadge, 0);
+
 /* Comptabilité, en mode démo : ce que l'outil compta du studio afficherait */
 function finRow(f) {
   const st = DEMO.includes(f.id) && ST[f.id] ? ST[f.id] : null, n = st ? st.done.size : (f.st === 'done' ? 13 : (f.n || 0));
@@ -748,7 +759,7 @@ function finRow(f) {
 function finChart() {
   const M = ['juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], IN = [92, 118, 76, 140, 165, 128], OUT = [81, 96, 88, 112, 131, 104];
   let cash = 210; const T = IN.map((v, i) => (cash += v - OUT[i]));
-  const W = 590, H = 220, pl = 40, pb = 28, pt = 16, max = 180, tmax = 340;
+  const W = 640, H = 200, pl = 40, pb = 28, pt = 16, max = 180, tmax = 340;
   const x = i => pl + 20 + i * ((W - pl - 80) / 5), y = v => pt + (H - pt - pb) * (1 - v / max), yt = v => pt + (H - pt - pb) * (1 - v / tmax);
   const grid = [0, 60, 120, 180].map(v => `<line x1="${pl}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${pl - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
   const bars = M.map((m, i) => `<rect x="${x(i) - 15}" y="${y(IN[i])}" width="13" height="${y(0) - y(IN[i])}" rx="3" class="bi"><title>${m} : ${IN[i]} k€ encaissés</title></rect><rect x="${x(i) + 2}" y="${y(OUT[i])}" width="13" height="${y(0) - y(OUT[i])}" rx="3" class="bo"><title>${m} : ${OUT[i]} k€ dépensés</title></rect><text x="${x(i)}" y="${H - 8}" text-anchor="middle">${m}</text>`).join('');
@@ -768,12 +779,12 @@ function buildFinance() {
   const EXP = [['Aujourd’hui 08:12', 'Taxi G7, retour de plateau', 'Nuit blanche', 'Régie', 38.4], ['Hier 19:40', 'Location caméra Alexa Mini, 2 jours', 'Le Vitrail', 'Matériel', 2680], ['Hier 13:05', 'Repas équipe, 14 couverts', 'Nuit blanche', 'Régie', 312], ['Lun. 10:22', 'Pellicule Kodak 16 mm, 12 bobines', 'Le Miroir', 'Pellicule', 1940], ['Lun. 09:10', 'Accessoiriste, acompte', 'Le Salon', 'Décors', 900]];
   const INV = [['FH-2026-118', 'Brasserie Coste', 'Origines, solde', 32000, 'Payée', 'k-valid'], ['FH-2026-121', 'Atelier Sorel', 'Nuit blanche, acompte 2', 46500, 'En attente', 'k-action'], ['FH-2026-109', 'Agence Tandem', 'Ligne 9, acompte 1', 23400, 'En retard de 12 jours', 'k-dec'], ['FH-2026-124', 'Maison Valcourt', 'Le Miroir, acompte 1', 66378, 'À émettre après accord', 'k-action']];
   $('#finance').innerHTML = `<div class="page"><div class="ph1"><div><h1>Comptabilité</h1><p class="mute">Le budget de chaque film, ce qui est dépensé et ce qui est facturé, au même endroit. Encore range chaque dépense dans la bonne ligne et prépare les factures. Vos chiffres partent ensuite dans l'outil de votre expert-comptable.</p></div><div class="row"><span class="demo-chip">Mode démo, relié à Qonto et Pennylane</span><button class="btn" onclick="finCsv()">Exporter pour l'expert-comptable</button></div></div>
-  <div class="fhero"><div class="fkpi g2">${kp.map(k => `<div><span class="hkl">${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('')}</div>${finChart()}</div>
+  <div class="fhero"><div class="fklist">${kp.map((k, i) => `<div class="fk"><span><strong>${k[0]}</strong><small>${k[2]}</small></span><b>${k[1]}</b>${i ? `<span class="fkb"><i style="width:${[0, sum(run, 'eng') / sum(run, 'b'), sum(run, 'fac') / sum(run, 'b'), .16][i] * 100}%;background:${['', 'var(--red)', '#2f8a57', '#1f1b17'][i]}"></i></span>` : ''}</div>`).join('')}</div>${finChart()}</div>
   <h3 class="h3 mt">Budgets par film</h3>
   <div class="qlist ftab"><div class="fhead"><span>Film</span><span>Budget</span><span>Engagé</span><span>Facturé</span><span>Marge prévue</span><span>Statut</span></div>
   ${rows.map(r => `<a class="frow" href="javascript:void 0" onclick="finFilm('${r.f.id}')"><span class="qp"><span class="thumb" style="background-image:url(${COVER(r.f, 300)})"></span><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span></span><span class="n">${r.m(r.b)}</span><span class="fbar"><span><i style="width:${Math.min(100, r.eng / r.b * 100)}%"></i></span><small>${r.m(r.eng)}</small></span><span class="fbar g"><span><i style="width:${r.fac / r.b * 100}%"></i></span><small>${r.m(r.fac)}</small></span><span class="n">${r.m(r.mg)}</span><span><span class="qk ${r.stat[1]}">${r.stat[0]}</span></span></a>`).join('')}</div>
   <div class="fcols mt"><div><h3 class="h3">Dernières dépenses, rangées par Encore</h3><div class="qlist">${EXP.map(e => `<div class="fexp"><span class="mute sm">${e[0]}</span><span><b>${e[1]}</b><small>${e[2]}, ligne « ${e[3]} »</small></span><span class="n">${eur(e[4])}</span><span class="fst"><span class="chip ia">Rangé par Encore</span></span></div>`).join('')}</div></div>
-  <div><h3 class="h3">Factures clients</h3><div class="qlist finv">${INV.map(i => `<div class="fexp"><span class="mono sm">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span><span class="n">${eur(i[3])}</span><span class="fst"><span class="qk ${i[5]}">${i[4]}</span>${/retard/.test(i[4]) ? `<button class="btn sm" onclick="toast('Encore a préparé une relance polie pour Agence Tandem. Léa la relit avant envoi.')">Relancer</button>` : ''}</span></div>`).join('')}</div></div></div></div>`;
+  <div><h3 class="h3">Factures clients</h3><div class="qlist finv">${INV.map(i => `<div class="fexp"><span class="mono sm">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span><span class="n">${eur(i[3])}</span><span class="fst"><span class="qk ${i[5]}">${i[4]}</span>${/retard/.test(i[4]) ? `<button class="btn sm" onclick="addTask({who:['Léa','prod'],kind:'valid',what:'Relire la relance de la facture ${i[0]}',film:'Ligne 9',client:'${i[1]}',href:'#/compta',toast:'Encore a préparé une relance polie pour ${i[1]}.'})">Relancer</button>` : ''}</span></div>`).join('')}</div></div></div></div>`;
 }
 function finFilm(id) {
   const f = FILMS.find(x => x.id === id), r = finRow(f), m = r.m;
@@ -787,7 +798,7 @@ function finFilm(id) {
   <h4 class="h3 mt">Lignes de budget</h4><table class="bt ftl"><tr class="th"><td>Ligne</td><td class="n">Budget</td><td class="n">Engagé</td><td></td></tr>${lines.map(l => `<tr><td>${l[0]}</td><td class="n">${m(l[1])}</td><td class="n">${l[0] === 'Marge' ? '<span class="mute">non dépensée</span>' : m(l[2])}</td><td class="fbar"><span><i style="width:${l[1] ? Math.min(100, l[2] / l[1] * 100) : 0}%"></i></span></td></tr>`).join('')}</table>
   <h4 class="h3 mt">Factures</h4><table class="bt">${inv.map(i => `<tr><td class="mono sm">${i[0]}</td><td>${i[1]}</td><td class="n">${m(i[2])}</td><td class="n"><span class="qk ${i[3][1]}">${i[3][0]}</span></td></tr>`).join('')}</table>
   ${exp.length ? `<h4 class="h3 mt">Dernières dépenses</h4><table class="bt">${exp.map(e => `<tr><td>${e[0]}</td><td class="mute">Ligne « ${e[1]} »</td><td class="n">${m(e[2])}</td></tr>`).join('')}</table>` : '<p class="mute sm mt">Aucune dépense engagée pour le moment.</p>'}
-  <div class="row mt"><button class="btn red" onclick="closeModal();go('${DEMO.includes(f.id) ? `#/${f.id}/compta` : `#/${f.id}`}')">Ouvrir le projet</button><button class="btn ghost" onclick="toast('Facture préparée par Encore. Léa la relit avant envoi.')">Préparer la prochaine facture</button></div>`, 'wide');
+  <div class="row mt"><button class="btn red" onclick="closeModal();go('${DEMO.includes(f.id) ? `#/${f.id}/compta` : `#/${f.id}`}')">Ouvrir le projet</button>${inv.find(i => i[3][0] === 'À émettre') ? `<button class="btn ghost" onclick="closeModal();addTask({who:['Léa','prod'],kind:'valid',what:'Relire et envoyer la facture ${inv.find(i => i[3][0] === 'À émettre')[0]}, ${inv.find(i => i[3][0] === 'À émettre')[1].toLowerCase()}',film:'${f.t.replace(/'/g, "\\'")}',client:'${CLIENTS[f.c].n}',href:'#/compta',toast:'Facture préparée par Encore.'})">Préparer la prochaine facture</button>` : '<span class="chip ok">Toutes les factures sont émises</span>'}</div>`, 'wide');
 }
 function finCsv() {
   const rows = FILMS.map(finRow), csv = ['Film;Client;Devise;Budget;Engagé;Facturé;Marge prévue;Statut', ...rows.map(r => [r.f.t, CLIENTS[r.f.c].n, r.cur === '$' ? 'USD' : 'EUR', r.b, r.eng, r.fac, r.mg, r.stat[0]].join(';'))].join('\n');
@@ -809,11 +820,12 @@ function buildQueue() {
     const people = w[2].map(x => x === '@cli' ? [(cl.who || 'Client').split(' ')[0], 'cli'] : x.split(':'));
     return {f, sid, n, w, people, step: STAGES.find(x => x.id === sid).t, href: demo ? `#/${f.id}/${sid}` : `#/${f.id}`};
   }).sort((a, b) => DEMO.includes(b.f.id) - DEMO.includes(a.f.id));
-  const cnt = r => items.filter(x => x.people.some(p => p[1] === r)).length;
+  const cnt = r => items.filter(x => x.people.some(p => p[1] === r)).length + XT.filter(t => t.who[1] === r).length;
   const shown = qRole ? items.filter(x => x.people.some(p => p[1] === qRole)) : items;
   const gauge = n => `<span class="gauge" title="${n} étapes validées sur 13">${Array.from({length: 13}, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span><span class="gn">${n}<small>/13</small></span>`;
   $('#queue').innerHTML = `<div class="page"><h1>À valider</h1><p class="mute">Ce que chaque projet attend, de qui, et où il en est. Chaque tâche est attribuée à une personne, comme une mention dans le CRM.</p>
-  <div class="qroles"><button class="${qRole ? '' : 'on'}" onclick="qRole='';buildQueue()">Tout <b>${items.length}</b></button>${Object.entries(ROLES).filter(([k]) => cnt(k)).map(([k, r]) => `<button class="${qRole === k ? 'on' : ''}" style="--rc:${r[1]}" onclick="qRole='${k}';buildQueue()"><i></i>${r[0]} <b>${cnt(k)}</b></button>`).join('')}</div>
+  <div class="qroles"><button class="${qRole ? '' : 'on'}" onclick="qRole='';buildQueue()">Tout <b>${items.length + XT.length}</b></button>${Object.entries(ROLES).filter(([k]) => cnt(k)).map(([k, r]) => `<button class="${qRole === k ? 'on' : ''}" style="--rc:${r[1]}" onclick="qRole='${k}';buildQueue()"><i></i>${r[0]} <b>${cnt(k)}</b></button>`).join('')}</div>
+  ${XT.filter(t => !qRole || t.who[1] === qRole).length ? `<h3 class="h3">Nouvelles tâches, créées à l'instant</h3><div class="qlist xt mb">${XT.filter(t => !qRole || t.who[1] === qRole).map(t => `<div class="qrow xrow"><span class="qp"><span class="nw">Nouveau</span><span><b>${t.film}</b><small>${t.client}</small></span></span><span class="qw"><span class="qk k-${t.kind}">${KIND[t.kind]}</span><b>${t.what}</b><small>Créée à ${t.at} par Encore</small></span><span class="qa"><span class="at" style="--rc:${ROLES[t.who[1]][1]}">@${t.who[0]}<small>${ROLES[t.who[1]][0]}</small></span></span><span class="row" style="gap:8px"><button class="btn sm" onclick="go('${t.href}')">Voir</button><button class="btn sm ok" onclick="doneTask(${t.id})">✓ Fait</button></span><span></span></div>`).join('')}</div><h3 class="h3 mt">Étapes des projets</h3>` : ''}
   <div class="qlist"><div class="qhead"><span>Projet</span><span>En attente de</span><span>Attribué à</span><span>Avancement</span><span></span></div>
   ${shown.map(x => `<a class="qrow" href="${x.href}"><span class="qp"><span class="thumb" style="background-image:url(${COVER(x.f, 300)})"></span><span><b>${x.f.t}</b><small>${CLIENTS[x.f.c].n}</small></span></span>
     <span class="qw"><span class="qk k-${x.w[0]}">${KIND[x.w[0]]}</span><b>${x.w[1]}</b><small>Étape : ${x.step}</small></span>
@@ -839,7 +851,7 @@ function cAsk(i) {
   const s = SHOTS[i], m = [['Claire', `Question sur le plan ${i + 1}, ${s[1].toLowerCase()} : ${q}`, null, 'À l’instant', IMG(s[0])], ['enc', `Bien reçu, Claire. Hugo voit le plan ${i + 1} avec votre question et vous répond ici. Le plan reste en attente de votre validation d'ici là.`, null, 'À l’instant']];
   if (agLog) agLog.push(...m); else agPend.push(...m);
   log('Claire Dumont', `Question sur le plan ${i + 1} envoyée dans Slack`, 'Espace client'); closeModal();
-  toast('Votre question est partie dans le canal Slack du film.');
+  addTask({who: ['Hugo', 'real'], kind: 'action', what: `Répondre à Claire sur le plan ${i + 1}, ${s[1].toLowerCase()}`, film: FILMS.find(x => x.id === S.film).t, client: CLIENTS[FILMS.find(x => x.id === S.film).c].n, href: `#/${S.film}/slack`, toast: 'Votre question est partie dans le canal Slack du film.'});
 }
 let cTab = 'valider';
 function buildClient() {
