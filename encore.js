@@ -199,7 +199,7 @@ function buildCRM(ck) {
   const live = FILMS.filter(f => stOf(f) === 'live');
   const first = !el.dataset.done; el.dataset.done = 1;
   el.innerHTML = `<div class="page crm">
-    <div class="ph1 hk"><div><h1>Clients et projets</h1><button class="btn mt2" onclick="newClient()">+ Nouveau client</button></div>${heroKpis()}</div>
+    <div class="ph1 hk"><div><h1>Clients et projets</h1><p class="mute">Vos clients, leurs films et où en est chacun.</p><button class="btn mt" onclick="newClient()">+ Nouveau client</button></div>${heroKpis()}</div>
     ${studioBand()}
     ${live.length ? `<div class="kick mt">À vous de jouer</div><div class="hero2 ${first ? 'anim' : ''}">${live.map((f, i) => `<a class="hcard" style="--i:${i}" href="#/${f.id}/appel"><span class="hbg" style="background-image:url(${COVER(f, 1400)})"></span><span class="hshade"></span><span class="htop"><span class="dot live"></span>${CLIENTS[f.c].n}</span><span class="hbody"><b class="serif">${f.t}</b><span>${f.k}. ${f.step}.</span><span class="hgo">Ouvrir l'appel <i>→</i></span></span></a>`).join('')}</div>` : ''}
     ${upcoming()}
