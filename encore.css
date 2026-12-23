@@ -1240,3 +1240,13 @@ body.da-m table.sheet .pill{padding:3px 10px;font-size:12px}
 .fst .btn.sm{padding:4px 10px;font-size:12px}
 @media (max-width:640px){.fexp,.finv .fexp{grid-template-columns:minmax(0,1fr) auto !important}.fexp .fst{grid-column:1/-1}}
 .fexp{grid-template-columns:minmax(0,1fr) 84px 118px !important}.finv .fexp{grid-template-columns:minmax(0,1fr) 84px 216px !important}
+/* Bandeau studio : mêmes lignes dans les trois tuiles, moins de vide sous le direct */
+.stiles .stl{align-items:stretch !important}
+.stx2{display:grid !important;grid-template-rows:auto 18px 40px auto;row-gap:4px !important;align-content:start}
+.stx2 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stx2 .mv{margin:0 !important;height:40px;align-items:center}
+.stx2 em{margin-top:0 !important;align-self:center}
+body.da-m .crm .studio{padding:24px 32px 16px !important;gap:0 !important}
+.tick{margin-top:14px !important;padding-top:12px !important}
+/* Colonnes chiffrées : en-tête aligné sur les valeurs, partout */
+th.n,.th .n,td.n{text-align:right !important}

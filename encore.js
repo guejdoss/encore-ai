@@ -242,6 +242,12 @@ function ctCard(k) { const {c, tel, mail} = ctInfo(k);
   modal(`<div class="ctm"><span class="ctav" style="background:${c.col}">${c.who.split(' ').map(w => w[0]).join('')}</span><div><h3 class="serif">${c.who}</h3><p class="mute sm">${c.role}, ${c.n}</p></div></div>
   <div class="ctl mt2"><div><span class="mute sm">Téléphone</span><b>${tel}</b></div><div><span class="mute sm">E-mail</span><b>${mail}</b></div><div><span class="mute sm">Client depuis</span><b>${c.since}</b></div></div>
   <div class="ctbig mt2">${CTA.map(a => `<button class="btn" onclick="ctDo('${k}','${a[0]}')">${a[2]}<span>${a[1]}</span></button>`).join('')}</div>`); }
+function alignCols(root) {
+  (root || document).querySelectorAll('table').forEach(t => { const hr = t.querySelector('thead tr') || t.querySelector('tr.th'); if (!hr) return;
+    [...hr.children].forEach((th, i) => { const cells = [...t.querySelectorAll('tbody tr, tr:not(.th)')].filter(r => r !== hr).map(r => r.children[i]).filter(Boolean);
+      if (cells.length && cells.every(c => c.classList.contains('n') || /^[\s\d  ,.]+\s?(€|\$|%|k€)?$/.test(c.textContent.trim()) && c.textContent.trim())) { th.classList.add('n'); cells.forEach(c => c.classList.add('n')); } }); });
+}
+new MutationObserver(() => { clearTimeout(window.__ac); window.__ac = setTimeout(() => alignCols(), 60); }).observe(document.documentElement, {childList: true, subtree: true});
 function heroKpis() {
   const cl = Object.entries(CLIENTS), run = FILMS.filter(f => stOf(f) !== 'done').length, done = FILMS.length - run, live = FILMS.filter(f => stOf(f) === 'live').length;
   const R = 26, C = 2 * Math.PI * R, pct = run / FILMS.length;
