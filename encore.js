@@ -367,7 +367,7 @@ function tick(full) {
   $$('.tile').forEach(x => x.classList.toggle('speak', li >= 0 && CALL[li][0] === x.dataset.v && audio && !audio.paused));
   const shown = CALL.filter(l => l[1] <= R);
   const tr = $('#tr');
-  if (full || tr.children.length !== shown.length || lastLine !== li) {
+  if (!micOn && (full || tr.children.length !== shown.length || lastLine !== li)) {
     tr.innerHTML = shown.length ? shown.map((l, i) => `<p class="${i === li ? 'on' : ''}" onclick="seek(${l[1]})"><span class="ts">${tc(l[1])}</span><b>${l[0]}</b>${l[3]}</p>`).join('') : '<p class="mute ph">Lancez l\'appel : la transcription s\'écrit pendant que la cliente parle.</p>';
     const on = tr.querySelector('p.on'); if (on && audio && !audio.paused) tr.scrollTop = on.offsetTop - tr.offsetTop - 40;
     lastLine = li;
@@ -399,6 +399,59 @@ function micSpeak(i) {
   tiles.forEach((t, k) => t.classList.toggle('speak', k === i));
   const l = $('#live'); if (l) l.querySelector('b').textContent = tiles[i].dataset.v;
 }
+/* L'équipe répond à la cliente : Léa et Hugo parlent à voix haute, Encore coche ce qu'il comprend */
+let aiTalk = 0, aiFacts = new Set(), aiTurn = 0;
+const AIRX = {objet: /miroir|objet|produit|parfum|sac|montre|bijou/i, duree: /seconde|minute|\d+\s*s\b|dur[ée]e|second|minute/i, support: /pellicule|16\s?mm|35\s?mm|argentique|num[ée]rique|film(?:é)? en|16 mm|seize/i, budget: /budget|euro|€|mille|k€|\d{2,3}\s?\d{3}|enveloppe|dollar|\$/i, sortie: /mars|sortie|livr|date|janvier|f[ée]vrier|avril|mai|juin|release|launch/i};
+const AIFR = {
+  hello: [2, "Bonjour Claire, merci d'être là. Je suis Léa, la productrice, et Hugo réalisera le film. Racontez-nous votre projet."],
+  objet: [1, "Un miroir, j'adore l'idée. On peut jouer sur les reflets, une femme qui s'y regarde et voit passer les générations."],
+  duree: [1, "Cette durée laisse le temps d'installer une vraie ambiance, sans longueur."],
+  support: [1, "Le 16 millimètres donnera ce grain chaud, un peu intime. Je le note pour le matériel."],
+  budget: [2, "C'est une enveloppe réaliste : deux jours de tournage à Paris, une équipe complète et la post-production. Encore prépare déjà un budget détaillé."],
+  sortie: [2, "Pour tenir cette date, on tourne fin janvier et on garde dix jours de marge pour le montage."],
+  q_objet: [1, "Qu'est-ce qui doit être au centre de l'image ? Un objet, un lieu, une personne ?"],
+  q_duree: [1, "Quelle durée imaginez-vous pour le film ?"],
+  q_support: [1, "Vous le voyez plutôt en numérique, ou en pellicule ?"],
+  q_budget: [2, "Avez-vous une enveloppe en tête pour le projet ?"],
+  q_sortie: [2, "Et pour quand avez-vous besoin du film ?"],
+  done: [2, "Parfait, on a tout ce qu'il faut. Vous recevrez le storyboard et le budget juste après l'appel. Vous pouvez terminer l'appel quand vous voulez."],
+  other: [2, "Très bien, c'est noté."]
+};
+const AIEN = {
+  hello: [2, "Hi Jordan, thanks for joining. I'm Léa, the producer, and Hugo will direct. Tell us about the project."],
+  objet: [1, "Love it. We can build the film around that, with close and intimate framing."], duree: [1, "That length gives us room for a real mood."], support: [1, "Great, I'll note the format for the camera package."],
+  budget: [2, "That budget works: three shooting days, a full crew and post. Encore is already drafting the detailed budget."], sortie: [2, "To hit that date we'll shoot in July and keep a buffer for the edit."],
+  q_objet: [1, "What should be at the heart of the image?"], q_duree: [1, "How long do you see the film?"], q_support: [1, "Do you picture it digital or on film?"], q_budget: [2, "Do you have a budget in mind?"], q_sortie: [2, "And when do you need the film?"],
+  done: [2, "Perfect, we have everything. You'll get the storyboard and budget right after the call."], other: [2, "Got it, noted."]
+};
+const aiEN = () => typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANG === 'en';
+const aiLine = k => (aiEN() ? AIEN : AIFR)[k];
+function aiHear(txt, names, lineHTML, sr) {
+  const got = Object.keys(AIRX).filter(k => AIRX[k].test(txt) && !aiFacts.has(k));
+  got.forEach(k => { aiFacts.add(k); const f = FACTS.find(x => x[0] === k); if (f) { S.reach = Math.max(S.reach, f[2] + .1); } });
+  if (got.length) { try { tick(true); } catch (e) {} }
+  const order = ['objet', 'duree', 'support', 'budget', 'sortie'], miss = order.find(k => !aiFacts.has(k));
+  const seq = got.slice(0, 2).map(aiLine); seq.push(miss ? aiLine('q_' + miss) : aiLine('done'));
+  if (!got.length && aiTurn > 0 && miss) seq.unshift(aiLine('other'));
+  aiTurn++; aiQueue(seq, names, lineHTML, sr);
+}
+async function aiQueue(seq, names, lineHTML, sr) { for (const x of seq) { if (!micOn) return; await aiSay(x[0], x[1], names, lineHTML, sr); } }
+function aiSay(who, text, names, lineHTML, sr) {
+  return new Promise(res => {
+    if (!micOn) return res(); aiTalk = 1; const l = $('#live');
+    if (l) l.insertAdjacentHTML('beforebegin', lineHTML(names[who], esc(text), 'ai'));
+    const tr = $('#tr'); if (tr) tr.scrollTop = tr.scrollHeight;
+    $$('.tile').forEach((t, k) => t.classList.toggle('speak', k === who));
+    try { sr && sr.stop(); } catch (e) {}
+    const done = () => { aiTalk = 0; $$('.tile').forEach((t, k) => t.classList.toggle('speak', k === 0)); if (micOn && sr) try { sr.start(); } catch (e) {} setTimeout(res, 250); };
+    if (!window.speechSynthesis) { setTimeout(done, 400 + text.length * 45); return; }
+    const u = new SpeechSynthesisUtterance(text), lang = aiEN() ? 'en' : 'fr', vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(lang));
+    const pick = who === 1 ? (vs.find(v => /thomas|daniel|male|homme|paul|nicolas|google.*fr/i.test(v.name)) || vs[1] || vs[0]) : (vs.find(v => /am[ée]lie|audrey|marie|virginie|samantha|female|femme|google/i.test(v.name)) || vs[0]);
+    if (pick) u.voice = pick; u.lang = aiEN() ? 'en-US' : 'fr-FR'; u.rate = 1.03; u.pitch = who === 1 ? .85 : 1.08;
+    u.onend = done; u.onerror = done; speechSynthesis.speak(u);
+    setTimeout(() => { if (aiTalk) { try { speechSynthesis.cancel(); } catch (e) {} } }, 4000 + text.length * 90);
+  });
+}
 async function micLive() {
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ce navigateur ne permet pas d'ouvrir le micro."); return; }
   let stream; try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch (e) { toast("Le micro n'est pas autorisé."); return; }
@@ -406,26 +459,27 @@ async function micLive() {
   const b = $('#micBtn'), mT = $('#micT'), mS = $('#micS'), dB = $('#demoBtn'), tr = $('#tr'), t0 = Date.now(), names = $$('.tile').map(t => t.dataset.v);
   const now = () => tc((Date.now() - t0) / 1000);
   const lineHTML = (who, txt, cls) => `<p class="${cls || ''}"><span class="ts">${now()}</span><b>${esc(who)}</b><span>${txt}</span></p>`;
-  tr.innerHTML = `<p class="ph">Vous jouez les trois personnes. Cliquez sur celle qui parle, ou appuyez sur 1, 2 ou 3. Chaque phrase s'écrit à son nom.</p>` + lineHTML(names[0], '<i class="mute">À l\'écoute…</i>', 'cur2" id="live');
-  dB.classList.toggle('on', false); b.classList.add('on', 'rec'); mT.textContent = "Terminer l'appel"; mS.textContent = 'Parlez normalement. Changez de personne en cliquant sur sa vignette.';
-  $$('.tile').forEach((t, k) => { t.classList.toggle('speak', k === 0); t.onclick = () => micSpeak(k); });
-  const pl = $('.player2'); if (pl) pl.insertAdjacentHTML('beforebegin', `<div class="simbar" id="simbar"><button class="stopb" onclick="$('#micBtn').click()"><i></i>Terminer l'appel</button><span class="simt" id="simt">00:00</span><span class="sm mute">Qui parle : cliquez sur sa vignette, ou appuyez sur 1, 2 ou 3</span><button class="btn ghost sm" onclick="demoMode()">Revenir à la démo</button></div>`);
+  tr.innerHTML = `<p class="ph">Vous êtes ${esc(names[0])}, la cliente. Parlez de votre projet : ${esc(names[1])} et ${esc(names[2])} vous répondent, et Encore remplit le récap, le storyboard et le budget.</p>` + lineHTML(names[0], '<i class="mute">À l\'écoute…</i>', 'cur2" id="live');
+  dB.classList.toggle('on', false); b.classList.add('on', 'rec'); mT.textContent = "Terminer l'appel"; mS.textContent = "Parlez normalement, l'équipe vous répond.";
+  $$('.tile').forEach((t, k) => { t.classList.toggle('speak', k === 0); t.onclick = null; });
+  const pl = $('.player2'); if (pl) pl.insertAdjacentHTML('beforebegin', `<div class="simbar" id="simbar"><button class="stopb" onclick="$('#micBtn').click()"><i></i>Terminer l'appel</button><span class="simt" id="simt">00:00</span><span class="sm mute">Vous parlez au nom de la cliente, l'équipe vous répond à voix haute</span><button class="btn ghost sm" onclick="demoMode()">Revenir à la démo</button></div>`);
   const simT = setInterval(() => { const e = $('#simt'); if (!e || !micOn) return clearInterval(simT); e.textContent = now(); }, 500);
   const keys = e => { if (/^[123]$/.test(e.key) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) micSpeak(+e.key - 1); };
   document.addEventListener('keydown', keys);
   const chunks = [], rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let sr = null, lines = 0;
   if (SR) { sr = new SR(); sr.lang = (typeof DATA !== 'undefined' && DATA[S.film] && DATA[S.film].LANG === 'en') ? 'en-US' : 'fr-FR'; sr.continuous = true; sr.interimResults = true;
-    sr.onresult = e => { let it = ''; const l = $('#live'); if (!l) return;
+    sr.onresult = e => { let it = ''; const l = $('#live'); if (!l || aiTalk) return;
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) { const txt = e.results[i][0].transcript.trim(); if (!txt) continue; lines++;
-          l.insertAdjacentHTML('beforebegin', lineHTML(names[micWho], esc(txt.charAt(0).toUpperCase() + txt.slice(1)))); }
+        if (e.results[i].isFinal) { const txt = e.results[i][0].transcript.trim(); if (!txt || aiTalk) continue; lines++;
+          l.insertAdjacentHTML('beforebegin', lineHTML(names[0], esc(txt.charAt(0).toUpperCase() + txt.slice(1)))); aiHear(txt, names, lineHTML, sr); }
         else it += e.results[i][0].transcript; }
       l.querySelector('span:last-child').innerHTML = `<i class="mute">${esc(it) || 'À l\'écoute…'}</i>`; };
     sr.onend = () => { if (micOn) try { sr.start(); } catch (e) {} };
     try { sr.start(); } catch (e) {} }
+  aiFacts = new Set(); aiTurn = 0; setTimeout(() => { if (micOn) aiSay(...aiLine('hello'), names, lineHTML, sr); }, 900);
   let cancel = 0;
-  const off = () => { micOn = 0; micStop = null; micEnd = null; document.removeEventListener('keydown', keys); $$('.tile').forEach(t => { t.onclick = null; t.classList.toggle('speak', false); }); if (sr) try { sr.stop(); } catch (e) {} };
+  const off = () => { aiTalk = 0; try { speechSynthesis.cancel(); } catch (e) {} micOn = 0; micStop = null; micEnd = null; document.removeEventListener('keydown', keys); $$('.tile').forEach(t => { t.onclick = null; t.classList.toggle('speak', false); }); if (sr) try { sr.stop(); } catch (e) {} };
   micStop = () => { cancel = 1; off(); try { rec.stop(); } catch (e) {} };
   micEnd = () => { off(); try { rec.stop(); } catch (e) {} };
   b.onclick = () => { b.disabled = true; mT.textContent = 'Whisper relit votre appel'; off(); rec.stop(); };
@@ -807,6 +861,12 @@ function finChart() {
   <div class="fwrap"><svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Encaissements, dépenses et trésorerie">${grid}${rax}${bars}${line}<line class="fcross" y1="${pt}" y2="${H - pb}" x1="-9" x2="-9"/></svg><div class="ftip"></div></div>
   <div class="fleg">${[['i', 'bi', 'Encaissé'], ['o', 'bo', 'Dépensé'], ['t', 'tl', 'Trésorerie']].map(l => `<button class="${finHide[l[0]] ? 'off' : ''}" onclick="finHide.${l[0]}=!finHide.${l[0]};finRedraw()"><i class="${l[1]}"></i>${l[2]}</button>`).join('')}<span class="mute">en milliers d'euros, trésorerie à droite</span></div></div>`;
 }
+function finZoom() {
+  const rows = FILMS.map(finRow).filter(r => r.cur === '€' && r.f.st !== 'done');
+  modal(`<div class="kick">Encaissement des budgets</div><h3 class="serif">Où en est l'argent, film par film</h3><p class="mute sm">Ce qui est encaissé, ce qui est facturé et attend son paiement, et ce qui reste à facturer.</p>
+  <div class="fzl mt2">${rows.map(r => { const paid = Math.round(r.fac * .72), wait = r.fac - paid, todo = r.b - r.fac; return `<div class="fzr" onclick="finFilm('${r.f.id}')"><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span><span class="fsplit sm">${[[paid, 's-ok'], [wait, 's-wait'], [todo, 's-todo']].map(g => `<i class="${g[1]}" style="flex:${g[0] || .0001}"></i>`).join('')}</span><span class="n">${eur(paid)}</span><span class="n wait">${eur(wait)}</span><span class="n todo">${eur(todo)}</span></div>`; }).join('')}</div>
+  <div class="fzh"><span></span><span></span><span><i class="s-ok"></i>Encaissé</span><span><i class="s-wait"></i>En attente</span><span><i class="s-todo"></i>À facturer</span></div>`, 'wide');
+}
 function finRedraw() { const c = $('#finance .fchart'); if (!c) return; c.outerHTML = finChart(); finWire(); }
 function finWire() {
   const sv = $('#finance .fsvg'), tip = $('#finance .ftip'); if (!sv) return;
@@ -830,10 +890,10 @@ function buildFinance() {
   $('#finance').innerHTML = `<div class="page"><div class="ph1"><div><h1>Comptabilité</h1><p class="mute">Le budget de chaque film, ce qui est dépensé et ce qui est facturé, au même endroit. Encore range chaque dépense dans la bonne ligne et prépare les factures. Vos chiffres partent ensuite dans l'outil de votre expert-comptable.</p></div><div class="row"><span class="demo-chip">Mode démo, relié à Qonto et Pennylane</span><button class="btn" onclick="finCsv()">Exporter pour l'expert-comptable</button></div></div>
   <div class="fhero"><div class="fklist">
   <div class="fk1"><span class="hkl">Budgets signés</span><b>${eur(SB)}</b><small>${run.length} films en cours, hors Assort.</small><div class="fmg"><span class="fmi"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M3 14l5-5 3 3 6-6M12 6h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Marge prévue <b>${eur(sum(run, 'mg'))}</b></span><em class="ok" title="La règle de la maison fixe une marge d'au moins 15 %">16 %, règle des 15 % respectée</em></div></div>
-  <div class="fk2"><div class="row sp"><span class="hkl">Où en est l'argent des budgets</span></div>
-  <div class="fsplit" title="Sur ${eur(SB)} de budgets">${SEG.map(g => `<i class="${g[2]}" style="flex:${g[1]}"></i>`).join('')}</div>
-  <div class="fsl">${SEG.map(g => `<span class="${g[2]}"><b></b><em>${eur(g[1])}</em><small>${g[0]}</small></span>`).join('')}</div></div>
-  <div class="fk3" onclick="document.querySelector('.finv').scrollIntoView({behavior:'smooth',block:'center'})"><span class="fdot"></span><span><strong>${eur(SB - SF)} restent à facturer</strong><small>dont ${eur(23400)} en retard de paiement chez Agence Tandem</small></span><em>Voir les factures ↓</em></div>
+  <div class="fk2" onclick="finZoom()"><div class="row sp"><b class="fk2t">Encaissement des budgets</b><span class="fk2go">Détail par film →</span></div>
+  <div class="fsplit">${SEG.map(g => `<i class="${g[2]}" style="flex:${g[1]}"></i>`).join('')}</div>
+  <div class="fsl">${SEG.map(g => `<span class="${g[2]}"><b></b><small>${g[0]}</small><em>${eur(g[1])}</em></span>`).join('')}</div>
+  <div class="fk2a" onclick="event.stopPropagation();document.querySelector('.finv').scrollIntoView({behavior:'smooth',block:'center'})"><span class="fdot"></span>${eur(23400)} en retard, Tandem<em>Relancer ↓</em></div></div>
   </div>${finChart()}</div>
   <h3 class="h3 mt">Budgets par film</h3>
   <div class="qlist ftab"><div class="fhead"><span>Film</span><span>Budget</span><span>Engagé</span><span>Facturé</span><span>Marge prévue</span><span>Statut</span></div>
