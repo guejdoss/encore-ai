@@ -142,7 +142,7 @@ let BUILD = [[25.7, [], []], [29.6, [1, 6], []], [35.4, [2], []], [45.2, [3, 10,
 /* ================= État ================= */
 let S;
 const fresh = () => ({done: new Set(), reach: 0, bud: {}, sbTxt: {}, fix: {}, val: {}, sent: 0, claire: 0, plan: 0, crewSent: {}, crewOk: {ines: 1}, mails: 0, loueur: '', shot: {}, tickets: [], take: {}, monteur: 0, v1: 0, cm: [], fmt: {'16:9': 1, '9:16': 1}, liv: 0, compta: 0, film: 'miroir', todo: [],
-  journal: [['09:02', 'Encore', 'Projet « Le Miroir » ouvert à partir du mail de Maison Valcourt', 'Gmail'], ['09:15', 'Léa Marchand', 'Appel de brief planifié avec Claire Dumont', 'Agenda'], ['09:16', 'Encore', "L'enregistrement est annoncé aux participants", 'Règle']]});
+  journal: [['Lun. 09:02', 'Encore', 'Projet « Le Miroir » ouvert à partir du mail de Maison Valcourt', 'Gmail'], ['Lun. 09:15', 'Léa Marchand', 'Appel de brief planifié avec Claire Dumont', 'Agenda'], ['Lun. 09:16', 'Encore', "L'enregistrement est annoncé aux participants", 'Règle']]});
 const ST = {}; S = ST.miroir = fresh();
 function log(w, a, s) { S.journal.unshift([now(), w, a, s || '']); }
 const cur = () => STAGES.find(s => !S.done.has(s.id)) || STAGES[STAGES.length - 1];
@@ -645,7 +645,7 @@ async function ticketFile(f) {
   await sleep(1800); addTicket({n: f.name.replace(/\.[^.]+$/, '').slice(0, 28) || 'Ticket', who: 'Vous', d: 'aujourd’hui', cat: 'Régie', m: 24.5});
 }
 async function ticketDemo() { const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket'; await sleep(1600); addTicket({...TICKET}); }
-function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} ${CUR} rattaché à la ligne Régie`, 'Photo du ticket'); finish('tickets'); window.tkNew = 1; rerender(); setTimeout(() => { const r = document.querySelector('#tkl tr.new'); if (r) r.scrollIntoView({behavior: 'smooth', block: 'center'}); window.tkNew = 0; }, 80); toast('Ticket lu et rangé dans la ligne Régie, il apparaît dans les tickets reçus.'); }
+function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} ${CUR} rattaché à la ligne Régie`, 'Pièce jointe'); finish('tickets'); window.tkNew = 1; rerender(); setTimeout(() => { const r = document.querySelector('#tkl tr.new'); if (r) r.scrollIntoView({behavior: 'smooth', block: 'center'}); window.tkNew = 0; }, 80); toast('Ticket lu et rangé dans la ligne Régie, il apparaît dans les tickets reçus.'); }
 
 /* ---------- 10. Tri des rushes ---------- */
 let RUSH = [[1, 'Le miroir', 'rush-miroir', 15, 11], [3, "L'escalier", 'rush-escalier', 10, 7], [4, 'Le sac', 'rush-sac', 8, 6]];
@@ -737,7 +737,23 @@ async function installTool(name) {
 
 /* ================= Historique ================= */
 const host = sec => ($('#proj').classList.contains('on') && $('#ptab')) || $('#' + sec);
-function buildJournal() { host('journal').innerHTML = `<div class="page"><h1>Historique</h1><p class="mute">Chaque action d'Encore et de l'équipe est enregistrée, avec sa source.</p><div class="jl mt">${S.journal.map(j => `<div class="jr"><span class="mute">${j[0]}</span><b>${j[1]}</b><span>${j[2]}</span><span class="pill">${j[3]}</span></div>`).join('')}</div></div>`; }
+function buildJournal() { host('journal').innerHTML = `<div class="page"><h1>Historique</h1><p class="mute">Qui a fait quoi sur ce projet, quand, et à partir de quoi. Si le client conteste un montant ou une décision, la preuve est ici : cliquez sur une source pour retrouver le mail, la pièce jointe ou le message d'origine.</p><div class="jl mt">${S.journal.map((j, i) => `<div class="jr" onclick="jSrc(${i})"><span class="mute">${j[0]}</span><b>${j[1]}</b><span>${j[2]}</span><span class="pill jsrc">${j[3]}<i>↗</i></span></div>`).join('')}</div></div>`; }
+const JGO = {'Tableau de suivi': 'tournage', 'Budget': 'paquet', 'Devis loueur': 'loueurs', 'Double accord': 'accord', 'Revue vidéo': 'retours', 'Frame.io': 'retours', 'Premiere Pro': 'rushes', 'Whisper': 'appel', 'Espace client': 'espace', 'Page de Claire': 'espace', 'Slack': 'slack', 'Qonto': 'cloture'};
+function jSrc(i) {
+  const j = S.journal[i], [t, who, what, src] = j, F = FILMS.find(f => f.id === S.film) || {t: 'Le Miroir', c: 'valcourt'}, cl = CLIENTS[F.c] || {n: 'Maison Valcourt', who: "Claire Dumont"};
+  const foot = (lbl, go) => `<div class="row mt2" style="justify-content:flex-end"><button class="btn sm" onclick="closeModal()">Fermer</button>${go ? `<button class="btn sm dark" onclick="closeModal();go(fp('${go}'))">${lbl}</button>` : ''}</div>`;
+  const head = `<div class="kick">Source : ${src}</div><p class="sm mute" style="margin:2px 0 14px">${t}, ${who}. ${what}.</p>`;
+  if (src === 'Pièce jointe') {
+    const m = (what.match(/([\d ]+,\d\d)/) || [, '38,00'])[1], n = (what.match(/« (.+?) »/) || [, 'Ticket'])[1];
+    return modal(head + `<div class="jatt"><div class="rcpt"><b>${n.toUpperCase()}</b><span>21/01 07:12</span><hr><span class="rl"><em>Course</em><em>${m} €</em></span><span class="rl"><em>dont TVA 10 %</em><em>${(parseFloat(m.replace(/\s/g, '').replace(',', '.')) / 11).toFixed(2).replace('.', ',')} €</em></span><hr><span class="rl"><b>TOTAL</b><b>${m} €</b></span><small>Payé par carte **** 4821</small></div>
+    <div class="jread"><b>Ce qu'Encore a lu</b>${[['Fournisseur', n], ['Date', '21 janvier, 7 h 12'], ['Montant TTC', m + ' €'], ['Payé par', 'Karim, carte de la production'], ['Rangé dans', 'Régie, transports']].map(r => `<div class="row sp sm"><span class="mute">${r[0]}</span><span>${r[1]}</span></div>`).join('')}<button class="btn sm mt2" onclick="toast('Pièce jointe téléchargée : ticket-${n.toLowerCase().replace(/\s/g, '-')}.jpg')">Télécharger la pièce jointe</button></div></div>` + foot('Voir les notes de frais', 'tickets'), 'wide');
+  }
+  if (src === 'Gmail') return modal(head + `<div class="jmail"><div class="jmh"><b>${/ouvert/.test(what) ? `Votre prochain film, ${F.t}` : what}</b><div class="sm"><span class="mute">De</span> ${/ouvert/.test(what) ? cl.who + ' &lt;' + cl.who.split(' ')[0].toLowerCase() + '@' + cl.n.toLowerCase().replace(/[^a-z]/g, '') + '.com&gt;' : 'Encore pour Facteur Humain &lt;prod@facteurhumain.fr&gt;'}</div><div class="sm"><span class="mute">À</span> ${/ouvert/.test(what) ? 'Léa Marchand' : cl.who}</div><div class="sm mute">${t}</div></div>
+    <div class="jmb">${/ouvert/.test(what) ? `<p>Bonjour Léa,</p><p>Nous préparons un film de 45 secondes pour le lancement de notre nouvelle collection. L'idée : un miroir ancien dans un appartement parisien, une femme qui s'y regarde et voit défiler les générations. Sortie souhaitée le 4 mars.</p><p>Pouvons-nous en parler cette semaine ? Je joins notre brief.</p><p>Bien à vous,<br>${cl.who}</p><span class="jpj">📎 Brief-${F.t.replace(/\s/g, '-')}.pdf</span>` : `<p>Bonjour,</p><p>${what}. Vous trouverez le détail dans votre espace, et je reste disponible pour toute question.</p><p>Léa Marchand, Facteur Humain</p>`}</div></div>` + foot('Ouvrir le projet', ''), 'wide');
+  if (src === 'Agenda') return modal(head + `<div class="jcal"><span class="jd"><em>LUN.</em><b>12</b></span><div><b>Appel de lancement, ${F.t}</b><p class="sm mute">10:00 à 10:30, Google Meet</p><p class="sm">Invités : ${cl.who}, Léa Marchand, Hugo Ferrand, Encore (prise de notes)</p></div></div>` + foot("Ouvrir l'appel", 'appel'));
+  if (src === 'WhatsApp') return modal(head + `<div class="jwa"><div class="b in">${what}</div><small class="mute">Message reçu sur le groupe WhatsApp de l'équipe, lu par Encore</small></div>` + foot('', ''));
+  return modal(head + `<div class="card"><p class="sm">Cette ligne vient de <b>${src}</b>. Encore garde la trace de l'action, de la personne et de l'heure, pour que chacun puisse vérifier.</p></div>` + foot(JGO[src] ? "Ouvrir l'étape" : '', JGO[src]));
+}
 
 /* ================= À valider : tout ce qui attend une personne ================= */
 const WHO = {appel: 'Léa, avec la cliente', paquet: 'Léa', accord: 'Hugo et Léa', claire: 'La cliente', plan: 'Léa', chefs: 'Chefs de poste', loueurs: 'Léa', plateau: 'Régie', tickets: 'Équipe', rushes: 'Hugo', retours: 'La cliente', livraison: 'Hugo et Léa', compta: 'Léa'};

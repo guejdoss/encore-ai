@@ -1077,3 +1077,26 @@ body.da-m table.sheet .pill{padding:3px 10px;font-size:12px}
 .slk .chn.unr{color:#fff;font-weight:700}
 .slk .chn em{margin-left:auto;font-style:normal;background:#e01e5a;color:#fff;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px}
 .slk .dmav{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+
+/* Historique : sources cliquables */
+.jr{cursor:pointer;transition:background .15s}
+.jr:hover{background:rgba(31,27,23,.03)}
+.jsrc i{font-style:normal;margin-left:6px;opacity:.5}
+.jr:hover .jsrc{background:var(--ink);color:#fff}
+.jatt{display:grid;grid-template-columns:220px 1fr;gap:22px;align-items:start}
+.rcpt{background:#fff;padding:18px 16px;font:12px/1.6 ui-monospace,Menlo,monospace;display:flex;flex-direction:column;gap:2px;box-shadow:0 8px 24px -12px rgba(0,0,0,.3);transform:rotate(-1.5deg);border-radius:2px}
+.rcpt hr{border:0;border-top:1px dashed #bbb;margin:6px 0;width:100%}
+.rcpt .rl{display:flex;justify-content:space-between}.rcpt em{font-style:normal}
+.jread{display:flex;flex-direction:column;gap:8px}
+.jmail{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.jmh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px}
+.jmh b{font-size:16px;margin-bottom:4px}
+.jmb{padding:6px 18px 16px;font-size:14px;line-height:1.6}
+.jpj{display:inline-block;margin-top:6px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.jcal{display:flex;gap:16px;align-items:flex-start}
+.jd{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff}
+.jd em{font-style:normal;font-size:10px;color:var(--red);font-weight:700}.jd b{font-size:22px}
+.jwa .b{background:#dcf8c6;padding:10px 14px;border-radius:10px;display:inline-block;margin-bottom:6px}
+@media (max-width:640px){.jatt{grid-template-columns:1fr}}
+.jmb p{margin:10px 0}
+.jread .btn{align-self:flex-start}
