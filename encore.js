@@ -632,18 +632,20 @@ async function shotAll() { for (const s of DAY1) { if (S.shot[s.id]) continue; s
 SCENES.tickets = () => {
   const regie = BUD.find(c => c.id === 'regie'), spentR = 3412 + S.tickets.reduce((a, t) => a + t.m, 0);
   return `<p class="lede">Chaque personne qui paie avec la carte de la production reçoit un lien de dépôt. Elle y glisse la photo de son ticket, Encore le lit et le range dans la bonne ligne du budget.</p>
-  <div class="cols2"><div><div class="drop" id="drop" onclick="document.getElementById('tf').click()"><input type="file" id="tf" accept="image/*,application/pdf" hidden onchange="ticketFile(this.files[0])"><b>Déposez votre note de frais ici</b><span class="sm mute">Photo ou PDF. Encore lit le montant, la date et le type de dépense.</span></div>
-    <button class="btn sm mt2" onclick="ticketDemo()">Utiliser un ticket d'exemple</button>
-    <div class="card mt"><b>Tickets reçus</b><table class="bt mt2">${S.tickets.length ? S.tickets.map(t => `<tr><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${t.m.toFixed(2).replace('.', ',')} ${CUR}</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
-  <div><div class="card"><b>Lien de dépôt</b><p class="sm mute">Envoyé aux porteurs de la carte de la production.</p><ul class="todo mt2">${['Léa Marchand', 'Karim, régisseur', 'Inès Kader'].map(n => `<li class="on"><i>✓</i><span>${n}</span><small>lien envoyé</small></li>`).join('')}</ul><button class="btn sm mt2" onclick="copyLink()">Copier le lien de dépôt</button></div>
+  <div class="cols2"><div><div class="drop" id="drop" onclick="document.getElementById('tf').click()"><input type="file" id="tf" accept="image/*,application/pdf" hidden onchange="ticketFile(this.files[0])"><b>Déposez votre note de frais ici</b><span class="sm mute">Glissez une photo ou un PDF, Encore lit le montant, la date et le type de dépense.</span><span class="drow"><button class="btn sm dark" onclick="event.stopPropagation();document.getElementById('tf').click()">Choisir un fichier</button><button class="btn sm" onclick="event.stopPropagation();ticketDemo()">Essayer avec un ticket d'exemple</button></span></div>
+    <div class="card mt" id="tkl"><b>Tickets reçus</b><table class="bt mt2 tkt">${S.tickets.length ? S.tickets.map((t, i) => `<tr class="${i === S.tickets.length - 1 && window.tkNew ? 'new' : ''}"><td>${t.n}<small>${t.who}, ${t.d}</small></td><td>${t.cat}</td><td class="n">${t.m.toFixed(2).replace('.', ',')} ${CUR}</td></tr>`).join('') : '<tr><td class="mute">Aucun ticket pour l’instant.</td></tr>'}</table></div></div>
+  <div class="tkr"><div class="card"><b>Lien de dépôt</b><p class="sm mute">Envoyé aux porteurs de la carte de la production.</p><ul class="todo mt2">${['Léa Marchand', 'Karim, régisseur', 'Inès Kader'].map(n => `<li class="on"><i>✓</i><span>${n}</span><small>lien envoyé</small></li>`).join('')}</ul><button class="btn sm mt2" onclick="copyLink()">Copier le lien de dépôt</button></div>
     <div class="card"><b>Suivi du budget, régie</b><div class="row sp mt2 sm"><span>Prévu</span><b>${eur(regie.base)}</b></div><div class="row sp sm"><span>Dépensé</span><b>${eur(spentR)}</b></div><span class="bar wide"><i style="width:${spentR / regie.base * 100}%"></i></span><div class="row sp sm"><span>Restant</span><b>${eur(regie.base - spentR)}</b></div></div></div></div>`;
 };
+document.addEventListener('dragover', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.add('over'); } });
+document.addEventListener('dragleave', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) d.classList.remove('over'); });
+document.addEventListener('drop', e => { const d = e.target.closest && e.target.closest('#drop'); if (d) { e.preventDefault(); d.classList.remove('over'); ticketFile(e.dataTransfer.files[0]); } });
 async function ticketFile(f) {
   if (!f) return; const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket';
   await sleep(1800); addTicket({n: f.name.replace(/\.[^.]+$/, '').slice(0, 28) || 'Ticket', who: 'Vous', d: 'aujourd’hui', cat: 'Régie', m: 24.5});
 }
 async function ticketDemo() { const d = $('#drop'); d.classList.add('scan'); d.querySelector('b').textContent = 'Encore lit le ticket'; await sleep(1600); addTicket({...TICKET}); }
-function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} ${CUR} rattaché à la ligne Régie`, 'Photo du ticket'); finish('tickets'); rerender(); toast('Ticket lu et rangé dans la ligne Régie.'); }
+function addTicket(t) { S.tickets.push(t); log('Encore', `Ticket « ${t.n} » de ${t.m.toFixed(2).replace('.', ',')} ${CUR} rattaché à la ligne Régie`, 'Photo du ticket'); finish('tickets'); window.tkNew = 1; rerender(); setTimeout(() => { const r = document.querySelector('#tkl tr.new'); if (r) r.scrollIntoView({behavior: 'smooth', block: 'center'}); window.tkNew = 0; }, 80); toast('Ticket lu et rangé dans la ligne Régie, il apparaît dans les tickets reçus.'); }
 
 /* ---------- 10. Tri des rushes ---------- */
 let RUSH = [[1, 'Le miroir', 'rush-miroir', 15, 11], [3, "L'escalier", 'rush-escalier', 10, 7], [4, 'Le sac', 'rush-sac', 8, 6]];
@@ -920,20 +922,48 @@ function buildAgent() {
     ['enc', `Bonjour l'équipe. Le storyboard et le budget du Miroir sont prêts : ${eur(budTot())} HT, 12 plans.`, [['Voir le storyboard', 'agStory'], ['Pourquoi ce montant ?', 'agBud']]]
   ];
   if (agPend.length) { agLog.push(...agPend); agPend = []; }
-  host('agentv').innerHTML = `<div class="page"><h1>L'agent dans Slack</h1><p class="mute">Le client n'a pas à ouvrir un nouvel outil. Encore est ajouté au Slack ou au Teams qu'il utilise déjà, dans le canal du film, et répond à ses questions avec les informations du projet : planning, budget, droits, storyboard. Quand une réponse engage la production, il passe la main à Léa. Cliquez sur les boutons sous ses messages ou écrivez-lui en bas.</p><div class="slk mt"><aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div><div class="chn on"># prod-le-miroir</div><div class="chn"># marketing</div><div class="chn"># général</div><div class="sec">Applications</div><div class="chn"><span class="eapp">E</span> Encore</div></aside>
-    <main><div class="sh"># prod-le-miroir <span class="mute sm">Claire, Hugo, Léa et Encore</span></div><div class="sm2" id="slog">${agLog.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire dans #prod-le-miroir" onkeydown="if(event.key==='Enter')agAsk()"></div></main></div></div>`;
+  host('agentv').innerHTML = `<div class="page"><h1>L'agent dans Slack</h1><p class="mute">Le client n'a pas à ouvrir un nouvel outil. Encore est ajouté au Slack ou au Teams qu'il utilise déjà, dans le canal du film, et répond à ses questions avec les informations du projet : planning, budget, droits, storyboard. Quand une réponse engage la production, il passe la main à Léa. Cliquez sur les boutons sous ses messages ou écrivez-lui en bas.</p><div class="slk mt" id="slk">${agShell()}</div></div>`;
   const l = $('#slog'); l.scrollTop = l.scrollHeight;
 }
+let agCh = 'prod', agRead = {prod: 1};
+const AGC = () => ({
+  prod: {n: '# prod-le-miroir', who: 'Claire, Hugo, Léa et Encore', log: agLog},
+  mkt: {n: '# marketing', who: 'Claire, Inès et Encore', log: AGX.mkt},
+  gen: {n: '# général', who: 'Toute l\'équipe Maison Valcourt', log: AGX.gen},
+  lea: {n: 'Léa Marchand', dm: 1, who: 'Productrice, Facteur Humain', log: AGX.lea},
+  hugo: {n: 'Hugo Ferrand', dm: 1, who: 'Réalisateur', log: AGX.hugo},
+  enc: {n: 'Encore', dm: 1, app: 1, who: 'Votre assistant de production, en message privé', log: AGX.enc}
+});
+const AGX = {
+  mkt: [['Inès', 'On aura les versions 9:16 pour Instagram en même temps que le 16:9 ?', null, 'Lun. 15:02'], ['enc', 'Oui. Les formats 16:9, 9:16, 1:1 et 4:5 sont prévus à la livraison, le 4 mars. Les sous-titres français et anglais aussi.', [['Voir les formats', 'agOpen']], 'Lun. 15:02'], ['Claire', 'Parfait, on cale le plan média là-dessus.', null, 'Lun. 15:20']],
+  gen: [['Claire', 'Bienvenue à Encore dans notre Slack. Vous pouvez lui poser vos questions sur le film directement ici ou dans #prod-le-miroir.', null, 'Ven. 09:00'], ['enc', 'Merci Claire. Je réponds avec les informations du projet, et je passe la main à Léa quand une réponse engage la production.', null, 'Ven. 09:01']],
+  lea: [['Léa', 'Claire, je vous envoie le contrat de cession de droits ce soir. Dites-moi si votre juridique a des remarques.', null, 'Mar. 09:31'], ['Claire', 'Merci Léa, je le transmets demain matin.', null, 'Mar. 09:40']],
+  hugo: [['Hugo', 'Pour le plan 9, je pense garder la lumière basse, c\'est ce qui donne le côté intime. On en parle au prochain point ?', null, 'Mer. 18:12']],
+  enc: [['enc', 'Bonjour Claire. Ici vous pouvez me poser vos questions en privé : planning, budget, droits, storyboard. Essayez un des boutons.', [['Où en est le film ?', 'agWhere'], ['Pourquoi ce montant ?', 'agBud'], ['Voir le storyboard', 'agStory']], 'Lun. 09:00']]
+};
+const AGU = {mkt: 1, lea: 1, hugo: 1};
+function agShell() {
+  const C = AGC(), c = C[agCh], it = k => { const x = C[k]; return `<div class="chn ${k === agCh ? 'on' : ''} ${AGU[k] && k !== agCh ? 'unr' : ''}" onclick="agGo('${k}')">${x.app ? '<span class="eapp">E</span>' : x.dm ? `<span class="dmav" style="background:${k === 'lea' ? '#a3121e' : '#4f78c4'}">${x.n.slice(0, 1)}</span>` : ''}${x.app || x.dm ? x.n : x.n}${AGU[k] && k !== agCh ? `<em>${AGU[k]}</em>` : ''}</div>`; };
+  return `<aside><b class="ws">Maison Valcourt</b><div class="sec">Canaux</div>${['prod', 'mkt', 'gen'].map(it).join('')}<div class="sec">Messages privés</div>${['lea', 'hugo'].map(it).join('')}<div class="sec">Applications</div>${it('enc')}</aside>
+    <main><div class="sh">${c.dm ? '' : ''}${c.n} <span class="mute sm">${c.who}</span></div><div class="sm2" id="slog">${c.log.map(agMsg).join('')}</div><div class="sin"><input id="sq" placeholder="Écrire ${c.dm ? 'à ' + c.n : 'dans ' + c.n}" onkeydown="if(event.key==='Enter')agAsk()"></div></main>`;
+}
+function agGo(k) { agCh = k; delete AGU[k]; const w = $('#slk'); if (!w) return; w.innerHTML = agShell(); const l = $('#slog'); l.scrollTop = l.scrollHeight; $('#sq').focus(); }
+async function agWhere() { agPush(['Claire', 'Où en est le film ?']); await sleep(800); agPush(['enc', `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites. Le tournage est prévu les 21 et 22 janvier, la livraison le 4 mars.`, [['Ouvrir mon espace', 'agOpen']]]); }
 function agMsg(m) {
   const who = m[0] === 'enc' ? '<span class="eapp">E</span><b>Encore</b><span class="app">APP</span>' : `<span class="av" style="background:${({Hugo: "#4f78c4", "Léa": "#a3121e"})[m[0]] || "#c99a4b"}">${m[0].slice(0, 2).toUpperCase()}</span><b>${m[0]}</b>`;
   return `<div class="smsg"><div class="swho">${who}<span class="mute sm">${m[3] || now()}</span></div><div class="stx">${m[1]}</div>${m[2] ? `<div class="row" style="flex-wrap:wrap;margin-top:6px">${m[2].map(b => `<button class="sbtn" onclick="${b[1]}()">${b[0]}</button>`).join('')}</div>` : ''}</div>`;
 }
-function agPush(m) { m[3] = now(); agLog.push(m); const l = $('#slog'); if (l) { l.insertAdjacentHTML('beforeend', agMsg(m)); l.scrollTop = l.scrollHeight; } }
+function agPush(m) { m[3] = now(); AGC()[agCh].log.push(m); const l = $('#slog'); if (l) { l.insertAdjacentHTML('beforeend', agMsg(m)); l.scrollTop = l.scrollHeight; } }
 async function agStory() { agPush(['Claire', 'Je peux voir le storyboard ?']); await sleep(800); agPush(['enc', `Le voici, 12 plans en prévisualisation.<div class="sbx">${SHOTS.slice(0, 6).map(s => `<div style="background-image:url(${IMG(s[0])});${s[3] || ''}"></div>`).join('')}</div>`, [['Valider dans mon espace', 'agOpen'], ['Demander un changement', 'agChange']]]); }
 async function agBud() { agPush(['Claire', 'Pourquoi ce montant ?']); await sleep(800); agPush(['enc', `C'est la somme de ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge ${MARGE ? 'de 15 %' : 'de ' + eur(MARGIN(0))}. Les plus gros postes : équipe technique ${eur(budAmt(BUD[0]))}, matériel ${eur(budAmt(BUD[1]))} et post-production ${eur(budAmt(BUD[6]))}, et chaque ligne indique d\'où vient son chiffre.`, [['Voir le détail', 'agOpen']]]); }
 async function agChange() { agPush(['Claire', 'Le plan 9 peut être plus lumineux ?']); await sleep(900); agPush(['enc', "C'est noté. J'en prépare une version plus lumineuse et je la soumets à Hugo avant qu'elle vous revienne."]); log('Claire Dumont', 'Demande de changement sur le plan 9', 'Slack'); }
 function agOpen() { cTab = 'valider'; go(fp('espace')); }
-async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq').value = ''; agPush(['Claire', esc(q)]); await sleep(900); agPush(['enc', "Bien reçu. Je le transmets à Léa et je vous réponds ici dès qu'elle a validé."]); }
+async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq').value = ''; agPush(['Claire', esc(q)]); await sleep(900); const k = agCh;
+  if (k === 'lea' || k === 'hugo') { agPush([k === 'lea' ? 'Léa' : 'Hugo', k === 'lea' ? 'Bien reçu, je regarde et je reviens vers vous dans la journée.' : 'Merci, je regarde ça avec l\'équipe image.']); return; }
+  if (/budget|montant|prix|co[uû]t/i.test(q)) return agBud();
+  if (/storyboard|plan/i.test(q)) return agStory();
+  if (/o[uù] en|avance|planning|date|tournage|livr/i.test(q)) { agPush(['enc', `Étape en cours : ${cur().t.toLowerCase()}. Tournage les 21 et 22 janvier, livraison le 4 mars.`, [['Ouvrir mon espace', 'agOpen']]]); return; }
+  agPush(['enc', "Bien reçu. Je le transmets à Léa et je vous réponds ici dès qu'elle a validé."]); }
 
 /* ================= Encore, l'agent ================= */
 const SUG = {
