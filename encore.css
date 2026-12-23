@@ -1260,3 +1260,13 @@ table.bt td:first-child{white-space:normal}
 table.bt.det td:first-child{width:auto}
 .sbi{position:relative}.sbi .okb{position:absolute !important;top:10px;left:10px;z-index:2}
 td.go{font-size:12.5px !important;font-weight:600;color:var(--red) !important;white-space:nowrap}
+/* Étape 2 : budget visible à côté de l'alerte et du storyboard */
+.pkg{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.4fr);gap:16px;align-items:start}
+.pkg .card{margin:0 !important}
+.pks .sb{grid-template-columns:repeat(3,1fr) !important}
+@media (max-width:1100px){.pkg{grid-template-columns:1fr}}
+/* Galerie clients : pas de case vide quand il y a moins de 3 films */
+.gimgs.n1{grid-template-columns:1fr !important;grid-template-rows:1fr !important}
+.gimgs.n1>span{grid-row:auto !important;grid-column:auto !important}
+.gimgs.n2{grid-template-columns:1.4fr 1fr !important;grid-template-rows:1fr !important}
+.gimgs.n2>span{grid-row:auto !important;grid-column:auto !important}
