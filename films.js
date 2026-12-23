@@ -140,8 +140,10 @@ const T = s => { const m = (DATA[S.film] || {}).MAP || []; if (!m.length || type
 /* Changer de projet */
 const AUD = {};
 function loadFilm(id) {
-  if (!DATA[id]) return;
   if (S && S.film === id) return;
+  if (!DATA[id]) { const f = FILMS.find(x => x.id === id); if (!f) return; if (audio) audio.pause();
+    if (!ST[id]) { ST[id] = fresh(); ST[id].film = id; const n = f.st === 'done' ? 13 : (f.n || 0); STAGES.slice(0, n).forEach(st => ST[id].done.add(st.id)); ST[id].journal = []; }
+    S = ST[id]; audio = null; agLog = null; return; }
   if (audio) audio.pause();
   VARS.forEach(k => { const v = DATA[id][k]; eval(`${k} = v`); });
   MAT = BUD.find(c => c.id === 'materiel');

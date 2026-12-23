@@ -1250,3 +1250,13 @@ body.da-m .crm .studio{padding:24px 32px 16px !important;gap:0 !important}
 .tick{margin-top:14px !important;padding-top:12px !important}
 /* Colonnes chiffrées : en-tête aligné sur les valeurs, partout */
 th.n,.th .n,td.n{text-align:right !important}
+
+/* Projet livré : étapes validées en rouge */
+.pdone .si.done .sd,body.da-m .pdone .si.done .sd{background:var(--red) !important;border-color:var(--red) !important;color:#fff}
+.pdone .prog .bar i{background:var(--red)}
+/* Tableaux : le libellé prend la place, les chiffres restent sur une ligne */
+table.bt td.n,table.bt th.n,table.db td.n,table.db th.n{white-space:nowrap;width:1%;padding-left:28px}
+table.bt td:first-child{white-space:normal}
+table.bt.det td:first-child{width:auto}
+.sbi{position:relative}.sbi .okb{position:absolute !important;top:10px;left:10px;z-index:2}
+td.go{font-size:12.5px !important;font-weight:600;color:var(--red) !important;white-space:nowrap}
