@@ -1333,3 +1333,11 @@ td.go{font-size:12.5px !important;font-weight:600;color:var(--red) !important;wh
 .ftab .frow:hover{background:#fff}
 @media (max-width:1200px){.ftab .frow{grid-template-columns:1fr 1fr !important;gap:14px 0 !important;padding:16px 0 !important}.ftab .frow>span+span{border-left:0}.ftab .frow>span{padding:0 20px}}
 @media (max-width:640px){.ftab .frow{grid-template-columns:1fr !important}}
+/* Nouvelles tâches : mêmes colonnes que la file, boutons alignés à droite */
+.xrow>span.row{grid-column:4/-1;justify-content:flex-end !important}.xrow>span:last-child:empty{display:none}
+.xrow .qp .nw{min-width:64px;text-align:center}
+.qlist.xt{margin-bottom:28px}
+.qw b{line-height:1.35}
+@media (max-width:760px){#finance .fchart>div:first-child{flex-wrap:wrap;gap:10px}#finance .fchart>div:first-child>div{min-width:0;flex:1 1 100%}#finance .fchart .fh{white-space:normal}.fhealth{max-width:100%}}
+@media (max-width:1100px){.fhero{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width:1100px){.fcols{grid-template-columns:minmax(0,1fr) !important}.fexp{grid-template-columns:minmax(0,1fr) auto !important}.fexp>span:nth-child(3){display:none}}

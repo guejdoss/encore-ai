@@ -93,7 +93,7 @@ A.LANGS = {
     ],
     CALLDUR: 61.98,
     CHAPS: [[0.0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [10.8, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [19.4, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [30.6, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [43.9, 'Le budget', 'Environ 300 000 $ de production, soit 258 000 €'], [55.0, 'La suite', 'Storyboard attendu dès demain']],
-    FACTS: [['sortie', 'Lancement le 1er septembre', 19.3], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 19.3], ['objet', 'Idée : « Healthcare that remembers »', 30.2], ['support', 'De vrais soignants, pas de comédiens', 43.4], ['budget', 'Budget : environ 300 000 $', 49.7]],
+    FACTS: [['sortie', 'Lancement le 1er septembre', 19.3], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 19.3], ['objet', 'Idée : « Healthcare that remembers »', 30.2], ['support', 'De vrais soignants, pas de comédiens', 43.4], ['budget', 'Budget : environ 300 000 $, soit 258 000 €', 49.7]],
     NOTES: [[30.2, 'Pas de démo produit : des moments vrais.'], [49.7, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $ (environ 47 300 € et 258 000 €).']],
     BUILD: [[19.3, [], []], [30.2, [1, 2, 5, 7], []], [37.0, [3, 8], ['casting']], [43.4, [12], ['lieux']], [49.7, [4, 6], ['equipe', 'materiel', 'regie']], [54.4, [9, 10], ['post', 'decl', 'real']], [58.4, [11], []]],
   },
@@ -114,7 +114,7 @@ A.LANGS = {
     ],
     CALLDUR: 60.49,
     CHAPS: [[0.0, 'Présentations', 'Léa présente l’équipe et annonce l’enregistrement'], [11.2, 'Le lancement', 'La cliente donne la date de lancement, le 1er septembre, et le format : un film de 2 minutes'], [19.8, "L'idée", 'Healthcare that remembers : les patients en attente, l’agent qui répond'], [29.5, 'Le casting', 'De vrais soignants, et toute l’équipe à la fin'], [42.9, 'Le budget', 'Environ 300 000 $ de production, soit 258 000 €'], [53.3, 'La suite', 'Storyboard attendu dès demain']],
-    FACTS: [['sortie', 'Lancement le 1er septembre', 19.6], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 19.6], ['objet', 'Idée : « Healthcare that remembers »', 29.1], ['support', 'De vrais soignants, pas de comédiens', 42.5], ['budget', 'Budget : environ 300 000 $', 48.2]],
+    FACTS: [['sortie', 'Lancement le 1er septembre', 19.6], ['duree', 'Un film manifeste de 2 minutes, et ses déclinaisons', 19.6], ['objet', 'Idée : « Healthcare that remembers »', 29.1], ['support', 'De vrais soignants, pas de comédiens', 42.5], ['budget', 'Budget : environ 300 000 $, soit 258 000 €', 48.2]],
     NOTES: [[29.1, 'Pas de démo produit : des moments vrais.'], [48.2, 'Ajouter notre marge de 55 000 $ en plus des 300 000 $ (environ 47 300 € et 258 000 €).']],
     BUILD: [[19.6, [], []], [29.1, [1, 2, 5, 7], []], [36.7, [3, 8], ['casting']], [42.5, [12], ['lieux']], [48.2, [4, 6], ['equipe', 'materiel', 'regie']], [52.8, [9, 10], ['post', 'decl', 'real']], [57.4, [11], []]],
   }

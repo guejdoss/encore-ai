@@ -218,7 +218,7 @@ function studioBand() {
   const run = FILMS.filter(f => stOf(f) !== 'done');
   const eu = run.filter(f => f.c !== 'assort').reduce((a, f) => a + fb(f), 0), us = run.filter(f => f.c === 'assort').reduce((a, f) => a + fb(f), 0);
   const live = FILMS.filter(f => stOf(f) === 'live');
-  const tiles = [[Math.round(eu / 1000), ' k€', 'Budgets en production', `Plus ${num(us / 1000)} k$ pour Assort`, "go('#/compta')", '#2f8a57', `<span class="mv"><span class="mvb"><i style="width:30%;background:var(--red)"></i></span><small>30 % dépensé</small></span>`, 'Ouvrir la comptabilité'], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'Tournages ce mois-ci', 'Nuit blanche demain, Le Miroir le 21 janvier', "document.querySelector('.upc')&&document.querySelector('.upc').scrollIntoView({behavior:'smooth',block:'center'})", '#3f63b0', `<span class="mv"><span class="chipd">Demain</span><span class="chipd">21 janv.</span></span>`, 'Voir les dates'], [live.length, '', 'Projets attendent votre feu vert', live.map(f => f.t).join(' et '), "go('#/valider')", '#a3121e', `<span class="mv">${live.map(f => `<span class="mth" style="background-image:url(${COVER(f, 200)})"></span>`).join('')}</span>`, 'Ouvrir À valider']];
+  const tiles = [[Math.round((eu + us * FX) / 1000), ' k€', 'Budgets en production', `${run.length} films, Assort converti en euros`, "go('#/compta')", '#2f8a57', `<span class="mv"><span class="mvb"><i style="width:30%;background:var(--red)"></i></span><small>30 % dépensé</small></span>`, 'Ouvrir la comptabilité'], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'Tournages ce mois-ci', 'Nuit blanche demain, Le Miroir le 21 janvier', "document.querySelector('.upc')&&document.querySelector('.upc').scrollIntoView({behavior:'smooth',block:'center'})", '#3f63b0', `<span class="mv"><span class="chipd">Demain</span><span class="chipd">21 janv.</span></span>`, 'Voir les dates'], [live.length, '', 'Projets attendent votre feu vert', live.map(f => f.t).join(' et '), "go('#/valider')", '#a3121e', `<span class="mv">${live.map(f => `<span class="mth" style="background-image:url(${COVER(f, 200)})"></span>`).join('')}</span>`, 'Ouvrir À valider']];
   return `<div class="studio"><div class="stiles">${tiles.map(t => `<button class="stl" onclick="${t[4]}" style="--tc:${t[5]}"><b><span class="cnt" data-to="${t[0]}">${num(t[0])}</span>${t[1]}</b><span class="stx2"><strong>${t[2]}</strong><small>${t[3]}</small>${t[6]}<em>${t[7]} →</em></span></button>`).join('')}</div>
     <button class="tick" onclick="go(TICKS[tickI][1])"><span class="tdot"></span><span class="tlab">En direct</span><span id="tickTx">${TICKS[0][0]}</span><span class="tgo">Voir →</span></button></div>`;
 }
@@ -841,7 +841,7 @@ const WHO = {appel: 'Léa, avec la cliente', paquet: 'Léa', accord: 'Hugo et L�
 let XT = []; try { XT = JSON.parse(sessionStorage.getItem('enc-xt') || '[]'); } catch (e) {}
 function addTask(t) {
   t.id = Date.now(); t.at = now(); XT.unshift(t); try { sessionStorage.setItem('enc-xt', JSON.stringify(XT)); } catch (e) {}
-  log('Encore', `Tâche attribuée à ${t.who[0]} : ${t.what}`, 'À valider'); navBadge();
+  log('Encore', `Tâche attribuée à ${t.who[0]} : ${t.what}`, 'À valider'); navBadge(); if (view === 'queue' || location.hash.startsWith('#/valider')) buildQueue();
   toast(`${t.toast} Tâche attribuée à @${t.who[0]}, visible dans À valider.`);
 }
 function doneTask(id) { XT = XT.filter(t => t.id !== id); try { sessionStorage.setItem('enc-xt', JSON.stringify(XT)); } catch (e) {} navBadge(); buildQueue(); toast('Tâche terminée.'); }
