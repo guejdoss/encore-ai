@@ -199,7 +199,7 @@ function buildCRM(ck) {
   const live = FILMS.filter(f => stOf(f) === 'live');
   const first = !el.dataset.done; el.dataset.done = 1;
   el.innerHTML = `<div class="page crm">
-    <div class="ph1"><div><h1>Clients et projets</h1><p class="mute">${Object.keys(CLIENTS).length} clients, ${FILMS.length} projets, dont ${FILMS.filter(f => stOf(f) !== 'done').length} en cours.</p></div><button class="btn" onclick="newClient()">+ Nouveau client</button></div>
+    <div class="ph1 hk"><div><h1>Clients et projets</h1><button class="btn mt2" onclick="newClient()">+ Nouveau client</button></div>${heroKpis()}</div>
     ${studioBand()}
     ${live.length ? `<div class="kick mt">À vous de jouer</div><div class="hero2 ${first ? 'anim' : ''}">${live.map((f, i) => `<a class="hcard" style="--i:${i}" href="#/${f.id}/appel"><span class="hbg" style="background-image:url(${COVER(f, 1400)})"></span><span class="hshade"></span><span class="htop"><span class="dot live"></span>${CLIENTS[f.c].n}</span><span class="hbody"><b class="serif">${f.t}</b><span>${f.k}. ${f.step}.</span><span class="hgo">Ouvrir l'appel <i>→</i></span></span></a>`).join('')}</div>` : ''}
     ${upcoming()}
@@ -216,7 +216,7 @@ const dueKey = d => { const m = MOIS.findIndex(x => d.includes(x)); const j = pa
 function studioBand() {
   const run = FILMS.filter(f => stOf(f) !== 'done');
   const eu = run.filter(f => f.c !== 'assort').reduce((a, f) => a + fb(f), 0), us = run.filter(f => f.c === 'assort').reduce((a, f) => a + fb(f), 0);
-  const tiles = [[run.length, '', 'projets en production'], [Math.round(eu / 1000), ' k€', `en production${us ? `, plus ${num(us / 1000)} k$` : ''}`], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'tournages ce mois-ci'], [FILMS.filter(f => stOf(f) === 'live').length, '', 'projets attendent votre feu vert']];
+  const tiles = [[Math.round(eu / 1000), ' k€', `en production${us ? `, plus ${num(us / 1000)} k$` : ''}`], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'tournages ce mois-ci'], [FILMS.filter(f => stOf(f) === 'live').length, '', 'projets attendent votre feu vert']];
   return `<div class="studio"><div class="stiles">${tiles.map(t => `<div><b><span class="cnt" data-to="${t[0]}">${num(t[0])}</span>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>
     <div class="tick"><span class="tdot"></span><span class="tlab">En direct</span><span id="tickTx">${TICKS[0]}</span></div></div>`;
 }
@@ -224,6 +224,15 @@ const TICKS = ['Encore a rattaché un ticket de taxi à la ligne « Régie » de
 let tickI = 0, tickT = null;
 function tickStart() { clearInterval(tickT); tickT = setInterval(() => { const t = $('#tickTx'); if (!t) return clearInterval(tickT); t.classList.remove('in'); void t.offsetWidth; tickI = (tickI + 1) % TICKS.length; t.textContent = TICKS[tickI]; t.classList.add('in'); }, 3600); }
 function countUp(root) { root.querySelectorAll('.cnt').forEach(e => { const to = +e.dataset.to, t0 = performance.now(), d = 1100; const step = t => { const p = Math.min(1, (t - t0) / d), v = to * (1 - Math.pow(1 - p, 3)); e.textContent = num(v); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
+function heroKpis() {
+  const cl = Object.entries(CLIENTS), run = FILMS.filter(f => stOf(f) !== 'done').length, done = FILMS.length - run, live = FILMS.filter(f => stOf(f) === 'live').length;
+  const R = 26, C = 2 * Math.PI * R, pct = run / FILMS.length;
+  return `<div class="hkpi">
+    <a class="hk1" href="#/" onclick="event.preventDefault();document.querySelector('.gal')&&document.querySelector('.gal').scrollIntoView({behavior:'smooth'})"><span class="hkn">${cl.length}</span><span class="hkl">clients</span><span class="hkav">${cl.map(([k, c]) => `<i style="background:${c.col}" title="${c.n}">${c.n.split(' ').map(w => w[0]).join('').slice(0, 2)}</i>`).join('')}</span></a>
+    <div class="hk1"><span class="hkn">${FILMS.length}</span><span class="hkl">projets</span><span class="hkbar">${[...FILMS].sort((a, b) => "rld".indexOf(stOf(a) === "done" ? "d" : stOf(a) === "live" ? "l" : "r") - "rld".indexOf(stOf(b) === "done" ? "d" : stOf(b) === "live" ? "l" : "r")).map(f => `<i class="${stOf(f) === "done" ? "d" : stOf(f) === "live" ? "l" : "r"}" title="${f.t}"></i>`).join("")}</span><span class="hkleg"><b class="r"></b>${run - live} en préparation <b class="l"></b>${live} en tournage <b class="d"></b>${done} livrés</span></div>
+    <a class="hk1 hk3" href="#/valider"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="${R}" fill="none" stroke="rgba(31,27,23,.1)" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C * pct} ${C}" transform="rotate(-90 32 32)"/></svg><span><span class="hkn">${run}</span><span class="hkl">en cours, sur ${FILMS.length}</span><span class="hkgo">Voir ce qui attend →</span></span></a>
+  </div>`;
+}
 function upcoming() {
   const list = FILMS.filter(f => stOf(f) === 'run').sort((a, b) => dueKey(a.due) - dueKey(b.due)).slice(0, 8);
   return `<div class="row sp mt"><div class="kick">Ce qui arrive</div><span class="sm mute">Livraisons à venir</span></div><div class="upc">${list.map((f, i) => { const n = filmDone(f); return `<a style="--i:${i}" href="#/${f.id}"><span class="ud"><b>${parseInt(f.due, 10) || ''}</b><small>${(f.due.split(' ')[1] || f.due).slice(0, 4)}.</small></span><span class="ui"><b>${f.t}</b><small><i class="cdot sm" style="background:${CLIENTS[f.c].col}"></i>${CLIENTS[f.c].n}</small><small class="mute">${f.step}</small><span class="bar"><i style="width:${n / 13 * 100}%"></i></span></span></a>`; }).join('')}</div>`;

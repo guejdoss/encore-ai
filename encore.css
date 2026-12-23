@@ -816,3 +816,30 @@ body .btn.ok:hover,body.da-m .btn.ok:hover{background:#246d45;color:#fff}
 }
 .wm{font-family:var(--sans,'Helvetica Neue',Helvetica,Arial,sans-serif);font-weight:700;letter-spacing:-.045em;font-size:.86em}
 .wm span{color:var(--red2,var(--red))}
+
+/* Chiffres clés à droite du titre */
+.ph1.hk{align-items:center}
+.hkpi{display:grid;grid-template-columns:repeat(3,minmax(180px,250px));gap:14px}
+.hk1{display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:var(--paper);border-radius:14px;box-shadow:0 1px 2px rgba(31,27,23,.04),0 12px 30px -20px rgba(31,27,23,.22);color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
+a.hk1:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(31,27,23,.05),0 18px 36px -20px rgba(31,27,23,.3)}
+.hkn{font:400 46px/0.9 'EB Garamond',Garamond,serif;letter-spacing:-.02em}
+.hkl{font-size:13px;color:var(--mute)}
+.hkav{display:flex;margin-top:8px}
+.hkav i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 10.5px/1 var(--sans,inherit);font-style:normal;border:2px solid var(--paper);margin-left:-7px}
+.hkav i:first-child{margin-left:0}
+.hkbar{display:flex;gap:3px;margin-top:10px}
+.hkbar i{flex:1;height:10px;border-radius:3px}
+.hkbar i.r,.hkleg b.r{background:var(--red)}
+.hkbar i.l,.hkleg b.l{background:#2f8a57}
+.hkbar i.d,.hkleg b.d{background:rgba(31,27,23,.16)}
+.hkleg{font-size:11.5px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.hkleg b{width:8px;height:8px;border-radius:2px;display:inline-block;margin-left:4px}
+.hkleg b:first-child{margin-left:0}
+.hk3{flex-direction:row;align-items:center;gap:16px}
+.hk3>span{display:flex;flex-direction:column;gap:6px}
+.hkgo{font-size:12.5px;color:var(--red);font-weight:600}
+@media (max-width:1200px){.ph1.hk{flex-direction:column;align-items:stretch}.hkpi{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:700px){.hkpi{grid-template-columns:1fr 1fr}.hk3{grid-column:1/-1}.hkn{font-size:38px}}
+.stiles{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.stiles{grid-template-columns:1fr 1fr 1fr}.stiles div:nth-child(3){border-left:1px solid var(--line);padding-left:16px}}
+@media (max-width:560px){.stiles{grid-template-columns:1fr}.stiles div{border-left:0 !important;padding-left:0 !important}}
