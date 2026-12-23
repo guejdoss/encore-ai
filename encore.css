@@ -881,3 +881,21 @@ a.hk1:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(31,27,23,.05),0
 .fexp b{display:block;font-weight:500}.fexp small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
 @media (max-width:1200px){.fkpi{grid-template-columns:1fr 1fr}.fcols{grid-template-columns:1fr}.fhead{display:none}.frow{grid-template-columns:1fr 1fr;gap:12px 18px;padding:16px 20px}}
 @media (max-width:640px){.fkpi{grid-template-columns:1fr}.frow{grid-template-columns:1fr}.fexp{grid-template-columns:1fr auto;gap:6px 12px}.fexp>span:first-child{grid-column:1/-1}}
+/* Listes compta : colonnes fixes, tout aligné */
+.fexp{grid-template-columns:104px minmax(0,1fr) 92px 150px;column-gap:20px;min-height:78px}
+.finv .fexp{grid-template-columns:104px minmax(0,1fr) 92px 196px}
+.fexp>span:first-child{white-space:nowrap}
+.fexp .n{white-space:nowrap}
+.fst{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.fst .qk,.fst .chip{white-space:nowrap}
+.fst .btn{padding:6px 14px;font-size:12.5px}
+@media (max-width:1700px){.fcols{grid-template-columns:1fr}}
+@media (max-width:640px){.fexp,.finv .fexp{grid-template-columns:minmax(0,1fr) auto}.fexp>span:first-child{display:block;grid-column:1/-1}.fst{grid-column:1/-1;align-items:flex-start;flex-direction:row}}
+
+.fkpi.mini>div{padding:14px 16px;box-shadow:none;border:1px solid var(--line)}
+.fkpi.mini b{font-size:24px}
+.ftl .th td{font:500 11px/1 var(--sans,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ftl td.fbar{width:120px}
+.ftl td.fbar>span{display:block}
+.frow{cursor:pointer}
+.ftl td.fbar{display:table-cell;vertical-align:middle}.ftl td.fbar>span{height:6px;border-radius:6px;background:rgba(31,27,23,.08);overflow:hidden}
