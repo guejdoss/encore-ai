@@ -9,14 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="encore.css?v=32">
+<link rel="stylesheet" href="encore.css?v=33">
 </head>
 <body>
 <div id="intro"><div class="logo ilogo">encore<span>.ai</span></div><div class="mid">La production de vos films, du premier appel à la clôture</div></div>
 
 <header>
   <a href="#/" class="logo" aria-label="encore.ai, clients et projets">encore<span>.ai</span></a>
-  <nav class="top"><a href="#/" data-n="g">Clients et projets</a><a href="#/valider" data-n="v">À valider</a><a href="#/outils" data-n="o">Outils connectés</a></nav>
+  <nav class="top"><a href="#/" data-n="g">Clients et projets</a><a href="#/valider" data-n="v">À valider</a><a href="#/compta" data-n="f">Comptabilité</a><a href="#/outils" data-n="o">Outils connectés</a></nav>
 </header>
 
 <section class="view" id="crm"></section>
@@ -24,13 +24,14 @@
 <section class="view" id="tools"></section>
 <section class="view" id="cspace"></section>
 <section class="view" id="queue"></section>
+<section class="view" id="finance"></section>
 
 <button id="eBtn" onclick="toggleChat()" aria-label="Parler à Encore, votre agent IA"><span class="ic">E</span><span class="tx"><b>Encore</b><small>Assistant de production. Il prépare, vous validez.</small></span><span class="d" id="eDot"></span></button>
 <div id="chat"><div class="h"><b>Encore</b><small>Votre agent de production. Ses notes restent privées.</small><button class="x" onclick="toggleChat()" aria-label="Fermer">✕</button></div><div id="msgs"></div><div id="sugg"></div><form onsubmit="ask(event)"><input id="q" placeholder="Demander à Encore" autocomplete="off"><button aria-label="Envoyer">↑</button></form></div>
 
 <div id="modal" onclick="if(event.target===this)closeModal()"><div class="box"><button class="x" onclick="closeModal()" aria-label="Fermer">✕</button><div class="mc"></div></div></div>
 
-<script src="encore.js?v=32"></script>
-<script src="films.js?v=32"></script>
+<script src="encore.js?v=33"></script>
+<script src="films.js?v=33"></script>
 </body>
 </html>

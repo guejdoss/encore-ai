@@ -156,12 +156,12 @@ const budTot = () => Math.round(budHT() + MARGIN(budHT()));
 
 /* ================= Navigation ================= */
 let view = '', open = '';
-const FULL = {outils: 'tools', valider: 'queue', vue: 'cspace'};
+const FULL = {outils: 'tools', valider: 'queue', vue: 'cspace', compta: 'finance'};
 function route() {
   const p = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   const RED = {client: 'espace', agent: 'slack', journal: 'historique'};
   if (RED[p[0]]) { location.replace('#/' + (DEMO.includes(S.film) ? S.film : 'assort') + '/' + RED[p[0]]); return; }
-  const NAV = {outils: 'o', valider: 'v'};
+  const NAV = {outils: 'o', valider: 'v', compta: 'f'};
   $$('nav.top a').forEach(a => a.classList.toggle('on', a.dataset.n === (NAV[p[0]] || 'g')));
   Object.entries(FULL).forEach(([k, id]) => $('#' + id).classList.toggle('on', p[0] === k));
   if (window.speechSynthesis) speechSynthesis.cancel();
@@ -173,7 +173,7 @@ function route() {
   $('#proj').classList.toggle('on', !!film);
   open = '';
   document.body.classList.toggle('cmode', p[0] === 'vue');
-  if (p[0] === 'outils') buildTools(); else if (p[0] === 'valider') buildQueue(); else if (p[0] === 'vue') { const of = FILMS.find(f => f.id === p[1]); window.cOther = of && !DEMO.includes(of.id) ? of.id : ''; if (window.cOther) { loadFilm(DEMO.find(d => FILMS.find(f => f.id === d).c === of.c) || 'miroir'); buildClientOther(of); } else { loadFilm(DEMO.includes(p[1]) ? p[1] : 'assort'); buildClient(); } }
+  if (p[0] === 'outils') buildTools(); else if (p[0] === 'valider') buildQueue(); else if (p[0] === 'compta') buildFinance(); else if (p[0] === 'vue') { const of = FILMS.find(f => f.id === p[1]); window.cOther = of && !DEMO.includes(of.id) ? of.id : ''; if (window.cOther) { loadFilm(DEMO.find(d => FILMS.find(f => f.id === d).c === of.c) || 'miroir'); buildClientOther(of); } else { loadFilm(DEMO.includes(p[1]) ? p[1] : 'assort'); buildClient(); } }
   else if (film) { loadFilm(film.id); view = 'film'; buildProject(p[1]); }
   else { view = ''; buildCRM(p[0] === 'c' ? p[1] : ''); }
   if (!film) view = '';
@@ -216,13 +216,19 @@ const dueKey = d => { const m = MOIS.findIndex(x => d.includes(x)); const j = pa
 function studioBand() {
   const run = FILMS.filter(f => stOf(f) !== 'done');
   const eu = run.filter(f => f.c !== 'assort').reduce((a, f) => a + fb(f), 0), us = run.filter(f => f.c === 'assort').reduce((a, f) => a + fb(f), 0);
-  const tiles = [[Math.round(eu / 1000), ' k€', `en production${us ? `, plus ${num(us / 1000)} k$` : ''}`], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'tournages ce mois-ci'], [FILMS.filter(f => stOf(f) === 'live').length, '', 'projets attendent votre feu vert']];
-  return `<div class="studio"><div class="stiles">${tiles.map(t => `<div><b><span class="cnt" data-to="${t[0]}">${num(t[0])}</span>${t[1]}</b><span>${t[2]}</span></div>`).join('')}</div>
-    <div class="tick"><span class="tdot"></span><span class="tlab">En direct</span><span id="tickTx">${TICKS[0]}</span></div></div>`;
+  const tiles = [[Math.round(eu / 1000), ' k€', 'Budgets en production', `${run.length} films en cours${us ? `, plus ${num(us / 1000)} k$ pour Assort` : ''}. Voir le détail et la compta`, "go('#/compta')"], [FILMS.filter(f => /ournage/.test(f.step)).length + 1, '', 'Tournages ce mois-ci', 'Voir les dates à venir', "document.querySelector('.upc')&&document.querySelector('.upc').scrollIntoView({behavior:'smooth',block:'center'})"], [FILMS.filter(f => stOf(f) === 'live').length, '', 'Projets attendent votre feu vert', 'Ouvrir la liste À valider', "go('#/valider')"]];
+  return `<div class="studio"><div class="stiles">${tiles.map(t => `<button class="stl" onclick="${t[4]}"><b><span class="cnt" data-to="${t[0]}">${num(t[0])}</span>${t[1]}</b><span class="stx2"><strong>${t[2]}</strong><small>${t[3]} →</small></span></button>`).join('')}</div>
+    <button class="tick" onclick="go(TICKS[tickI][1])"><span class="tdot"></span><span class="tlab">En direct</span><span id="tickTx">${TICKS[0][0]}</span><span class="tgo">Voir →</span></button></div>`;
 }
-const TICKS = ['Encore a rattaché un ticket de taxi à la ligne « Régie » de Nuit blanche.', 'Le loueur de Ligne 9 a répondu : devis 6 % moins cher que prévu.', 'Sarah Lévy a validé le storyboard du Salon.', 'La V2 d’Origines est prête pour la revue de Julien Coste.', 'Météo de demain pour Nuit blanche : ciel dégagé, lever du soleil à 8 h 32.', 'Encore a préparé les feuilles de service du tournage de Nuit blanche.'];
+const TICKS = [['Encore a rattaché un ticket de taxi à la ligne « Régie » de Nuit blanche.', '#/miroir/tickets'], ['Le loueur de Ligne 9 a répondu : devis 6 % moins cher que prévu.', '#/miroir/loueurs'], ['Sarah Lévy a validé le storyboard du Salon.', '#/salon'], ['La V2 d’Origines est prête pour la revue de Julien Coste.', '#/miroir/retours'], ['Météo de demain pour Nuit blanche : ciel dégagé, lever du soleil à 8 h 32.', '#/miroir/plateau'], ['Encore a préparé les feuilles de service du tournage de Nuit blanche.', '#/miroir/plateau']];
+function budModal() {
+  const run = FILMS.filter(f => stOf(f) !== 'done');
+  modal(`<div class="kick">Budgets en production</div><h3 class="serif">${run.length} films en cours</h3><p class="mute sm">Montants hors taxes, marge incluse. Les dépenses arrivent de Qonto et sont rangées par Encore dans la ligne de budget de chaque film.</p>
+  <table class="bt mt2">${run.map(f => `<tr onclick="closeModal();go('#/${f.id}')"><td><b>${f.t}</b><small class="mute" style="display:block">${CLIENTS[f.c].n}</small></td><td class="n">${f.c === 'assort' ? num(fb(f)) + ' $' : eur(fb(f))}</td><td class="go">›</td></tr>`).join('')}</table>
+  <div class="row mt"><button class="btn red" onclick="closeModal();go('#/miroir/compta')">Ouvrir la clôture comptable</button><button class="btn ghost" onclick="closeModal();go('#/compta')">Ouvrir la comptabilité</button></div>`);
+}
 let tickI = 0, tickT = null;
-function tickStart() { clearInterval(tickT); tickT = setInterval(() => { const t = $('#tickTx'); if (!t) return clearInterval(tickT); t.classList.remove('in'); void t.offsetWidth; tickI = (tickI + 1) % TICKS.length; t.textContent = TICKS[tickI]; t.classList.add('in'); }, 3600); }
+function tickStart() { clearInterval(tickT); tickT = setInterval(() => { const t = $('#tickTx'); if (!t) return clearInterval(tickT); t.classList.remove('in'); void t.offsetWidth; tickI = (tickI + 1) % TICKS.length; t.textContent = TICKS[tickI][0]; t.classList.add('in'); }, 7500); }
 function countUp(root) { root.querySelectorAll('.cnt').forEach(e => { const to = +e.dataset.to, t0 = performance.now(), d = 1100; const step = t => { const p = Math.min(1, (t - t0) / d), v = to * (1 - Math.pow(1 - p, 3)); e.textContent = num(v); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }); }
 function heroKpis() {
   const cl = Object.entries(CLIENTS), run = FILMS.filter(f => stOf(f) !== 'done').length, done = FILMS.length - run, live = FILMS.filter(f => stOf(f) === 'live').length;
@@ -731,6 +737,34 @@ function buildJournal() { host('journal').innerHTML = `<div class="page"><h1>His
 
 /* ================= À valider : tout ce qui attend une personne ================= */
 const WHO = {appel: 'Léa, avec la cliente', paquet: 'Léa', accord: 'Hugo et Léa', claire: 'La cliente', plan: 'Léa', chefs: 'Chefs de poste', loueurs: 'Léa', plateau: 'Régie', tickets: 'Équipe', rushes: 'Hugo', retours: 'La cliente', livraison: 'Hugo et Léa', compta: 'Léa'};
+/* Comptabilité, en mode démo : ce que l'outil compta du studio afficherait */
+function finRow(f) {
+  const st = DEMO.includes(f.id) && ST[f.id] ? ST[f.id] : null, n = st ? st.done.size : (f.st === 'done' ? 13 : (f.n || 0));
+  const b = fb(f), eng = Math.round(b * Math.min(1, n / 13 * 1.04) / 10) * 10, fac = Math.round(b * (n >= 12 ? 1 : n >= 4 ? .5 : n >= 1 ? .3 : 0)), mg = Math.round(b * .16);
+  const cur = f.c === 'assort' ? '$' : '€', m = v => cur === '$' ? num(v) + ' $' : eur(v);
+  const stat = f.st === 'done' ? ['Clôturé', 'k-valid'] : fac > eng ? ['En avance de trésorerie', 'k-valid'] : eng - fac > b * .25 ? ['Facture à émettre', 'k-dec'] : ['À jour', 'k-action'];
+  return {f, n, b, eng, fac, mg, m, stat, cur};
+}
+function buildFinance() {
+  const rows = FILMS.map(finRow), eu = rows.filter(r => r.cur === '€'), sum = (a, k) => a.reduce((x, r) => x + r[k], 0);
+  const run = eu.filter(r => r.f.st !== 'done');
+  const kp = [['Budgets signés', eur(sum(run, 'b')), `${run.length} films en cours, hors Assort`], ['Dépenses engagées', eur(sum(run, 'eng')), `${Math.round(sum(run, 'eng') / sum(run, 'b') * 100)} % des budgets`], ['Facturé aux clients', eur(sum(run, 'fac')), `Reste ${eur(sum(run, 'b') - sum(run, 'fac'))} à facturer`], ['Marge prévue', eur(sum(run, 'mg')), '16 % en moyenne']];
+  const EXP = [['Aujourd’hui 08:12', 'Taxi G7, retour de plateau', 'Nuit blanche', 'Régie', 38.4], ['Hier 19:40', 'Location caméra Alexa Mini, 2 jours', 'Le Vitrail', 'Matériel', 2680], ['Hier 13:05', 'Repas équipe, 14 couverts', 'Nuit blanche', 'Régie', 312], ['Lun. 10:22', 'Pellicule Kodak 16 mm, 12 bobines', 'Le Miroir', 'Pellicule', 1940], ['Lun. 09:10', 'Accessoiriste, acompte', 'Le Salon', 'Décors', 900]];
+  const INV = [['FH-2026-118', 'Brasserie Coste', 'Origines, solde', 32000, 'Payée', 'k-valid'], ['FH-2026-121', 'Atelier Sorel', 'Nuit blanche, acompte 2', 46500, 'En attente', 'k-action'], ['FH-2026-109', 'Agence Tandem', 'Ligne 9, acompte 1', 23400, 'En retard de 12 jours', 'k-dec'], ['FH-2026-124', 'Maison Valcourt', 'Le Miroir, acompte 1', 66378, 'À émettre après accord', 'k-action']];
+  $('#finance').innerHTML = `<div class="page"><div class="ph1"><div><h1>Comptabilité</h1><p class="mute">Le budget de chaque film, ce qui est dépensé et ce qui est facturé, au même endroit. Encore range chaque dépense dans la bonne ligne et prépare les factures. Vos chiffres partent ensuite dans l'outil de votre expert-comptable.</p></div><div class="row"><span class="demo-chip">Mode démo, relié à Qonto et Pennylane</span><button class="btn" onclick="finCsv()">Exporter pour l'expert-comptable</button></div></div>
+  <div class="fkpi">${kp.map(k => `<div><span class="hkl">${k[0]}</span><b>${k[1]}</b><small>${k[2]}</small></div>`).join('')}</div>
+  <h3 class="h3 mt">Budgets par film</h3>
+  <div class="qlist ftab"><div class="fhead"><span>Film</span><span>Budget</span><span>Engagé</span><span>Facturé</span><span>Marge prévue</span><span>Statut</span></div>
+  ${rows.map(r => `<a class="frow" href="${DEMO.includes(r.f.id) ? `#/${r.f.id}/compta` : `#/${r.f.id}`}"><span class="qp"><span class="thumb" style="background-image:url(${COVER(r.f, 300)})"></span><span><b>${r.f.t}</b><small>${CLIENTS[r.f.c].n}</small></span></span><span class="n">${r.m(r.b)}</span><span class="fbar"><span><i style="width:${Math.min(100, r.eng / r.b * 100)}%"></i></span><small>${r.m(r.eng)}</small></span><span class="fbar g"><span><i style="width:${r.fac / r.b * 100}%"></i></span><small>${r.m(r.fac)}</small></span><span class="n">${r.m(r.mg)}</span><span><span class="qk ${r.stat[1]}">${r.stat[0]}</span></span></a>`).join('')}</div>
+  <div class="fcols mt"><div><h3 class="h3">Dernières dépenses, rangées par Encore</h3><div class="qlist">${EXP.map(e => `<div class="fexp"><span class="mute sm">${e[0]}</span><span><b>${e[1]}</b><small>${e[2]}, ligne « ${e[3]} »</small></span><span class="n">${eur(e[4])}</span><span class="chip ia">Rangé par Encore</span></div>`).join('')}</div></div>
+  <div><h3 class="h3">Factures clients</h3><div class="qlist">${INV.map(i => `<div class="fexp"><span class="mono sm">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span><span class="n">${eur(i[3])}</span><span class="row" style="gap:8px;justify-content:flex-end"><span class="qk ${i[5]}">${i[4]}</span>${/retard/.test(i[4]) ? `<button class="btn sm" onclick="toast('Encore a préparé une relance polie pour Agence Tandem. Léa la relit avant envoi.')">Relancer</button>` : ''}</span></div>`).join('')}</div></div></div></div>`;
+}
+function finCsv() {
+  const rows = FILMS.map(finRow), csv = ['Film;Client;Devise;Budget;Engagé;Facturé;Marge prévue;Statut', ...rows.map(r => [r.f.t, CLIENTS[r.f.c].n, r.cur === '$' ? 'USD' : 'EUR', r.b, r.eng, r.fac, r.mg, r.stat[0]].join(';'))].join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], {type: 'text/csv'})); a.download = 'encore-comptabilite-demo.csv'; a.click();
+  toast('Export prêt : un fichier CSV que votre expert-comptable ouvre dans son outil.');
+}
+
 /* À valider : qui doit faire quoi, sur tous les projets */
 const ROLES = {prod: ['Production', '#a3121e'], real: ['Réalisation', '#3f63b0'], cli: ['Client', '#b9822c'], chef: ['Chefs de poste', '#2f8a57'], reg: ['Régie', '#7a4fa3'], cpt: ['Comptabilité', '#5d6470']};
 const KIND = {action: 'Une action', valid: 'Une validation', dec: 'Une décision'};
