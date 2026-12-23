@@ -1088,7 +1088,7 @@ async function agAsk() { const q = $('#sq').value.trim(); if (!q) return; $('#sq
 
 /* ================= Encore, l'agent ================= */
 const SUG = {
-  crm: [["Qu'est-ce qui demande mon attention ?", 'Le Miroir, pour Maison Valcourt : le premier appel avec Claire Dumont commence. Nuit blanche tourne demain matin et Origines attend des retours sur la V2.', ['Ouvrir Le Miroir', "go('#/miroir/appel')"]], ['Brancher un nouvel outil', null, null, 'needTool()']],
+  crm: [["Qu'est-ce qui demande mon attention ?", 'Healthcare that remembers, pour Assort Health : le premier appel avec Jordan Lee commence. Seconde peau attend son concept.', ['Ouvrir Assort Health', "go('#/assort/concept/appel')"]], ['Brancher un nouvel outil', null, null, 'needTool()']],
   film: [['Où en est ce film ?', () => `Étape en cours : ${cur().t.toLowerCase()}. ${S.done.size} étapes sur 13 sont faites.`, null], ['Par où commencer ?', "Par l'appel avec la cliente, la première étape à gauche. Chaque étape faite ouvre la suivante.", ['Appel avec la cliente', "go(fp('appel'))"]]],
   appel: [["Lance l'appel", null, null, 'togglePlay()'], ["Qu'est-ce qui reste flou ?", "Deux choses n'ont pas été dites : le lieu de tournage et le nombre de jours. Je les signale en orange à l'étape suivante."]],
   paquet: [['Pourquoi ce montant ?', () => `C'est la somme des ${BUD.reduce((a, c) => a + c.l.length, 0)} lignes et de la marge ${MARGE ? 'de 15 %' : 'de ' + eur(MARGIN(0))}. Chaque ligne cite sa source : grille de salaires, tarif du loueur ou devis du labo.`]],

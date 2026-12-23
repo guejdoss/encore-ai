@@ -1453,3 +1453,4 @@ table.b2 tr[onclick]{cursor:pointer}
 .addent{display:none !important}.addent.on{display:flex !important;margin:0}
 @media (max-width:640px){table.b2 td small{display:none}table.b2 td:nth-child(4){display:none}.vbar{gap:10px}.vbar .btn{flex:1}}
 @media (max-width:900px){.snav.v2 .mchip,.snav.v2 .spbar,.snav.v2 .spn,.snav.v2 .act{display:none}.snav.v2 .si2{flex:none;margin:0}.prec{flex-direction:column;align-items:flex-start}}
+.subt .subg{align-self:center;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:0 6px 0 14px;white-space:nowrap}.subt .subg:first-child{padding-left:0}.subt .subg:empty{display:none}

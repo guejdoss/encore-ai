@@ -6,20 +6,19 @@ const SPACES = [
   {id: 'concept', t: 'Concept', d: "L'appel, les notes et les vocaux deviennent les textes du film."},
   {id: 'storyboard', t: 'Storyboard', d: 'Les plans du film, à retravailler puis à faire valider.'},
   {id: 'budget', t: 'Budget', d: 'Budget client, budget réel et marge, avec ses versions.'},
-  {id: 'production', t: 'Production', d: 'Plan de travail, équipe et loueurs.', real: 1},
-  {id: 'post', t: 'Postproduction', d: 'Rushes, versions du montage, retours et livraison.'}
+  {id: 'production', t: 'Production', d: 'Avant le tournage : plan de travail, équipe, loueurs. Après : rushes, retours et livraison.'}
 ];
 const SUBS = {
   concept: [['textes', 'Les textes du film'], ['entrees', 'Ce qui les nourrit']],
   budget: [['budget', 'Budget'], ['versions', 'Versions'], ['frais', 'Notes de frais'], ['cloture', 'Clôture']],
-  production: [['plan', 'Plan de travail'], ['chefs', 'Équipe'], ['loueurs', 'Loueurs']],
-  post: [['rushes', 'Rushes'], ['retours', 'Versions et retours'], ['livraison', 'Livraison']]
+  production: [['plan', 'Plan de travail'], ['chefs', 'Équipe'], ['loueurs', 'Loueurs'], ['rushes', 'Rushes'], ['retours', 'Versions et retours'], ['livraison', 'Livraison']]
 };
 /* Les anciennes adresses d'étapes mènent au bon espace */
-const OLD = {appel: ['concept', 'appel'], paquet: ['storyboard'], accord: ['storyboard'], claire: ['storyboard'], plan: ['production', 'plan'], chefs: ['production', 'chefs'], loueurs: ['production', 'loueurs'], plateau: ['production', 'plan'], tickets: ['budget', 'frais'], rushes: ['post', 'rushes'], retours: ['post', 'retours'], livraison: ['post', 'livraison'], compta: ['budget', 'cloture']};
+const OLD = {post: ['production', 'rushes'], appel: ['concept', 'appel'], paquet: ['storyboard'], accord: ['storyboard'], claire: ['storyboard'], plan: ['production', 'plan'], chefs: ['production', 'chefs'], loueurs: ['production', 'loueurs'], plateau: ['production', 'plan'], tickets: ['budget', 'frais'], rushes: ['production', 'rushes'], retours: ['production', 'retours'], livraison: ['production', 'livraison'], compta: ['budget', 'cloture']};
 const MODE = f => f.mode || (f.id === 'peau' ? 'gen' : 'real');
-const spacesOf = f => SPACES.filter(s => !s.real || MODE(f) === 'real');
-const MODES = {real: ['Tournage réel', 'Concept, storyboard, budget, production et postproduction.'], gen: ['Projet génératif', "Sans tournage : les images et les plans sont générés par l'IA. Pas d'espace Production."]};
+const spacesOf = f => SPACES;
+const subsOf = k => k === 'production' && MODE(FL()) === 'gen' ? SUBS.production.filter(x => ['retours', 'livraison'].includes(x[0])) : SUBS[k];
+const MODES = {real: ['Tournage réel', 'Concept, storyboard, budget, puis la production du tournage à la livraison.'], gen: ['Projet génératif', "Sans tournage : les images et les plans sont générés par l'IA. La production se limite aux versions et à la livraison."]};
 let SP = '', SUB = '';
 
 /* État V2 du projet ouvert */
@@ -27,7 +26,8 @@ function V() {
   if (!S.v2) {
     const f = FILMS.find(x => x.id === S.film), demo = DEMO.includes(f.id);
     S.v2 = {val: {}, edit: {}, deliv: demo ? ['concept', 'intention', 'deroule', 'vo'] : [], entries: demo ? null : [], shots: null, marge: Math.round((MARGE || .15) * 100), vers: [], q: {}, gen: !demo && !f.n ? 0 : 1};
-    if (!demo && f.n) { S.v2.deliv = ['concept', 'intention', 'deroule']; ['concept', 'storyboard', 'budget'].forEach((k, i) => { if (f.n >= [2, 4, 4][i]) S.v2.val[k] = 4; }); if (f.n >= 7) S.v2.val.production = 4; if (f.st === 'done') S.v2.val.post = 4; }
+    if (!demo && f.n) { S.v2.deliv = ['concept', 'intention', 'deroule']; ['concept', 'storyboard', 'budget'].forEach((k, i) => { if (f.n >= [2, 4, 4][i]) S.v2.val[k] = 4; }); if (f.st === 'done') S.v2.val.production = 4; }
+    if (demo && f.st === 'done') { SPACES.forEach(x => { S.v2.val[x.id] = 4; }); S.v2.deliv = ['concept', 'intention', 'deroule', 'scenario', 'vo', 'prod']; (DQ[f.id] || []).forEach(q => { S.v2.q[q[0]] = q[2][0]; }); S.v2.vers = [['V2', 'Après négociation avec le loueur B', 221260, 'Validée par Claire le 12 févr.']]; }
   }
   return S.v2;
 }
@@ -110,7 +110,7 @@ function vSend(k) {
   setTimeout(() => { v.val[k] = 4; log(FULLN[CLI()] || CLI(), `${spName(k)} validé`, 'Espace client'); if (SP === k) v2Render(); v2Nav(); toast(`${CLI()} a validé : ${spName(k)}.`); navBadge && navBadge(); }, 3500);
 }
 function vReopen(k) { const v = V(); v.val[k] = 0; log('Vous', `${spName(k)} rouvert, la version validée reste archivée`, 'Encore'); toast('Nouvelle version ouverte. La version validée reste archivée.'); v2Render(); v2Nav(); }
-const spName = k => ({concept: 'Concept', storyboard: 'Storyboard', budget: 'Budget', production: 'Production', post: 'Postproduction'})[k] || k;
+const spName = k => ({concept: 'Concept', storyboard: 'Storyboard', budget: 'Budget', production: 'Production', post: 'Production'})[k] || k;
 function vShare(k) {
   const c = CLIENTS[FL().c];
   const ppl = [['Léa Marchand', 'Production', 'Peut modifier'], ['Hugo Berthier', 'Réalisation', 'Peut modifier'], [c.who, c.n, k === 'budget' ? 'Voit le budget client' : 'Peut commenter et valider'], ['Comptabilité', 'Facteur Humain', k === 'budget' ? 'Voit le budget réel' : 'Aucun accès']];
@@ -164,18 +164,18 @@ window.buildProject = function (sid) {
 function v2Render() {
   const b = $('#v2b'); if (!b) return;
   const y = scrollY;
-  b.innerHTML = T(SP ? spHead() + ({concept: spConcept, storyboard: spBoard, budget: spBudget, production: spProd, post: spPost})[SP]() : v2Overview());
+  b.innerHTML = T(SP ? spHead() + ({concept: spConcept, storyboard: spBoard, budget: spBudget, production: spProd})[SP]() : v2Overview());
   if (window._after) { const a = window._after; window._after = null; a(); }
   scrollTo(0, y);
 }
 function spHead() {
-  const s = SPACES.find(x => x.id === SP), subs = SUBS[SP], f = FL();
+  const s = SPACES.find(x => x.id === SP), subs = subsOf(SP), f = FL();
   const sub = curSub();
-  return `<div class="sphead"><div><div class="kick">${MODES[MODE(f)][0]}</div><h2 class="serif">${s.t}</h2><p class="mute">${s.d}</p></div></div>
+  return `<div class="sphead"><div><div class="kick">${MODES[MODE(f)][0]}</div><h2 class="serif">${s.t}</h2><p class="mute">${s.id === 'production' && MODE(f) === 'gen' ? 'Versions du film, retours du client et livraison.' : s.d}</p></div></div>
   ${['concept', 'storyboard', 'budget'].includes(SP) ? valBar(SP) : ''}
-  ${subs ? `<div class="subt">${subs.map(x => `<a class="${x[0] === sub ? 'on' : ''}" href="#/${f.id}/${SP}/${x[0]}">${x[1]}</a>`).join('')}</div>` : ''}`;
+  ${subs ? `<div class="subt">${subs.map((x, i) => `${SP === 'production' && x[0] === (subs.find(y => ['rushes', 'retours'].includes(y[0])) || [])[0] ? `<span class="subg">${MODE(f) === 'gen' ? '' : 'Après le tournage'}</span>` : SP === 'production' && i === 0 && MODE(f) === 'real' ? '<span class="subg">Avant le tournage</span>' : ''}<a class="${x[0] === sub ? 'on' : ''}" href="#/${f.id}/${SP}/${x[0]}">${x[1]}</a>`).join('')}</div>` : ''}`;
 }
-const curSub = () => { const subs = SUBS[SP]; if (!subs) return ''; if (subs.some(x => x[0] === SUB)) return SUB; return SP === 'concept' && SUB ? 'entrees' : subs[0][0]; };
+const curSub = () => { const subs = subsOf(SP); if (!subs) return ''; if (subs.some(x => x[0] === SUB)) return SUB; return SP === 'concept' && SUB ? 'entrees' : subs[0][0]; };
 
 /* Une ancienne étape affichée dans un espace : sans verrou, sans étape suivante */
 function legacy(id) {
@@ -276,8 +276,7 @@ function newVersion() { const v = V(), rows = bBase(), ht = rows.reduce((a, r) =
 function estimate() { const f = FL(); f.b = MODE(f) === 'gen' ? 48000 : 150000; log('Encore', 'Budget estimé à partir du concept et des projets passés', 'Budget'); toast('Budget estimé. Chaque ligne indique sa source.'); v2Render(); v2Nav(); }
 
 /* ---------- Production et postproduction : les modules détaillés ---------- */
-function spProd() { const s = curSub(); return (s !== 'plan' ? '' : `<div class="todo2 card"><b>À faire cette semaine</b>${[['Envoyer le plan de travail à l’équipe', 'Léa', 'production/plan'], ['Confirmer les besoins de la directrice photo', 'Inès', 'production/chefs'], ['Choisir parmi les devis des loueurs', 'Léa', 'production/loueurs']].map(t => `<a href="#/${S.film}/${t[2]}"><i></i><span>${t[0]}</span><small>@${t[1]}</small></a>`).join('')}</div>`) + legacy(s); }
-function spPost() { return legacy(curSub()); }
+function spProd() { const s = curSub(); return (s !== 'plan' || MODE(FL()) === 'gen' ? '' : `<div class="todo2 card"><b>À faire cette semaine</b>${[['Envoyer le plan de travail à l’équipe', 'Léa', 'production/plan'], ['Confirmer les besoins de la directrice photo', 'Inès', 'production/chefs'], ['Choisir parmi les devis des loueurs', 'Léa', 'production/loueurs']].map(t => `<a href="#/${S.film}/${t[2]}"><i></i><span>${t[0]}</span><small>@${t[1]}</small></a>`).join('')}</div>`) + legacy(s); }
 
 /* ---------- Accueil : les projets en cours, en bref ---------- */
 let homeTab = 'projets';
@@ -287,8 +286,8 @@ window.buildCRM = function (ck) {
   const el = $('#crm'), run = FILMS.filter(f => f.st !== 'done'), done = FILMS.filter(f => f.st === 'done');
   const row = f => { const prevS = S; S = ST[f.id] || {film: f.id, done: new Set(), sbTxt: {}, journal: []}; const sp = spacesOf(f), st = sp.map(s => spState(s.id)), nx = sp.find((s, i) => st[i][0] !== 'ok'); const out = `<a class="hrow" href="#/${f.id}${nx ? '/' + nx.id : ''}"><span class="thumb" style="background-image:url(${COVER(f, 300)})"></span><span class="hr1"><b>${f.t}</b><small>${CLIENTS[f.c].n}, ${f.k.toLowerCase()}</small></span><span class="mchip ${MODE(f)}">${MODES[MODE(f)][0]}</span><span class="hsp">${sp.map((s, i) => `<span class="${st[i][0]}" title="${s.t} : ${st[i][1]}"><i></i>${s.t}</span>`).join('')}</span><span class="hnx">${nx ? `<small>Prochain</small>${nx.t}` : 'Tout est validé'}</span><span class="hdue"><small>Livraison</small>${f.due}</span></a>`; S = prevS; return out; };
   el.innerHTML = `<div class="page home2"><div class="ph1"><div><h1>Projets</h1><p class="mute">Ce qui avance, et l'espace où chaque projet en est.</p></div><button class="btn dark" onclick="newProj2()">+ Nouveau projet</button></div>
-  <div class="seg"><button class="${homeTab === 'projets' ? 'on' : ''}" onclick="homeTab='projets';buildCRM()">En cours <b>${run.length}</b></button><button class="${homeTab === 'livres' ? 'on' : ''}" onclick="homeTab='livres';buildCRM()">Livrés <b>${done.length}</b></button><button class="${homeTab === 'clients' ? 'on' : ''}" onclick="homeTab='clients';buildCRM()">Clients <b>${Object.keys(CLIENTS).length}</b></button></div>
-  ${homeTab === 'clients' ? `<div class="hcl">${Object.entries(CLIENTS).map(([k, c]) => `<a href="#/c/${k}"><span class="av" style="background:${c.col}">${c.n.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><b>${c.n}</b><small>${c.who}, ${FILMS.filter(f => f.c === k).length} projets</small></span></a>`).join('')}</div>`
+  <div class="seg"><button class="${homeTab === 'projets' ? 'on' : ''}" onclick="homeTab='projets';buildCRM()">En cours <b>${run.length}</b></button><button class="${homeTab === 'livres' ? 'on' : ''}" onclick="homeTab='livres';buildCRM()">Livrés <b>${done.length}</b></button><button class="${homeTab === 'clients' ? 'on' : ''}" onclick="homeTab='clients';buildCRM()">Clients <b>${Object.keys(CLIENTS).filter(k => FILMS.some(f => f.c === k)).length}</b></button></div>
+  ${homeTab === 'clients' ? `<div class="hcl">${Object.entries(CLIENTS).filter(([k]) => FILMS.some(f => f.c === k)).map(([k, c]) => `<a href="#/c/${k}"><span class="av" style="background:${c.col}">${c.n.split(' ').map(w => w[0]).join('').slice(0, 2)}</span><span><b>${c.n}</b><small>${c.who}, ${FILMS.filter(f => f.c === k).length} projets</small></span></a>`).join('')}</div>`
     : `<div class="hlist">${(homeTab === 'livres' ? done : run).map(row).join('')}</div>`}</div>`;
 };
 
@@ -296,7 +295,7 @@ window.buildCRM = function (ck) {
 let npMode = 'real';
 function newProj2(c) {
   modal(`<div class="kick">Nouveau projet</div><h3 class="serif">Quel type de projet ?</h3>
-  <div class="tpl mt2">${Object.entries(MODES).map(([k, m]) => `<button class="${npMode === k ? 'on' : ''}" onclick="npMode='${k}';newProj2('${c || ''}')"><span class="tplv ${k}">${(k === 'real' ? ['Concept', 'Storyboard', 'Budget', 'Production', 'Post'] : ['Concept', 'Storyboard', 'Budget', 'Post']).map(x => `<i>${x}</i>`).join('')}</span><b>${m[0]}</b><small>${m[1]}</small></button>`).join('')}</div>
+  <div class="tpl mt2">${Object.entries(MODES).map(([k, m]) => `<button class="${npMode === k ? 'on' : ''}" onclick="npMode='${k}';newProj2('${c || ''}')"><span class="tplv ${k}">${(k === 'real' ? ['Concept', 'Storyboard', 'Budget', 'Production'] : ['Concept', 'Storyboard', 'Budget', 'Livraison']).map(x => `<i>${x}</i>`).join('')}</span><b>${m[0]}</b><small>${m[1]}</small></button>`).join('')}</div>
   <label class="sm mute mt">Titre du projet</label><input id="np2t" placeholder="Par exemple : Lumière d'hiver">
   <label class="sm mute mt2">Client</label><select id="np2c">${Object.entries(CLIENTS).map(([k, x]) => `<option value="${k}" ${k === c ? 'selected' : ''}>${x.n}</option>`).join('')}</select>
   <p class="err sm" id="np2e"></p><div class="row mt"><button class="btn dark" onclick="saveProj2()">Créer le projet</button><button class="btn" onclick="closeModal()">Annuler</button></div>`, 'form');
@@ -310,5 +309,11 @@ function saveProj2() {
 window.newProject = c => newProj2(c);
 
 /* Le menu et les textes d'accueil */
+/* Trois projets seulement : un livré complet, un en cours depuis l'appel, un génératif */
+{ const keep = FILMS.filter(f => ['assort', 'miroir', 'peau'].includes(f.id)); FILMS.length = 0; FILMS.push(...keep);
+  Object.assign(FILMS.find(f => f.id === 'miroir'), {st: 'done', n: 13, due: 'Livré le 4 mars', step: 'Livré'});
+  const m = ST.miroir; STAGES.forEach(x => m.done.add(x.id)); Object.assign(m, {sent: '10:12', claire: 1, plan: 1, monteur: 1, mails: 1, loueur: 'B', v1: 'mar. 18 févr., 10:40', liv: 1, compta: 1, cm: DEMO_CM.map(c => ({...c, who: 'Claire'})), fmt: {'16:9': 1, '9:16': 1, '1:1': 1, '4:5': 1}});
+  CREW.forEach(x => { m.crewOk[x[0]] = 1; m.crewSent[x[0]] = 1; });
+  m.journal.push(['Mar. 4 mars', 'Léa Marchand', 'Film livré à Claire Dumont en 16:9, 9:16, 1:1 et 4:5', 'Frame.io'], ['Mar. 4 mars', 'Encore', 'Projet clôturé, dossier envoyé à la comptabilité', 'Encore']); }
 { const a = $('nav.top a[data-n="g"]'); if (a) a.firstChild.textContent = 'Projets'; }
 route();
