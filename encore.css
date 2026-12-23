@@ -1162,3 +1162,18 @@ body.da-m table.sheet .pill{padding:3px 10px;font-size:12px}
 @media (max-width:640px){.fexp,.finv .fexp{grid-template-columns:minmax(0,1fr) auto !important}.fst{justify-content:flex-start}}
 #modal td.fbar,.ftl td.fbar{display:table-cell !important;vertical-align:middle}#modal .ftl td.fbar>span{display:block;width:100%}#modal .ftl td.fbar i{background:var(--ink) !important}
 #modal table.bt:not(.ftl) td:nth-child(1){width:150px}#modal table.bt:not(.ftl) td:nth-child(3){width:130px;text-align:right}#modal table.bt:not(.ftl) td:nth-child(4){width:310px;text-align:right}
+
+/* Contact client : boutons pour joindre */
+.pct{cursor:pointer;position:relative}
+.pct:hover{background:#fff}
+.ctb{display:flex !important;gap:6px;margin-top:8px}
+.ctb button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;color:var(--ink);cursor:pointer;padding:0;transition:background .15s,color .15s}
+.ctb button:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ctm{display:flex;gap:16px;align-items:center}
+.ctm h3{margin:0}
+.ctav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 18px/1 var(--sans,inherit)}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0}
+.ctl div{display:flex;flex-direction:column;gap:3px}.ctl b{font-weight:600;font-size:14px}
+.ctbig{display:flex;flex-wrap:wrap;gap:8px}
+.ctbig .btn{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:640px){.ctl{grid-template-columns:1fr}}
