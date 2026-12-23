@@ -705,7 +705,7 @@ const TOOLS = [
   ['IA', 'Les modèles qui transcrivent, dessinent et rédigent.', [['Whisper', 1], ['FLUX', 1], ['Claude', 1]]]
 ];
 function buildTools() {
-  $('#tools').innerHTML = `<div class="page"><div class="ph1"><div><h1>encore.ai se branche à vos outils</h1><p class="mute">Vos équipes gardent les outils qu'elles connaissent, Encore lit et écrit dans les outils que vous utilisez déjà, pour que rien ne soit ressaisi deux fois et que chaque information reste à sa place.</p></div><button class="btn red" onclick="needTool()">Besoin d'autres outils ?</button></div>
+  $('#tools').innerHTML = `<div class="page"><div class="ph1"><div><h1><span class="wm">encore<span>.ai</span></span> se branche à vos outils</h1><p class="mute">Vos équipes gardent les outils qu'elles connaissent, Encore lit et écrit dans les outils que vous utilisez déjà, pour que rien ne soit ressaisi deux fois et que chaque information reste à sa place.</p></div><button class="btn red" onclick="needTool()">Besoin d'autres outils ?</button></div>
   <div class="tgrid">${TOOLS.map((g, gi) => `<div class="card tg"><b>${g[0]}</b><p class="sm mute">${g[1]}</p>${g[2].map((t, ti) => `<label class="tool"><span class="tl0">${t[0][0]}</span><span>${t[0]}</span><input type="checkbox" ${t[1] ? 'checked' : ''} onchange="TOOLS[${gi}][2][${ti}][1]=this.checked;toast('${t[0].replace(/'/g, "\\'")} '+(this.checked?'est branché.':'est débranché.'))"><i class="sw"></i></label>`).join('')}</div>`).join('')}</div></div>`;
 }
 function needTool() { if (!$('#chat').classList.contains('on')) toggleChat(); S.wantTool = 1; say("Quel outil voulez-vous brancher ? Écrivez son nom, par exemple Notion, Dropbox ou Pennylane. Je crée la demande et j'installe la connexion."); setTimeout(() => $('#q').focus(), 300); }
@@ -722,15 +722,30 @@ function buildJournal() { host('journal').innerHTML = `<div class="page"><h1>His
 
 /* ================= À valider : tout ce qui attend une personne ================= */
 const WHO = {appel: 'Léa, avec la cliente', paquet: 'Léa', accord: 'Hugo et Léa', claire: 'La cliente', plan: 'Léa', chefs: 'Chefs de poste', loueurs: 'Léa', plateau: 'Régie', tickets: 'Équipe', rushes: 'Hugo', retours: 'La cliente', livraison: 'Hugo et Léa', compta: 'Léa'};
+/* À valider : qui doit faire quoi, sur tous les projets */
+const ROLES = {prod: ['Production', '#a3121e'], real: ['Réalisation', '#3f63b0'], cli: ['Client', '#b9822c'], chef: ['Chefs de poste', '#2f8a57'], reg: ['Régie', '#7a4fa3'], cpt: ['Comptabilité', '#5d6470']};
+const KIND = {action: 'Une action', valid: 'Une validation', dec: 'Une décision'};
+const WAIT = {appel: ['action', "Mener l'appel de lancement", ['Léa:prod', '@cli']], paquet: ['valid', 'Relire le storyboard et le budget', ['Léa:prod']], accord: ['dec', "Donner l'accord sur le devis", ['Hugo:real', 'Léa:prod']], claire: ['valid', 'Valider le film et le budget', ['@cli']], plan: ['action', 'Envoyer le plan de travail', ['Léa:prod']], chefs: ['valid', 'Confirmer les besoins de chaque poste', ['Chefs de poste:chef']], loueurs: ['dec', 'Choisir parmi les devis des loueurs', ['Léa:prod']], plateau: ['action', 'Suivre la journée de tournage', ['Régie:reg', 'Hugo:real']], tickets: ['valid', 'Valider les notes de frais', ['Compta:cpt']], rushes: ['action', 'Choisir les prises du montage', ['Hugo:real']], retours: ['valid', 'Faire ses retours sur la version 2', ['@cli']], livraison: ['action', 'Livrer les fichiers finaux', ['Hugo:real', 'Léa:prod']], compta: ['valid', 'Clôturer les comptes du film', ['Compta:cpt', 'Léa:prod']]};
+const STEPMAP = [[/appel/i, 'appel'], [/tournage/i, 'plateau'], [/loueur/i, 'loueurs'], [/retour/i, 'retours'], [/plan de travail/i, 'plan'], [/validation/i, 'claire'], [/accord/i, 'accord'], [/storyboard/i, 'paquet'], [/rush/i, 'rushes'], [/livr/i, 'livraison']];
+let qRole = '';
 function buildQueue() {
   const items = FILMS.filter(f => f.st !== 'done').map(f => {
     const demo = DEMO.includes(f.id), st = demo && ST[f.id] ? ST[f.id] : null;
-    const s = demo ? (STAGES.find(x => !(st && st.done.has(x.id))) || STAGES[12]) : null;
-    const n = demo ? (st ? st.done.size : 0) : (f.n || 0);
-    return {f, s, n, demo, what: demo ? s.t : f.step, who: demo ? WHO[s.id] : (f.st === 'live' ? 'Léa' : 'Équipe'), href: demo ? `#/${f.id}/${s.id}` : `#/${f.id}`};
-  }).sort((a, b) => b.demo - a.demo);
-  $('#queue').innerHTML = `<div class="page"><h1>À valider</h1><p class="mute">Tout ce qui attend la décision d\'une personne, sur l\'ensemble de vos projets, avec l\'étape et la personne concernée.</p>
-  <div class="dbw mt"><table class="db q"><thead><tr><th>Projet</th><th>Client</th><th>Ce qui attend</th><th>Qui</th><th class="n">Avancement</th><th></th></tr></thead><tbody>${items.map(x => `<tr onclick="go('${x.href}')"><td><b>${x.f.t}</b></td><td>${CLIENTS[x.f.c].n}</td><td>${x.what}</td><td>${x.who}</td><td class="n">${x.n} / 13</td><td class="go">Ouvrir</td></tr>`).join('')}</tbody></table></div></div>`;
+    const sid = demo ? (STAGES.find(x => !(st && st.done.has(x.id))) || STAGES[12]).id : ((STEPMAP.find(m => m[0].test(f.step)) || [0, 'appel'])[1]);
+    const n = demo ? (st ? st.done.size : 0) : (f.n || 0), w = WAIT[sid], cl = CLIENTS[f.c];
+    const people = w[2].map(x => x === '@cli' ? [(cl.who || 'Client').split(' ')[0], 'cli'] : x.split(':'));
+    return {f, sid, n, w, people, step: STAGES.find(x => x.id === sid).t, href: demo ? `#/${f.id}/${sid}` : `#/${f.id}`};
+  }).sort((a, b) => DEMO.includes(b.f.id) - DEMO.includes(a.f.id));
+  const cnt = r => items.filter(x => x.people.some(p => p[1] === r)).length;
+  const shown = qRole ? items.filter(x => x.people.some(p => p[1] === qRole)) : items;
+  const gauge = n => `<span class="gauge" title="${n} étapes validées sur 13">${Array.from({length: 13}, (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`).join('')}</span><span class="gn">${n}<small>/13</small></span>`;
+  $('#queue').innerHTML = `<div class="page"><h1>À valider</h1><p class="mute">Ce que chaque projet attend, de qui, et où il en est. Chaque tâche est attribuée à une personne, comme une mention dans le CRM.</p>
+  <div class="qroles"><button class="${qRole ? '' : 'on'}" onclick="qRole='';buildQueue()">Tout <b>${items.length}</b></button>${Object.entries(ROLES).filter(([k]) => cnt(k)).map(([k, r]) => `<button class="${qRole === k ? 'on' : ''}" style="--rc:${r[1]}" onclick="qRole='${k}';buildQueue()"><i></i>${r[0]} <b>${cnt(k)}</b></button>`).join('')}</div>
+  <div class="qlist"><div class="qhead"><span>Projet</span><span>En attente de</span><span>Attribué à</span><span>Avancement</span><span></span></div>
+  ${shown.map(x => `<a class="qrow" href="${x.href}"><span class="qp"><span class="thumb" style="background-image:url(${COVER(x.f, 300)})"></span><span><b>${x.f.t}</b><small>${CLIENTS[x.f.c].n}</small></span></span>
+    <span class="qw"><span class="qk k-${x.w[0]}">${KIND[x.w[0]]}</span><b>${x.w[1]}</b><small>Étape : ${x.step}</small></span>
+    <span class="qa">${x.people.map(p => `<span class="at" style="--rc:${ROLES[p[1]][1]}" title="${ROLES[p[1]][0]}">@${p[0]}<small>${ROLES[p[1]][0]}</small></span>`).join('')}</span>
+    <span class="qg">${gauge(x.n)}</span><span class="qo">Ouvrir →</span></a>`).join('')}</div></div>`;
 }
 
 /* ================= Espace client ================= */
