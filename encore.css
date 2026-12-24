@@ -1567,3 +1567,15 @@ body.da-m #chat form button{width:40px;height:40px;background:var(--ink)}
 .db tbody tr:hover td:first-child{box-shadow:inset 6px 0 0 var(--c,transparent)}
 .db .bar{height:8px;border-radius:8px}.db .bar i{border-radius:8px}
 .dbbar .views button{transition:background .2s,color .2s}
+.sbtag.gen{background:var(--red);color:#fff}
+.hrow .hn{display:flex;flex-direction:column;gap:2px;min-width:0}.hrow .hn b{font-size:15px;font-weight:600}.hrow .hn small{font-size:12.5px;color:var(--mute)}
+.docs3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.docs3 button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;cursor:pointer;transition:transform .4s var(--fl-ease),box-shadow .4s}.docs3 button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(40,30,20,.1)}.docs3 small{color:var(--mute);font-size:12.5px;line-height:1.4}
+.mock{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px;align-items:start}.mock figure{margin:0}.mock figure span{display:block;aspect-ratio:16/10;border-radius:8px;background:#ddd center/cover;transition:filter .6s}.mock figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+.fx-clean{filter:contrast(1.05) saturate(.9);box-shadow:inset 0 0 0 2px var(--red)}.fx-slow{filter:blur(.6px) contrast(1.05)}.fx-grade{filter:sepia(.25) saturate(1.2) brightness(1.05)}
+.fold{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.fold button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}.fold button.on{border-color:var(--ink)}.fold i{width:26px;height:20px;border-radius:3px 3px 4px 4px;background:#d8cfc0;margin-bottom:4px}.fold small{font-size:11.5px;color:var(--mute)}
+.flist{list-style:none;padding:10px 0 0;margin:0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;columns:2}.flist li{padding:4px 0}
+.inp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;background:#fff}
+@media (max-width:800px){.docs3,.mock{grid-template-columns:1fr}.fold{grid-template-columns:1fr 1fr}}
+.mock figure span{position:relative;overflow:hidden}
+.mock figure span.fx-clean::after{content:'';position:absolute;left:6%;top:8%;width:30%;height:34%;border:1.5px dashed #fff;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent);animation:flin .6s var(--fl-ease) both}
+.mock figure span.fx-slow::after{content:'0,5×';position:absolute;right:8px;top:8px;font:600 11px var(--sans);color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:20px}

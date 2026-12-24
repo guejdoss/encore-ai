@@ -88,7 +88,7 @@ window.buildCRM = function (ck) {
     <button onclick="newProj2()"><span class="hsb new"><i>+</i></span><span class="hst"><small>À vous</small><b>Créer votre projet</b><span>Tournage réel ou génératif. Vous jouez votre client, Encore prépare la suite.</span></span></button></div>`;
   const rows = FILMS.filter(f => stOf(f) !== 'done' || f.np).map(f => { const prevS = S; S = ST[f.id] || {film: f.id, done: new Set(), sbTxt: {}, journal: []}; let out = ''; try { const sp = spacesOf(f), st = sp.map(s => spState(s.id)), nx = sp.find((s, i) => st[i][0] !== 'ok'); out = `<a class="hrow" href="#/${f.id}${nx ? '/' + nx.id : ''}"><span class="thumb" style="background-image:url(${COVER(f, 300)})"></span><span class="hn"><b>${f.t}</b><small>${CLIENTS[f.c].n}, ${f.k.toLowerCase()}</small></span><span class="mchip ${MODE(f)}">${MODES[MODE(f)][0]}</span><span class="hsp">${sp.map((s, i) => `<span class="${st[i][0]}"><i></i><small>${s.t}</small></span>`).join('')}</span><span class="hnx"><small>Prochain</small>${nx ? nx.t : 'Livré'}</span><span class="hdue"><small>Livraison</small>${f.due}</span></a>`; } catch (e) {} S = prevS; return out; }).join('');
   const spaces = `<div class="row sp mt"><div class="kick">Où en est chaque projet</div><span class="sm mute">Concept, storyboard, budget, production</span></div><div class="home2"><div class="hlist">${rows}</div></div>`;
-  if (band) band.insertAdjacentHTML('afterend', start + spaces); else el.insertAdjacentHTML('beforeend', start + spaces);
+  if (band) { band.insertAdjacentHTML('beforebegin', spaces.replace('row sp mt', 'row sp mt2')); band.insertAdjacentHTML('afterend', start); } else el.insertAdjacentHTML('beforeend', spaces + start);
 };
 
 /* =====================================================================
@@ -471,4 +471,32 @@ function agentSmart(q, n) {
   if (/combien de projets|mes projets|en cours/.test(t)) { const run = FILMS.filter(f => spCount(f)[0] < spCount(f)[1]); return [`${run.length} projets en cours : ${run.map(f => `${f.t} (${spNextT(f)})`).join(', ')}.`, ['Voir tous les projets', "toggleChat();go('#/');setTimeout(()=>crmJump('projets'),300)"]]; }
   return null;
 }
+/* ---------- Ajouts de la réunion du 23/12 : outils du producteur, maquette IA des retours, dossiers, prises ---------- */
+const DOCS = [['service', 'Feuille de service', 'Horaires, adresses, équipe et plans du jour, tirés du plan de travail.'], ['presence', 'Feuilles de présence', 'Une ligne par technicien et comédien, à signer sur le plateau.'], ['droits', 'Autorisations de droit à l’image', 'Une par personne filmée, prête à signer en ligne.']];
+function prodDoc(k) {
+  const f = FL(), d = DOCS.find(x => x[0] === k), c = CLIENTS[f.c];
+  const body = k === 'service' ? `<table class="bt mt2"><tr><td>Rendez-vous</td><td class="n">7 h 00</td></tr><tr><td>Prêt à tourner</td><td class="n">8 h 30</td></tr><tr><td>Pause déjeuner</td><td class="n">13 h 00</td></tr><tr><td>Fin prévue</td><td class="n">19 h 00</td></tr></table><p class="sm mute mt2">Équipe : Hugo Berthier (réalisation), Léa Marchand (production), Inès Garnier (image), et les chefs de poste du plan de travail.</p>`
+    : k === 'presence' ? `<table class="bt mt2">${['Hugo Berthier, réalisateur', 'Inès Garnier, directrice photo', 'Karim Benali, chef électricien', 'Lou Martin, cheffe déco', 'Comédienne principale'].map(n => `<tr><td>${n}</td><td class="n mute">Arrivée ____ Départ ____ Signature ________</td></tr>`).join('')}</table>`
+    : `<p class="mt2">Je soussigné(e) ____________ autorise ${esc(c.n)} et sa société de production à utiliser mon image dans le film « ${esc(f.t)} », pour une diffusion ${esc((npFacts(f).diff) || 'sur tous supports')}, pour une durée de 5 ans.</p><p class="sm mute mt2">Envoyée par lien, signée sur téléphone.</p>`;
+  modal(`<div class="kick">${esc(f.t)}</div><h3 class="serif">${d[1]}</h3><span class="tag ai">Préparé par Encore</span>${body}<div class="row mt"><button class="btn dark" onclick="closeModal();log('Vous','${d[1]} envoyée à l’équipe','Encore');toast('${d[1]} envoyée à l’équipe (démo).')">Envoyer à l’équipe</button><button class="btn" onclick="closeModal();toast('${d[1]} téléchargée en PDF (démo).')">PDF</button></div>`, 'form');
+}
+const FOLD = [['V1 et V2', 'Versions envoyées au réalisateur et au client', ['V1_montage.mov', 'V2_montage.mov', 'V2_notes_client.pdf']], ['Rushes', 'Rangés par plan, prises retenues en premier', ['P01_prise3.mov', 'P02_prise1.mov', 'P04_prise2.mov', '…']], ['Effets (FX)', 'Plans truqués et maquettes IA', ['P05_reflet_retire.mov', 'P03_ralenti_test.mov']], ['Son', 'Voix off, musique, mixage', ['VO_master.wav', 'musique_v2.wav']], ['Livrables', 'Tous les formats livrés', ['16x9.mp4', '9x16.mp4', '1x1.mp4', '4x5.mp4']]];
+let foldOpen = -1, mockQ = '', mockOut = null;
+function postTools() {
+  return `<div class="card mt"><div class="row sp"><b>Maquetter un retour avec l'IA</b><span class="tag ai">IA</span></div><p class="sm mute">Décrivez le changement. Encore repère le plan et vous montre une maquette avant de déranger le monteur.</p>
+  <div class="row mt2"><input id="mockQ" class="inp" style="flex:1" placeholder="Ex. : retirer le reflet de l'équipe en haut à gauche du plan 4" value="${esc(mockQ)}" onkeydown="if(event.key==='Enter')mockFix()"><button class="btn dark" onclick="mockFix()">Maquetter</button></div>
+  ${mockOut ? `<div class="mock mt2"><figure><span style="background-image:url(${IMG(mockOut.img)})"></span><figcaption>Avant</figcaption></figure><figure><span class="${mockOut.fx}" style="background-image:url(${IMG(mockOut.img)})"></span><figcaption>Maquette IA, à valider</figcaption></figure><div><b>Plan ${mockOut.n}</b><p class="sm">${esc(mockOut.q)}</p><div class="row mt2"><button class="btn sm ok" onclick="log('Vous','Maquette du plan ${mockOut.n} envoyée au monteur','Retours');toast('Envoyée au monteur avec la maquette.')">Envoyer au monteur</button><button class="btn sm" onclick="mockOut=null;v2Render()">Écarter</button></div></div></div>` : ''}</div>
+  <div class="card mt"><b>Fichiers du projet</b><p class="sm mute">Reliés à votre Drive, rangés comme dans le Finder.</p><div class="fold mt2">${FOLD.map((d, i) => `<button class="${foldOpen === i ? 'on' : ''}" onclick="foldOpen=foldOpen===${i}?-1:${i};v2Render()"><i></i><b>${d[0]}</b><small>${d[1]}</small></button>`).join('')}</div>${foldOpen >= 0 ? `<ul class="flist">${FOLD[foldOpen][2].map(x => `<li>${x}</li>`).join('')}</ul>` : ''}</div>`;
+}
+function mockFix() {
+  const q = ($('#mockQ').value || '').trim(); if (!q) { toast('Décrivez le changement voulu.'); return; } mockQ = q;
+  const sh = v2Shots(), m = q.match(/plan\s*(\d+)/i), n = m ? Math.min(+m[1], sh.length || 1) : 1, s = sh[n - 1] || {img: GENIMG[0]};
+  const fx = /ralenti|lent/i.test(q) ? 'fx-slow' : /retir|supprim|efface|enl[eè]v/i.test(q) ? 'fx-clean' : /lumi|clair|sombre|couleur|chaud|froid/i.test(q) ? 'fx-grade' : 'fx-clean';
+  mockOut = {q, n, img: s.img, fx}; log('Encore', `Maquette IA du plan ${n} : ${q.slice(0, 60)}`, 'Retours'); v2Render();
+}
+{ const r2 = window.v2Render; window.v2Render = () => { r2(); const b = $('#v2b'); if (!b || SP !== 'production') return; const s = curSub(), f = FL();
+  if (s === 'plan' && MODE(f) === 'real') b.insertAdjacentHTML('beforeend', `<div class="card mt"><b>Documents de tournage</b><p class="sm mute">Encore les prépare à partir du plan de travail. Vous relisez, puis vous envoyez.</p><div class="docs3 mt2">${DOCS.map(d => `<button onclick="prodDoc('${d[0]}')"><b>${d[1]}</b><small>${d[2]}</small></button>`).join('')}</div></div>`);
+  if (s === 'retours') b.insertAdjacentHTML('beforeend', postTools()); }; }
+function addTake(i) { const s = v2Shots()[i]; s.takes = (s.takes || 1) + 1; log('Vous', `Plan ${i + 1} : prise ${s.takes} ajoutée`, 'Storyboard'); toast(`Plan ${i + 1} : ${s.takes} prises prévues.`); v2Render(); }
+
 route();
