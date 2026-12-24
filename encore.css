@@ -1540,3 +1540,30 @@ table.b2 tr[onclick]{cursor:pointer}
 .ovhero{height:220px;border-radius:12px;background:#e7e1d6 center/cover;margin-bottom:22px;animation:flin .7s var(--fl-ease) both}
 @media (max-width:700px){.ovhero{height:150px}}
 @media (max-width:700px){#toast{left:12px;right:12px;bottom:86px;transform:translateY(20px);max-width:none;width:auto;font-size:13.5px;padding:10px 14px;border-radius:10px}#toast.on{transform:none}}
+
+/* ---------- Agent Encore façon Grok : grand panneau calme, une conversation, un champ ---------- */
+body.da-m #chat{z-index:60;top:12px;right:12px;bottom:12px;max-height:none;width:min(460px,calc(100vw - 24px));border-radius:20px;border:1px solid var(--line);background:#fbf9f5;transform:translateX(24px);box-shadow:0 30px 80px -20px rgba(31,27,23,.35)}
+body.da-m #chat.on{transform:none}
+body.da-m #chat .h{border:0;padding:18px 52px 6px 22px}
+body.da-m #chat .h b{font-family:var(--serif);font-size:22px;font-weight:500}
+body.da-m #msgs{padding:10px 22px 16px;gap:14px;font-size:15px}
+body.da-m #msgs:empty::before{content:'Que voulez-vous savoir sur vos projets ?';margin:auto 0 0;font-family:var(--serif);font-size:30px;line-height:1.15;color:var(--ink)}
+body.da-m .m{border-radius:18px;max-width:92%;padding:11px 15px;line-height:1.55}
+body.da-m .m.a{background:transparent;padding-left:0;border-radius:0}
+body.da-m .m.u{background:#ece6dc;color:var(--ink);border-bottom-right-radius:6px}
+body.da-m #sugg{padding:0 18px 10px;gap:8px}
+body.da-m #sugg button{border-radius:20px;padding:7px 13px;background:#fff;transition:border-color .2s,transform .2s var(--fl-ease)}
+body.da-m #sugg button:hover{transform:translateY(-1px)}
+body.da-m #chat form{border:0;margin:0 14px 14px;padding:6px 6px 6px 18px;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:0 6px 20px -10px rgba(31,27,23,.2)}
+body.da-m #chat input{background:transparent;border:0;padding:10px 0;font-size:15px}
+body.da-m #chat form button{width:40px;height:40px;background:var(--ink)}
+@media (max-width:600px){body.da-m #chat{top:0;right:0;bottom:0;width:100vw;border-radius:0}}
+
+/* ---------- Tableaux façon Monday : couleur du client à gauche, statuts en cases pleines ---------- */
+.db tbody tr[style*="--c"] td:first-child{box-shadow:inset 4px 0 0 var(--c)}
+.db td .pill{display:block;text-align:center;padding:7px 10px;border-radius:4px;font-weight:500;color:#fff;min-width:120px}
+.db td .pill.live{background:#d9434b;color:#fff}.db td .pill.run{background:#4f7fd1;color:#fff}.db td .pill.done{background:#2f9e66;color:#fff}.db td .pill.todo{background:#c9c2b6;color:#fff}
+.db tbody tr{transition:background .2s,transform .2s var(--fl-ease)}
+.db tbody tr:hover td:first-child{box-shadow:inset 6px 0 0 var(--c,transparent)}
+.db .bar{height:8px;border-radius:8px}.db .bar i{border-radius:8px}
+.dbbar .views button{transition:background .2s,color .2s}

@@ -107,7 +107,7 @@ const NF = {
   salon: {sujet: 'Le Salon, la nouvelle collection de mobilier présentée par Agence Tandem', obj: 'le fauteuil dans la lumière', duree: '30 s', diff: 'la télévision et les réseaux', ton: 'élégant', lieu: 'dans un appartement haussmannien'},
   chaleur: {sujet: 'Chaleur, la campagne des radiateurs design présentée par Agence Tandem', obj: 'le radiateur', duree: '20 s', diff: 'la télévision', ton: 'drôle', lieu: 'dans une maison de famille en hiver'}
 };
-{ const p = FILMS.find(f => f.id === 'peau'); if (p) Object.assign(p, {n: 2, step: 'Storyboard à relire', mode: 'gen'}); const nb = FILMS.find(f => f.id === 'nuit'); if (nb) nb.n = 7; }
+{ const p = FILMS.find(f => f.id === 'peau'); if (p) Object.assign(p, {n: 2, step: 'Storyboard à relire', mode: 'gen', k: 'Film génératif, 30 s'}); const nb = FILMS.find(f => f.id === 'nuit'); if (nb) nb.n = 7; }
 const pick = (a, s) => a[[...String(s)].reduce((x, c) => x + c.charCodeAt(0), 0) % a.length];
 const FN = f => (CLIENTS[f.c].who || 'Client').split(' ')[0];
 function npFacts(f) { const v = S.v2 || {}; return Object.assign({mode: MODE(f), budget: f.b || 0, due: f.due}, NF[f.id] || {}, (v.brief && v.brief.facts) || {}); }
@@ -461,4 +461,14 @@ function npTab() { const t = $('#ptab'); if (!t) return; if (PT === 'slack') t.i
 { const keep = ['miroir', 'assort', 'peau', 'nuit', 'origines', 'atelier']; const fs = FILMS.filter(f => keep.includes(f.id) || f.np); FILMS.length = 0; FILMS.push(...fs);
   Object.keys(CLIENTS).forEach(k => { if (!CLIENTS[k].np && !FILMS.some(f => f.c === k)) delete CLIENTS[k]; }); }
 
+/* Agent : répond sur le vrai état des projets quand on cite un film ou un client */
+function agentSmart(q, n) {
+  const t = n(q), f = FILMS.find(f => t.includes(n(f.t)) || n(f.t).split(/\s+/).filter(w => w.length > 4).some(w => t.includes(w))) || FILMS.find(f => n(CLIENTS[f.c].n).split(/\s+/).some(w => w.length > 3 && new RegExp('\\b' + w + '\\b').test(t)));
+  if (f) { const c = spCount(f), nx = spNextT(f), cl = CLIENTS[f.c];
+    if (/budget|cout|prix|combien|marge/.test(t)) return [`« ${f.t} » pour ${cl.n} : ${eur(fb(f), DATA[f.id] && f.c === 'assort' ? '$' : '€')} HT au budget client. Le détail ligne par ligne, le budget réel et la marge sont dans l'espace Budget.`, ['Ouvrir le budget', `go('#/${f.id}/budget')`]];
+    return [c[0] === c[1] ? `« ${f.t} » pour ${cl.n} est livré. Les ${c[1]} espaces sont validés et gardent tout leur contenu : l'appel, les textes, les plans, le budget, les retours et les livraisons.` : `« ${f.t} » pour ${cl.n} : ${c[0]} espace${c[0] > 1 ? 's' : ''} validé${c[0] > 1 ? 's' : ''} sur ${c[1]}. La suite se passe dans ${nx}. Livraison prévue : ${f.due}. Contact : ${cl.who}.`, ['Ouvrir ' + (c[0] === c[1] ? 'le projet' : nx), `go('#/${f.id}${c[0] === c[1] ? '' : '/' + (spacesOf(f).find(s => s.t === nx) || {id: ''}).id}')`]]; }
+  if (/nouveau projet|creer un projet|nouveau client/.test(t)) return ['Je vous ouvre le formulaire. Choisissez le client, ou créez-le, puis tournage réel ou génératif.', ['Créer le projet', "toggleChat();newProj2()"]];
+  if (/combien de projets|mes projets|en cours/.test(t)) { const run = FILMS.filter(f => spCount(f)[0] < spCount(f)[1]); return [`${run.length} projets en cours : ${run.map(f => `${f.t} (${spNextT(f)})`).join(', ')}.`, ['Voir tous les projets', "toggleChat();go('#/');setTimeout(()=>crmJump('projets'),300)"]]; }
+  return null;
+}
 route();
