@@ -499,4 +499,6 @@ function mockFix() {
   if (s === 'retours') b.insertAdjacentHTML('beforeend', postTools()); }; }
 function addTake(i) { const s = v2Shots()[i]; s.takes = (s.takes || 1) + 1; log('Vous', `Plan ${i + 1} : prise ${s.takes} ajoutée`, 'Storyboard'); toast(`Plan ${i + 1} : ${s.takes} prises prévues.`); v2Render(); }
 
+/* Hiérarchie : le suivi pendant le tournage reste là, mais en retrait */
+{ const r3 = window.v2Render; window.v2Render = () => { r3(); $$('#v2b .subt a, #v2b .subt button').forEach(a => { if (/plateau/.test(a.getAttribute('href') || a.getAttribute('onclick') || '')) { a.classList.add('minor'); if (a.textContent.trim() === 'Tournage') a.textContent = 'Suivi du tournage'; } }); }; }
 route();

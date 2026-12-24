@@ -278,7 +278,7 @@ function clientPage(k) {
 }
 
 /* ================= Vue projet : étapes à gauche, module à droite ================= */
-const PTABS = [['', 'Étapes'], ['slack', 'Agent Slack'], ['espace', 'Espace client'], ['historique', 'Historique']];
+const PTABS = [['', 'Étapes'], ['slack', 'Slack ou Teams'], ['espace', 'Espace client'], ['historique', 'Historique']];
 let PT = '';
 function buildProject(sid) {
   const f = FILMS.find(x => x.id === S.film), c = CLIENTS[f.c];

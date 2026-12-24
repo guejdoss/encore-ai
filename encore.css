@@ -1579,3 +1579,11 @@ body.da-m #chat form button{width:40px;height:40px;background:var(--ink)}
 .mock figure span{position:relative;overflow:hidden}
 .mock figure span.fx-clean::after{content:'';position:absolute;left:6%;top:8%;width:30%;height:34%;border:1.5px dashed #fff;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.35),transparent);animation:flin .6s var(--fl-ease) both}
 .mock figure span.fx-slow::after{content:'0,5×';position:absolute;right:8px;top:8px;font:600 11px var(--sans);color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:20px}
+
+/* Hiérarchie : essentiel devant, le reste en retrait */
+nav.top{flex:1}
+nav.top a.sec2{font-size:13px;opacity:.7}
+nav.top a.sec2[data-n="f"]{margin-left:auto}
+nav.top a.sec2:hover{opacity:1}
+.subt .minor{opacity:.6;font-size:.92em}
+.subt .minor:hover,.subt .minor.on{opacity:1}
