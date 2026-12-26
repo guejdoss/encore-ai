@@ -1587,3 +1587,22 @@ nav.top a.sec2[data-n="f"]{margin-left:auto}
 nav.top a.sec2:hover{opacity:1}
 .subt .minor{opacity:.6;font-size:.92em}
 .subt .minor:hover,.subt .minor.on{opacity:1}
+
+/* ---------- Accueil rangé : sections régulières, menu groupé à gauche ---------- */
+nav.top a.sec2{font-size:inherit;opacity:1}
+nav.top a.sec2[data-n="f"]{margin-left:0}
+#crm .page>.hsec{margin-top:56px}
+#crm .page>.ph1{margin-bottom:0}
+.hsech{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px;gap:16px}
+.hsech .kick{margin:0}
+.hsec>*+*:not(.dbbar):not(.gal){margin-top:20px}
+.hsec .studio{margin-top:20px}
+.hsec .upc,.hsec .hstart,.hsec .home2,.hsec .dbbar{margin-top:0}
+.hsec .hsb{height:150px}
+.hrow .hnx{font-size:14px;line-height:1.35}.hrow .hnx em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.35}
+.hrow.isdone{opacity:.75}.hrow.isdone:hover{opacity:1}
+.hrow{grid-template-columns:52px minmax(180px,1.1fr) 130px minmax(260px,1.6fr) minmax(220px,1.3fr) 110px}
+.hsec .upc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;overflow:visible;padding:0}
+.hsec .upc a{flex:none}
+@media (min-width:1200px){.hsec .gal{grid-template-columns:repeat(5,1fr)}}
+.hsec .gal{margin-top:16px}

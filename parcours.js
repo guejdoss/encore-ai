@@ -76,6 +76,14 @@ TICKS.splice(0, TICKS.length,
 function spWith(f, fn) { const prevS = S; S = ST[f.id] || {film: f.id, done: new Set(), sbTxt: {}, journal: []}; try { return fn(); } catch (e) { return null; } finally { S = prevS; } }
 function spCount(f) { return spWith(f, () => { const sp = spacesOf(f); return [sp.filter(s => spState(s.id)[0] === 'ok').length, sp.length]; }) || [0, 4]; }
 function spNextT(f) { return spWith(f, () => { const sp = spacesOf(f), nx = sp.find(s => spState(s.id)[0] !== 'ok'); return nx ? nx.t : 'Livré'; }) || f.step; }
+function nextFor(f) {
+  const c = spCount(f), cl = CLIENTS[f.c], first = cl.who.split(' ')[0];
+  if (c[0] === c[1]) return {t: 'Film livré', who: 'Tout reste consultable dans chaque espace', done: 1, href: `#/${f.id}`};
+  if (f.id === 'assort') return {t: `Faire valider le concept par ${first}`, who: 'Écouter l’appel, puis relire les textes', href: '#/assort/concept'};
+  const n = spWith(f, () => npNext());
+  if (n) return {t: n[0], who: n[1], href: n[2]};
+  const nx = spNextT(f); return {t: nx, href: `#/${f.id}`};
+}
 const _crmV1 = _crm;
 window.buildCRM = function (ck) {
   _crmV1(ck); if (ck) return;
@@ -86,9 +94,23 @@ window.buildCRM = function (ck) {
     <a href="#/miroir"><span class="hsb" style="background-image:url(${COVER(FILMS.find(f => f.id === 'miroir'), 900)})"></span><span class="hst"><small>Projet livré, tout est rempli</small><b>Le Miroir</b><span>De l'appel à la livraison : chaque espace montre ce qui a été fait.</span></span></a>
     <a href="#/assort/concept/appel"><span class="hsb" style="background-image:url(${COVER(FILMS.find(f => f.id === 'assort'), 900)})"></span><span class="hst"><small>Projet en cours, appel enregistré</small><b>Healthcare that remembers</b><span>Écoutez l'appel avec Jordan, puis suivez le projet espace par espace.</span></span></a>
     <button onclick="newProj2()"><span class="hsb new"><i>+</i></span><span class="hst"><small>À vous</small><b>Créer votre projet</b><span>Tournage réel ou génératif. Vous jouez votre client, Encore prépare la suite.</span></span></button></div>`;
-  const rows = FILMS.filter(f => stOf(f) !== 'done' || f.np).map(f => { const prevS = S; S = ST[f.id] || {film: f.id, done: new Set(), sbTxt: {}, journal: []}; let out = ''; try { const sp = spacesOf(f), st = sp.map(s => spState(s.id)), nx = sp.find((s, i) => st[i][0] !== 'ok'); out = `<a class="hrow" href="#/${f.id}${nx ? '/' + nx.id : ''}"><span class="thumb" style="background-image:url(${COVER(f, 300)})"></span><span class="hn"><b>${f.t}</b><small>${CLIENTS[f.c].n}, ${f.k.toLowerCase()}</small></span><span class="mchip ${MODE(f)}">${MODES[MODE(f)][0]}</span><span class="hsp">${sp.map((s, i) => `<span class="${st[i][0]}"><i></i><small>${s.t}</small></span>`).join('')}</span><span class="hnx"><small>Prochain</small>${nx ? nx.t : 'Livré'}</span><span class="hdue"><small>Livraison</small>${f.due}</span></a>`; } catch (e) {} S = prevS; return out; }).join('');
-  const spaces = `<div class="row sp mt"><div class="kick">Où en est chaque projet</div><span class="sm mute">Concept, storyboard, budget, production</span></div><div class="home2"><div class="hlist">${rows}</div></div>`;
-  if (band) { band.insertAdjacentHTML('beforebegin', spaces.replace('row sp mt', 'row sp mt2')); band.insertAdjacentHTML('afterend', start); } else el.insertAdjacentHTML('beforeend', spaces + start);
+  const order = f => { const c = spCount(f); return c[0] === c[1] ? 2 : 0; };
+  const rows = FILMS.slice().sort((a, b) => order(a) - order(b)).map(f => { const prevS = S; S = ST[f.id] || {film: f.id, done: new Set(), sbTxt: {}, journal: []}; let out = ''; try { const sp = spacesOf(f), st = sp.map(s => spState(s.id)), na = nextFor(f); out = `<a class="hrow ${na.done ? 'isdone' : ''}" href="${na.href}"><span class="thumb" style="background-image:url(${COVER(f, 300)})"></span><span class="hn"><b>${f.t}</b><small>${CLIENTS[f.c].n}, ${f.k.toLowerCase()}</small></span><span class="mchip ${MODE(f)}">${MODES[MODE(f)][0]}</span><span class="hsp">${sp.map((s, i) => `<span class="${st[i][0]}"><i></i><small>${s.t}</small></span>`).join('')}</span><span class="hnx"><small>${na.done ? 'Statut' : 'À faire maintenant'}</small>${na.t}${na.who ? `<em>${na.who}</em>` : ''}</span><span class="hdue"><small>Livraison</small>${f.due}</span></a>`; } catch (e) {} S = prevS; return out; }).join('');
+  const spaces = `<div class="row sp mt"><div class="kick">Vos projets, et ce qu'il faut faire maintenant</div><span class="sm mute">Concept, storyboard, budget, production</span></div><div class="home2"><div class="hlist">${rows}</div></div>`;
+  if (band) { band.insertAdjacentHTML('beforebegin', spaces); band.insertAdjacentHTML('afterend', start); } else el.insertAdjacentHTML('beforeend', spaces + start);
+  /* Un seul ordre, des sections régulières : projets, à venir, démos, clients. Le grand bandeau Assort double la carte « Démarrer », il est rangé. */
+  const kids = [...el.children], pick = sel => kids.filter(k => k.matches(sel));
+  const hero = pick('.hero2')[0]; if (hero) { const kk = hero.previousElementSibling; if (kk && kk.classList.contains('kick')) kk.remove(); hero.remove(); }
+  const sec = (label, right, nodes) => { if (!nodes.filter(Boolean).length) return; const w = document.createElement('section'); w.className = 'hsec'; w.innerHTML = `<div class="hsech"><span class="kick">${label}</span>${right ? `<span class="sm mute">${right}</span>` : ''}</div>`; nodes.filter(Boolean).forEach(n => w.appendChild(n)); el.appendChild(w); };
+  const projH = pick('.row.sp').find(k => /Vos projets/.test(k.textContent)), proj = pick('.home2')[0];
+  const upcH = pick('.row.sp').find(k => /Ce qui arrive/.test(k.textContent)), upc = pick('.upc')[0];
+  const demoH = pick('.kick').find(k => /Démarrer/.test(k.textContent)), demo = pick('.hstart')[0];
+  const db = pick('.dbbar')[0], rest = kids.slice(kids.indexOf(db) + 1).filter(k => !k.matches('.hsec'));
+  [projH, upcH, demoH].forEach(x => x && x.remove());
+  sec('Vos projets, et ce qu’il faut faire maintenant', 'Concept, storyboard, budget, production', [proj]);
+  sec('Ce qui arrive', 'Livraisons et tournages à venir', [upc, band]);
+  sec('Pour la démo', 'Un projet livré, un projet en cours, ou le vôtre', [demo]);
+  sec('Vos clients', '', [db, ...rest]);
 };
 
 /* =====================================================================
@@ -406,9 +428,9 @@ async function npGenImages() {
 function npNext() {
   const f = FL(), v = V(), pr = v.prod || {}, c = CLI(), g = MODE(f) === 'gen', h = x => `#/${f.id}/${x}`;
   if (!v.brief) return ['Recueillir la demande du client', `Simulez l'appel avec ${c} ou collez son mail.`, h('concept')];
-  for (const k of ['concept', 'storyboard', 'budget']) { const s = v.val[k] || 0; if (s === 0) return [`Faire valider : ${spName(k).toLowerCase()}`, 'Relisez, puis demandez l’avis de Hugo et Léa.', h(k)]; if (s === 2) return [`Envoyer à ${c} : ${spName(k).toLowerCase()}`, 'L’équipe a validé. Le client relit depuis son espace.', h(k)]; }
+  for (const k of ['concept', 'storyboard', 'budget']) { const s = v.val[k] || 0; if (s === 0) return [`Faire valider le ${spName(k).toLowerCase()} par Hugo et Léa`, `Relisez ce qu’Encore a préparé dans l’espace ${spName(k)}, puis demandez leur avis.`, h(k)]; if (s === 2) return [`Envoyer le ${spName(k).toLowerCase()} à ${c}`, 'L’équipe a validé. Le client relit depuis son espace.', h(k)]; }
   const seq = g ? [['v1', 'retours', 'Envoyer la première version générée'], ['retours', 'retours', 'Faire valider la version'], ['livraison', 'livraison', 'Livrer le film']] : [['plan', 'plan', 'Envoyer le plan de travail'], ['chefs', 'chefs', 'Confirmer les besoins des chefs de poste'], ['loueur', 'loueurs', 'Choisir un loueur'], ['plateau', 'plateau', 'Suivre le tournage'], ['rushes', 'rushes', 'Envoyer l’assemblage au monteur'], ['v1', 'retours', 'Envoyer la V1 au client'], ['retours', 'retours', 'Faire valider la version'], ['livraison', 'livraison', 'Livrer le film']];
-  const nx = seq.find(x => !pr[x[0]]); if (nx) return [nx[2], 'Production', h('production/' + nx[1])];
+  const nx = seq.find(x => !pr[x[0]]); if (nx) return [nx[2], {plan: 'Encore l’a préparé à partir du storyboard, il reste à l’envoyer à l’équipe.', chefs: 'Chaque chef de poste confirme ses besoins, Encore fait la liste.', loueurs: 'Trois devis reçus, Encore a comparé les prix.', plateau: 'Cocher les plans tournés et clore la journée.', rushes: 'Les prises sont rangées par plan, choisir celles du monteur.', retours: 'Le client commente sur l’image, à la seconde près.', livraison: 'Les formats sont prêts : 16:9, 9:16, 1:1, 4:5.'}[nx[1]] || 'Espace Production', h('production/' + nx[1])];
   if (!pr.cloture) return ['Clôturer le projet', 'Le film est livré. Encore prépare le dossier comptable.', h('budget/cloture')];
   return null;
 }
