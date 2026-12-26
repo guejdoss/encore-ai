@@ -1606,3 +1606,4 @@ nav.top a.sec2[data-n="f"]{margin-left:0}
 .hsec .upc a{flex:none}
 @media (min-width:1200px){.hsec .gal{grid-template-columns:repeat(5,1fr)}}
 .hsec .gal{margin-top:16px}
+@media (max-width:700px){.hsech>.sm{display:none}.hrow{grid-template-columns:52px 1fr;gap:10px 14px}.hrow .mchip{grid-column:2;justify-self:start}.hrow .hsp{grid-column:1/-1}.hrow .hnx{display:block;grid-column:1/-1}.hrow .hdue{display:none}#crm .page>.hsec{margin-top:40px}}
