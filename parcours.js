@@ -523,4 +523,28 @@ function addTake(i) { const s = v2Shots()[i]; s.takes = (s.takes || 1) + 1; log(
 
 /* Hiérarchie : le suivi pendant le tournage reste là, mais en retrait */
 { const r3 = window.v2Render; window.v2Render = () => { r3(); $$('#v2b .subt a, #v2b .subt button').forEach(a => { if (/plateau/.test(a.getAttribute('href') || a.getAttribute('onclick') || '')) { a.classList.add('minor'); if (a.textContent.trim() === 'Tournage') a.textContent = 'Suivi du tournage'; } }); }; }
+/* ---------- Ce que voit le client, élément par élément (droits façon document partagé) ---------- */
+const VISK = [['recap', 'Récap de l’appel', 1], ['concept', 'Concept', 1], ['intention', 'Note d’intention', 0], ['deroule', 'Déroulé', 0], ['vo', 'Voix off', 0], ['storyboard', 'Storyboard', 1], ['budget', 'Budget client', 1], ['reel', 'Budget réel et marge', 0]];
+const VIS = () => { const v = V(); v.vis = v.vis || Object.fromEntries(VISK.map(x => [x[0], x[2]])); return v.vis; };
+function visBlock() { const vs = VIS(); return `<div class="mt"><b>Ce que voit le client</b><p class="sm mute">Par défaut : le récap de l’appel, le storyboard et le budget client. Vous choisissez le reste.</p><div class="visl mt2">${VISK.map(x => `<label class="${x[0] === 'reel' ? 'lock' : ''}"><input type="checkbox" ${vs[x[0]] ? 'checked' : ''} onchange="VIS()['${x[0]}']=this.checked?1:0;npSave();toast('${x[1].replace(/'/g, '’')} : ' + (this.checked ? 'visible par le client.' : 'masqué au client.'))"> ${x[1]}</label>`).join('')}</div></div>`; }
+{ const nc = window.npClient; window.npClient = () => { let h = nc(); const vs = VIS(), f = FL();
+  const keep = k => vs[k];
+  const d = document.createElement('div'); d.innerHTML = h; const cards = d.querySelectorAll('.cvs > .card');
+  const map = ['concept', 'storyboard', 'budget']; cards.forEach((c, i) => { if (!keep(map[i])) c.remove(); });
+  const extra = ['recap', 'intention', 'deroule', 'vo'].filter(keep).map(k => { const t = k === 'recap' ? (() => { const F = npFacts(f); return ORDER(MODE(f)).filter(x => F[x] && (x !== 'budget' || vs.budget)).map(x => `${FLBL[x]} : ${fmtF(x, F[x])}`).join('. ') + '.'; })() : dText(k); return t ? `<div class="card"><div class="row sp"><b>${VISK.find(x => x[0] === k)[1]}</b><span class="chip">Partagé</span></div><p class="sm mt2" style="white-space:pre-line">${esc(t)}</p></div>` : ''; }).join('');
+  const grid = d.querySelector('.cvs'); if (grid && extra) grid.insertAdjacentHTML('afterbegin', extra);
+  if (d.querySelector('.prevbar')) d.querySelector('.prevbar').insertAdjacentHTML('beforeend', `<button class="btn sm" onclick="vShare('concept')">Ce que voit le client</button>`);
+  return d.innerHTML; }; }
+
+/* ---------- Lire le storyboard comme un film ---------- */
+let sbPlay = null;
+function playSB() {
+  const sh = v2Shots(); if (!sh.length) return; const vo = V().deliv.includes('vo') ? dText('vo').split(/\n+/).filter(Boolean) : [];
+  modal(`<div class="sbp"><div class="sbpv" id="sbpv"></div><div class="sbpc"><button class="btn sm dark" id="sbpb" onclick="sbToggle()">Pause</button><div class="sbpbar">${sh.map((s, i) => `<i data-i="${i}" onclick="sbGo(${i})"></i>`).join('')}</div><span class="sm mute" id="sbpn"></span></div></div>`, 'wide');
+  let i = 0; const show = () => { const s = sh[i]; $('#sbpv').innerHTML = `<span class="sbpi" style="background-image:url(${IMG(s.img)});${s.st}"></span><div class="sbps">${esc(vo[i] || s.d || s.t)}</div><b class="sbpt">${i + 1}. ${esc(s.t)}</b>`; $$('.sbpbar i').forEach((x, k) => x.className = k < i ? 'd' : k === i ? 'on' : ''); $('#sbpn').textContent = `Plan ${i + 1} sur ${sh.length}`; };
+  window.sbGo = k => { i = k; show(); }; window.sbToggle = () => { if (sbPlay) { clearInterval(sbPlay); sbPlay = null; $('#sbpb').textContent = 'Lire'; } else { sbPlay = setInterval(() => { if (!$('#sbpv') || !$('#modal').classList.contains('on')) { clearInterval(sbPlay); sbPlay = null; return; } i = (i + 1) % sh.length; show(); }, 2800); $('#sbpb').textContent = 'Pause'; } };
+  show(); clearInterval(sbPlay); sbPlay = null; sbToggle();
+}
+{ const r4 = window.v2Render; window.v2Render = () => { r4(); if (SP !== 'storyboard') return; const t = document.querySelector('#v2b .sbtool .row'); if (t && !t.querySelector('.sbplay')) t.insertAdjacentHTML('afterbegin', '<button class="btn sm dark sbplay" onclick="playSB()">▶ Lire le storyboard</button>'); }; }
+
 route();

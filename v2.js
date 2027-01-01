@@ -116,6 +116,7 @@ function vShare(k) {
   const ppl = [['Léa Marchand', 'Production', 'Peut modifier'], ['Hugo Berthier', 'Réalisation', 'Peut modifier'], [c.who, c.n, k === 'budget' ? 'Voit le budget client' : 'Peut commenter et valider'], ['Comptabilité', 'Facteur Humain', k === 'budget' ? 'Voit le budget réel' : 'Aucun accès']];
   modal(`<div class="kick">Partage</div><h3 class="serif">${spName(k)}</h3><p class="sm mute">Comme dans un document partagé : chacun voit ce dont il a besoin. Le client n'a pas de compte, il reçoit un lien.</p>
   <table class="bt mt2">${ppl.map((p, i) => `<tr><td><b>${p[0]}</b><small class="mute" style="display:block">${p[1]}</small></td><td class="n"><select onchange="toast('Droit modifié pour ${p[0].replace(/'/g, '')}.')">${['Peut modifier', 'Peut commenter et valider', 'Voit le budget client', 'Voit le budget réel', 'Aucun accès'].map(o => `<option ${o === p[2] ? 'selected' : ''}>${o}</option>`).join('')}</select></td></tr>`).join('')}</table>
+  ${window.visBlock ? visBlock() : ''}
   <div class="row mt"><button class="btn dark" onclick="navigator.clipboard&&navigator.clipboard.writeText(clientLink());toast('Lien client copié.')">Copier le lien client</button><button class="btn" onclick="closeModal()">Fermer</button></div>`);
 }
 
