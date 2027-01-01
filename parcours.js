@@ -109,7 +109,7 @@ window.buildCRM = function (ck) {
   [projH, upcH, demoH].forEach(x => x && x.remove());
   sec('Vos projets, et ce qu’il faut faire maintenant', 'Concept, storyboard, budget, production', [proj]);
   sec('Ce qui arrive', 'Livraisons et tournages à venir', [upc, band]);
-  sec('Pour la démo', 'Un projet livré, un projet en cours, ou le vôtre', [demo]);
+  sec('Projets phares', 'Un film livré, un film en cours, et le prochain', [demo]);
   sec('Vos clients', '', [db, ...rest]);
 };
 
