@@ -1619,3 +1619,10 @@ nav.top a.sec2[data-n="f"]{margin-left:0}
 .modes2{grid-template-columns:1fr!important}
 html,body{overflow-x:clip;max-width:100%}
 @media (max-width:600px){body.da-m #chat{left:0;right:0;width:auto;transform:translateY(16px)}body.da-m #chat.on{transform:none}}
+@media (max-width:700px){
+.hkpi{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -24px;padding:4px 24px 12px;scrollbar-width:none}
+.hkpi::-webkit-scrollbar,.views::-webkit-scrollbar{display:none}
+.hkpi>*{flex:0 0 78%;scroll-snap-align:start;min-width:0}
+.views{overflow-x:auto;overflow-y:visible;padding:6px 0 2px;scrollbar-width:none;scroll-snap-type:x proximity}
+.views button{flex:none;line-height:1.3}
+}
