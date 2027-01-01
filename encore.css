@@ -1617,3 +1617,5 @@ nav.top a.sec2[data-n="f"]{margin-left:0}
 /* V2 : simulation de l’appel des projets démo mise de côté pour la V3 */
 #micBtn{display:none!important}
 .modes2{grid-template-columns:1fr!important}
+html,body{overflow-x:clip;max-width:100%}
+@media (max-width:600px){body.da-m #chat{left:0;right:0;width:auto;transform:translateY(16px)}body.da-m #chat.on{transform:none}}
